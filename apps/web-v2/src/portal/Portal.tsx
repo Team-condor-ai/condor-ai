@@ -42,6 +42,7 @@ import { Leads } from "./staff/Leads";
 import { Equipo } from "./staff/Equipo";
 import { Biblioteca } from "./staff/Biblioteca";
 import { Cursos } from "./staff/cursos/Cursos";
+import { CURSOS_EN_PAUSA } from "./staff/cursos/pausa";
 import { Dashboard } from "./staff/Dashboard";
 import { Contabilidad } from "./staff/contabilidad/Contabilidad";
 import { Organizacion } from "./staff/organizacion/Organizacion";
@@ -112,7 +113,7 @@ const MENU_CLIENTE_BASE: Entrada[] = [
   { a: "/acceso/inicio", texto: "Inicio", icono: "panel" },
   { a: "/acceso/plan", texto: "Mi plan", icono: "plan" },
   { a: "/acceso/chat", texto: "Chat con Cóndor", icono: "chat" },
-  { a: "/acceso/cursos", texto: "Cursos", icono: "biblioteca" },
+  ...(CURSOS_EN_PAUSA ? [] : [{ a: "/acceso/cursos", texto: "Cursos", icono: "biblioteca" } as Entrada]),
   { a: "/acceso/boletas", texto: "Comprobantes", icono: "boletas" },
 ];
 
@@ -277,7 +278,7 @@ function PortalContenido() {
         <Route path="boletas" element={dif(<MisBoletas />)} />
         <Route path="chat" element={<ChatCliente />} />
         <Route path="solicitudes" element={<Navigate to="/acceso/chat" replace />} />
-        <Route path="cursos" element={<><div className="barra"><h1>Cursos</h1></div><div className="cuerpo"><Cursos editable={false} /></div></>} />
+        <Route path="cursos" element={CURSOS_EN_PAUSA ? <Navigate to="/acceso/inicio" replace /> : <><div className="barra"><h1>Cursos</h1></div><div className="cuerpo"><Cursos editable={false} /></div></>} />
         <Route path="cuenta" element={<MiCuenta />} />
         <Route path="*" element={<Navigate to="/acceso/inicio" replace />} />
       </Routes>

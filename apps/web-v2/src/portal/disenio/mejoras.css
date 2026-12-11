@@ -102,6 +102,7 @@
 .ini-estado { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 999px; background: rgba(255,255,255,.14); font-size: 13px; font-weight: 600; -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
 .ini-estado i { width: 8px; height: 8px; border-radius: 50%; background: #3BE07A; } .ini-estado.mal i { background: #FF6B6B; }
 .ini-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.ini-kpis.tres { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .ini-kpis a, .ini-kpis div { display: grid; gap: 4px; padding: 16px; border-radius: var(--cp-r-3); background: #fff; border: 1px solid var(--borde); box-shadow: var(--sombra); color: inherit; text-decoration: none; }
 .ini-kpis span { font-size: 12px; color: var(--texto-3); } .ini-kpis b { font: 600 1.4rem/1.1 var(--cp-display); letter-spacing: -.03em; } .ini-kpis small { font-size: 12px; color: var(--texto-2); }
 .ini-kpis .mal b { color: var(--mal-tx); }
@@ -110,7 +111,7 @@
 .ini-web-ico { width: 44px; height: 44px; flex: none; display: grid; place-items: center; border-radius: 14px; background: var(--azul-suave); color: var(--azul); }
 .ini-web div { min-width: 0; flex: 1; display: grid; gap: 2px; } .ini-web b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .ini-web small { color: var(--texto-3); }
 .ini-web .en-linea { color: #147A42; font-weight: 600; } .ini-web .caida { color: var(--mal-tx); font-weight: 600; }
-@media (max-width: 900px) { .ini-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } .ini-dos { grid-template-columns: 1fr; } }
+@media (max-width: 900px) { .ini-kpis, .ini-kpis.tres { grid-template-columns: repeat(2, minmax(0, 1fr)); } .ini-dos { grid-template-columns: 1fr; } }
 
 /* ── Mi perfil (equipo): nombre completo + apodo ── */
 .perfil { display: grid; gap: 12px; }

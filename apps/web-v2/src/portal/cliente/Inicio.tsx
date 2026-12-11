@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { sb, plata } from "../lib/supabase";
 import { Ico } from "../disenio/iconos";
+import { CURSOS_EN_PAUSA } from "../staff/cursos/pausa";
 
 type Cliente = { id: string; negocio: string | null; nombre: string | null; plan: string | null; web_url: string | null; linea: string | null; moneda: string | null };
 type Cobro = { id: string; titulo: string; tipo: string; monto: number; moneda: string; estado: string; proximo_cobro: string | null };
@@ -45,8 +46,8 @@ export function Inicio() {
         sb.from("cobros").select("id,titulo,tipo,monto,moneda,estado,proximo_cobro").order("numero"),
         sb.from("pagos").select("monto,estado,fecha,creado_en").order("creado_en", { ascending: false }),
         sb.from("chat_mensajes").select("pedido_estado,de_equipo,leido_en,creado_en").eq("cliente_id", data.id),
-        sb.from("lecciones").select("id", { count: "exact", head: true }),
-        sb.from("curso_progreso").select("leccion_id", { count: "exact", head: true }),
+        CURSOS_EN_PAUSA ? Promise.resolve({ count: 0 }) : sb.from("lecciones").select("id", { count: "exact", head: true }),
+        CURSOS_EN_PAUSA ? Promise.resolve({ count: 0 }) : sb.from("curso_progreso").select("leccion_id", { count: "exact", head: true }),
       ]);
       setCobros((co.data ?? []) as Cobro[]); setPagos((pa.data ?? []) as Pago[]); setSols((so.data ?? []) as Sol[]);
       setCursos({ total: le.count ?? 0, vistas: pr.count ?? 0 });
@@ -82,7 +83,7 @@ export function Inicio() {
           <span className={`ini-estado${vencidos.length ? " mal" : ""}`}><i />{vencidos.length ? `Tienes ${vencidos.length} pago${vencidos.length === 1 ? "" : "s"} vencido${vencidos.length === 1 ? "" : "s"}` : "Todo al día"}</span>
         </header>
 
-        <div className="ini-kpis">
+        <div className={CURSOS_EN_PAUSA ? "ini-kpis tres" : "ini-kpis"}>
           <Link to="/acceso/plan" className={vencidos.length ? "mal" : ""}>
             <span>Próximo pago</span>
             <b>{mensual ? plata(mensual.monto, mensual.moneda) : pendientes[0] ? plata(pendientes[0].monto, pendientes[0].moneda) : "—"}</b>
@@ -90,7 +91,7 @@ export function Inicio() {
           </Link>
           <Link to="/acceso/boletas"><span>Pagado en {anio}</span><b>{plata(pagadoAnio, c.moneda ?? "CLP")}</b><small>{(() => { const n = pagos.filter((p) => p.estado === "pagado").length; return `${n} pago${n === 1 ? "" : "s"} registrado${n === 1 ? "" : "s"}`; })()}</small></Link>
           <Link to="/acceso/chat" className={sinLeer ? "ojo" : ""}><span>Chat con Cóndor</span><b>{sinLeer ? `${sinLeer} sin leer` : abiertas ? `${abiertas} pedido${abiertas === 1 ? "" : "s"} en curso` : `${listas.length} pedido${listas.length === 1 ? "" : "s"} listo${listas.length === 1 ? "" : "s"}`}</b><small>{sinLeer ? "Tienes respuesta nuestra" : "Escríbenos cuando quieras"}</small></Link>
-          <Link to="/acceso/cursos"><span>Tus cursos</span><b>{cursos.total ? `${pctCursos}%` : "—"}</b><small>{cursos.total ? `${cursos.vistas} de ${cursos.total} lecciones vistas` : "Pronto tendrás cursos acá"}</small></Link>
+          {!CURSOS_EN_PAUSA && <Link to="/acceso/cursos"><span>Tus cursos</span><b>{cursos.total ? `${pctCursos}%` : "—"}</b><small>{cursos.total ? `${cursos.vistas} de ${cursos.total} lecciones vistas` : "Pronto tendrás cursos acá"}</small></Link>}
         </div>
 
         <div className="ini-dos">
