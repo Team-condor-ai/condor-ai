@@ -1,7 +1,7 @@
 (() => {
-  const FN = "https://ylsqvmggycfijzfvguzq.supabase.co/functions/v1/agendar-publico";
-  const FN_DISP = "https://ylsqvmggycfijzfvguzq.supabase.co/functions/v1/disponibilidad";
-  const ANON = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inlsc3F2bWdneWNmaWp6ZnZndXpxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODczNjE3OTgsImV4cCI6MjEwMjkzNzc5OH0.w1LABnzrOIgJ-UHelPF2A2kXCqDzDYPQK-5oV_o6VPk";
+  const FN = "https://rqpmtczyzjlpecurlekb.supabase.co/functions/v1/agendar-publico";
+  const FN_DISP = "https://rqpmtczyzjlpecurlekb.supabase.co/functions/v1/disponibilidad";
+  const ANON = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJxcG10Y3p5empscGVjdXJsZWtiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTczNTUwNDgsImV4cCI6MjExMjkzMTA0OH0.3th_B4eDMgqOim-GccjXI0asB_pZZjTSRGV-L3hhvps";
   const cal = document.getElementById("agCal");
   if (!cal) return;
 
