@@ -88,13 +88,13 @@ export function desdeServicio(clave, paisId) {
 export const EQUIPO = [
   { slug: "maximiliano", nombre: "Maximiliano Pino", rol: "Presidente y Director Estratégico", nivel: 1, foto: "/condor/equipo/maximiliano.jpg",
     texto: "Define el rumbo de Cóndor, revisa la calidad del trabajo y decide lo importante. No opera el día a día: su trabajo es que la empresa apunte bien." },
-  { slug: "alejandro", nombre: "Alejandro Tobar", rol: "CEO · Gerente General", nivel: 2, foto: "/condor/equipo/alejandro.jpg",
+  { slug: "alberto", nombre: "Alberto Huerta", rol: "CEO", nivel: 2, foto: "/condor/equipo/alberto.jpg",
     texto: "Lleva la operación diaria: ventas, clientes y finanzas. Es quien responde por que lo prometido llegue a tiempo." },
   { slug: "orkut", nombre: "Orkut", rol: "CTO", nivel: 3, iniciales: "O",
     texto: "Responsable de los sistemas: la arquitectura del CRM, las plantillas, las integraciones y la parte técnica de cada proyecto." },
   { slug: "kalfu", nombre: "Kalfu", rol: "CMO", nivel: 3, iniciales: "K",
     texto: "Marca y contenido: cómo se ve y cómo habla Cóndor, los guiones, el video y los textos de cada mensaje." },
-  { slug: "alberto", nombre: "Alberto Huerta", rol: "COO", nivel: 3, iniciales: "AH", foto: "/condor/equipo/alberto.jpg",
+  { slug: "ivan", nombre: "Iván", rol: "COO", nivel: 3, iniciales: "I",
     texto: "Operaciones: implementa cada cliente en el sistema y se encarga del soporte después. Trabaja junto al CTO." },
 ];
 
