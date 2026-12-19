@@ -94,8 +94,10 @@ export const EQUIPO = [
     texto: "Responsable de los sistemas: la arquitectura del CRM, las plantillas, las integraciones y la parte técnica de cada proyecto." },
   { slug: "kalfu", nombre: "Kalfu", rol: "CMO", nivel: 3, iniciales: "K",
     texto: "Marca y contenido: cómo se ve y cómo habla Cóndor, los guiones, el video y los textos de cada mensaje." },
-  { slug: "ivan", nombre: "Iván", rol: "COO", nivel: 3, iniciales: "I",
+  { slug: "diego", nombre: "Diego", rol: "COO", nivel: 3, iniciales: "D",
     texto: "Operaciones: implementa cada cliente en el sistema y se encarga del soporte después. Trabaja junto al CTO." },
+  { slug: "ivan", nombre: "Iván", rol: "Trafficker", nivel: 3, iniciales: "I",
+    texto: "Tráfico de pago: monta, mide y optimiza las campañas que traen clientes a Cóndor." },
 ];
 
 /* ── Marcas (Max, 23-oct). `alto` = altura en px para que todas pesen parecido.
