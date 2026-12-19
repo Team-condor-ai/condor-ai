@@ -92,7 +92,7 @@ export const EQUIPO = [
     texto: "Lleva la operación diaria: ventas, clientes y finanzas. Es quien responde por que lo prometido llegue a tiempo." },
   { slug: "orkut", nombre: "Joaquín", rol: "CTO", nivel: 3, foto: "/condor/equipo/joaquin.jpg",
     texto: "Responsable de los sistemas: la arquitectura del CRM, las plantillas, las integraciones y la parte técnica de cada proyecto." },
-  { slug: "kalfu", nombre: "Kalfu", rol: "CMO", nivel: 3, iniciales: "K",
+  { slug: "kalfu", nombre: "Kalfu", rol: "CMO", nivel: 3, foto: "/condor/equipo/kalfu.jpg",
     texto: "Marca y contenido: cómo se ve y cómo habla Cóndor, los guiones, el video y los textos de cada mensaje." },
   { slug: "diego", nombre: "Diego", rol: "COO", nivel: 3, foto: "/condor/equipo/diego.jpg",
     texto: "Operaciones: implementa cada cliente en el sistema y se encarga del soporte después. Trabaja junto al CTO." },
