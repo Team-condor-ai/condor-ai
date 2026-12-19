@@ -96,7 +96,7 @@ export const EQUIPO = [
     texto: "Marca y contenido: cómo se ve y cómo habla Cóndor, los guiones, el video y los textos de cada mensaje." },
   { slug: "diego", nombre: "Diego", rol: "COO", nivel: 3, foto: "/condor/equipo/diego.jpg",
     texto: "Operaciones: implementa cada cliente en el sistema y se encarga del soporte después. Trabaja junto al CTO." },
-  { slug: "ivan", nombre: "Iván", rol: "Trafficker", nivel: 3, iniciales: "I",
+  { slug: "ivan", nombre: "Iván", rol: "Trafficker", nivel: 3, foto: "/condor/equipo/ivan.jpg",
     texto: "Tráfico de pago: monta, mide y optimiza las campañas que traen clientes a Cóndor." },
 ];
 
