@@ -1,0 +1,229 @@
+// condor.ai · Edge Function "mcp-cerebro"
+//
+// El Cerebro de Cóndor como servidor MCP remoto (HTTP). Cada persona del
+// equipo conecta SU Claude con una línea y todos leen y escriben la misma
+// base en el acto — sin clonar nada ni esperar una sincronización.
+//
+//   claude mcp add --transport http cerebro-condor \
+//     https://<proyecto>.supabase.co/functions/v1/mcp-cerebro \
+//     --header "Authorization: Bearer <tu token del portal>"
+//
+// AUTENTICACIÓN: token personal (sale del portal con `cerebro-token`, que sí
+// valida la sesión real). Acá nunca se acepta un JWT de Supabase. El token se
+// guarda hasheado y se vuelve a comprobar que la persona siga en `admins`.
+// AUTORÍA: la pone esta función con el dueño del token, nunca el cliente.
+// CONCURRENCIA: guardar una nota que ya existe exige `version_esperada`; si
+// otra persona editó antes, se rechaza y se pide leer de nuevo (nadie pisa a nadie).
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+
+const cors = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Methods": "POST, GET, OPTIONS",
+  "Access-Control-Allow-Headers": "authorization, content-type, x-clave, mcp-session-id, mcp-protocol-version",
+};
+const json = (d: unknown, status = 200) =>
+  new Response(JSON.stringify(d), { status, headers: { "Content-Type": "application/json", ...cors } });
+
+// Carpetas del vault que viven en la base (08-skills es documentación ajena; _personal nunca sube).
+const CARPETAS = ["00-condor", "01-metodo-y-aprendizajes", "02-errores", "03-reglas-de-trabajo", "04-cerebros",
+  "05-medula", "06-estudio-video", "07-optimizo-marca", "09-clientes"];
+const TIPOS = ["feedback", "project", "reference", "user"];
+const ESTADOS = ["vigente", "historial"];
+
+// Lo que NUNCA debe quedar en una nota: se bloquea al guardar.
+const SECRETOS: [RegExp, string][] = [
+  [/pit-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i, "token privado de GoHighLevel (pit-…)"],
+  [/\bsk-[A-Za-z0-9_-]{20,}/, "clave tipo sk-…"],
+  [/\bsb_secret_[A-Za-z0-9_-]{10,}/, "clave secreta de Supabase"],
+  [/\beyJ[A-Za-z0-9_-]{15,}\.eyJ[A-Za-z0-9_-]{15,}\.[A-Za-z0-9_-]{10,}/, "JWT (clave o sesión)"],
+  [/\bgh[pousr]_[A-Za-z0-9]{30,}/, "token de GitHub"],
+  [/\bAKIA[0-9A-Z]{16}\b/, "clave de AWS"],
+  [/\bxox[abp]-[A-Za-z0-9-]{10,}/, "token de Slack"],
+  [/-----BEGIN [A-Z ]*PRIVATE KEY-----/, "llave privada"],
+  [/\b(?:contraseña|password|clave)\s*[:=]\s*["']?[^\s"'<>]{8,}/i, "contraseña escrita en claro"],
+];
+// Datos personales: se avisa (el cliente va tapado como <correo> / <tel>).
+const PERSONALES: [RegExp, string][] = [
+  [/[\w.+-]+@(?!condorai\.cl|teamcondorcl\.com)[\w-]+\.[\w.-]+/, "correo (se tapa como <correo>)"],
+  [/(?<![\d<])\+?(?!56)\d{1,3}[\s-]?\d{3}[\s-]?\d{3}[\s-]?\d{3,4}(?!\d)/, "teléfono (se tapa como <tel>)"],
+];
+
+type Nota = {
+  ruta: string; nombre?: string; descripcion: string; tipo: string; fecha?: string; fuente?: string;
+  estado?: string; etiquetas?: string[]; cuerpo: string;
+};
+
+/** Reglas de la guía «Cómo agregar una nota al cerebro». errores = bloquean; avisos = se informan. */
+function validar(n: Nota): { errores: string[]; avisos: string[] } {
+  const errores: string[] = [], avisos: string[] = [];
+  const ruta = String(n.ruta ?? "");
+  if (!ruta.endsWith(".md")) errores.push("La ruta debe terminar en .md");
+  if (/(^\/|\.\.|\\)/.test(ruta)) errores.push("Ruta inválida (sin / inicial, .. ni \\)");
+  const carpeta = ruta.split("/")[0];
+  if (ruta.includes("/") === false || !CARPETAS.includes(carpeta))
+    errores.push(`La nota va dentro de una de estas carpetas: ${CARPETAS.join(", ")}`);
+  const stem = ruta.split("/").pop()?.replace(/\.md$/, "") ?? "";
+  if (/[\\/:*?"<>|]/.test(stem)) errores.push('El nombre no puede llevar \\ / : * ? " < > |');
+  if (stem.length > 120) errores.push("Nombre de archivo demasiado largo (máx. 120)");
+  if (n.nombre && n.nombre !== stem) errores.push(`name debe ser igual al archivo («${stem}»)`);
+  if (!n.descripcion || n.descripcion.trim().length < 15) errores.push("description: una línea que diga qué dice y cuándo usarla (mín. 15 letras)");
+  if (n.descripcion && n.descripcion.includes("\n")) errores.push("description debe ser una sola línea");
+  if (n.descripcion && n.descripcion.trim().toLowerCase() === stem.trim().toLowerCase()) avisos.push("La description repite el título: di cuándo usar la nota");
+  if (!TIPOS.includes(n.tipo)) errores.push(`type debe ser uno de: ${TIPOS.join(", ")}`);
+  if (n.estado && !ESTADOS.includes(n.estado)) errores.push("estado debe ser vigente o historial");
+  if (n.fecha && !/^\d{4}-\d{2}-\d{2}$/.test(n.fecha)) errores.push("date con formato AAAA-MM-DD");
+  if (!n.fuente || n.fuente.trim() === "" || n.fuente === "no registrada") avisos.push("Sin fuente: di de dónde sale el dato");
+  if (!n.cuerpo || n.cuerpo.trim().length < 40) errores.push("El cuerpo está vacío o es demasiado corto");
+  const todo = `${n.cuerpo ?? ""}\n${n.descripcion ?? ""}\n${n.fuente ?? ""}`;
+  for (const [re, que] of SECRETOS) if (re.test(todo)) errores.push(`Contiene un secreto: ${que}. Las claves viven en el Portal → Biblioteca, nunca en una nota`);
+  for (const [re, que] of PERSONALES) if (re.test(todo)) avisos.push(`Parece haber un dato personal: ${que}`);
+  const lineas = (n.cuerpo ?? "").split("\n").length;
+  if (lineas > 150) avisos.push(`La nota tiene ${lineas} líneas: pasadas 150, conviene dividirla`);
+  if (!/\[\[[^\]]+\]\]/.test(n.cuerpo ?? "")) avisos.push("Sin enlaces [[…]]: enlaza al menos una nota relacionada");
+  return { errores, avisos };
+}
+
+const q = (s: string) => JSON.stringify(s);
+const conEncabezado = (n: Record<string, unknown>) =>
+  `---\nname: ${n.nombre}\ndescription: ${q(String(n.descripcion))}\ntype: ${n.tipo}\ndate: ${n.fecha}\nfuente: ${q(String(n.fuente))}\n` +
+  `estado: ${n.estado}\n${(n.etiquetas as string[])?.length ? `tags: [${(n.etiquetas as string[]).join(", ")}]\n` : ""}---\n\n${n.cuerpo}`;
+
+async function sha256(s: string) {
+  const b = new TextEncoder().encode(s);
+  return Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", b)), (x) => x.toString(16).padStart(2, "0")).join("");
+}
+
+const INSTRUCCIONES = `Cerebro de Cóndor: la memoria compartida del equipo (reglas, errores, métodos, clientes, marca).
+- BUSCA antes de responder que algo no se sabe o antes de crear una nota: cerebro_buscar. Lee varias notas en UNA llamada con cerebro_leer (hasta 20 rutas).
+- Para guardar: sigue «Cómo agregar una nota al cerebro» (00-condor). Una idea por nota; si ya existe, léela y amplíala (pasa version_esperada), no dupliques.
+- Nunca guardes claves, tokens ni datos personales de clientes (van en el Portal → Biblioteca). Si falta un dato, no lo inventes: pregunta o márcalo «no verificado».
+- Si cerebro_guardar responde conflicto, otra persona editó antes: vuelve a leer la nota y reaplica tu cambio.`;
+
+const HERRAMIENTAS = [
+  { name: "cerebro_buscar", description: "Busca en el cerebro por palabras o frase entre comillas. Devuelve ruta, descripción y un fragmento. Úsala ANTES de decir que algo no se sabe.",
+    inputSchema: { type: "object", properties: { consulta: { type: "string" }, tipo: { type: "string", enum: TIPOS }, carpeta: { type: "string", description: "Prefijo de ruta, p. ej. 09-clientes/delta-force" }, limite: { type: "integer", minimum: 1, maximum: 50 } }, required: ["consulta"] } },
+  { name: "cerebro_leer", description: "Lee hasta 20 notas completas por ruta, con su versión (necesaria para editar).",
+    inputSchema: { type: "object", properties: { rutas: { type: "array", items: { type: "string" }, maxItems: 20 } }, required: ["rutas"] } },
+  { name: "cerebro_listar", description: "Lista las notas (ruta, descripción, tipo, fecha), opcionalmente dentro de una carpeta.",
+    inputSchema: { type: "object", properties: { carpeta: { type: "string" }, limite: { type: "integer", minimum: 1, maximum: 500 } } } },
+  { name: "cerebro_guardar", description: "Crea o actualiza una nota. Para actualizar, pasa version_esperada (la que devolvió cerebro_leer). Rechaza secretos y avisa de datos personales. No borra.",
+    inputSchema: { type: "object", properties: {
+      ruta: { type: "string", description: "carpeta/nombre.md, p. ej. 02-errores/Incidentes/El bot inventó un precio.md" },
+      descripcion: { type: "string" }, tipo: { type: "string", enum: TIPOS }, fuente: { type: "string" }, cuerpo: { type: "string", description: "Markdown SIN encabezado" },
+      fecha: { type: "string" }, estado: { type: "string", enum: ESTADOS }, etiquetas: { type: "array", items: { type: "string" } },
+      version_esperada: { type: "integer", description: "Obligatoria si la nota ya existe" } },
+      required: ["ruta", "descripcion", "tipo", "fuente", "cuerpo"] } },
+  { name: "cerebro_historial", description: "Versiones anteriores de una nota (quién y cuándo), para entender un cambio o recuperar texto.",
+    inputSchema: { type: "object", properties: { ruta: { type: "string" }, limite: { type: "integer", minimum: 1, maximum: 30 } }, required: ["ruta"] } },
+];
+
+const txt = (t: string, isError = false) => ({ content: [{ type: "text", text: t }], ...(isError ? { isError: true } : {}) });
+
+// deno-lint-ignore no-explicit-any
+async function herramienta(sb: any, quien: string, nombre: string, a: any) {
+  const hoy = new Date().toISOString().slice(0, 10);
+  if (nombre === "cerebro_buscar") {
+    const { data, error } = await sb.rpc("cerebro_buscar", { consulta: String(a.consulta ?? ""), tipo_f: a.tipo ?? null, prefijo: a.carpeta ?? null, lim: a.limite ?? 10 });
+    if (error) return txt("Error al buscar: " + error.message, true);
+    if (!data?.length) return txt("Sin resultados. Prueba con otras palabras o lista la carpeta con cerebro_listar.");
+    return txt(data.map((r: any, i: number) => `${i + 1}. ${r.ruta}\n   ${r.descripcion} [${r.tipo}${r.estado === "historial" ? ", historial" : ""}, ${r.fecha}]\n   …${String(r.fragmento).replace(/\s+/g, " ")}…`).join("\n"));
+  }
+  if (nombre === "cerebro_leer") {
+    const rutas: string[] = (a.rutas ?? []).slice(0, 20);
+    if (!rutas.length) return txt("Pasa al menos una ruta.", true);
+    const { data, error } = await sb.from("cerebro_notas").select("*").in("ruta", rutas);
+    if (error) return txt("Error al leer: " + error.message, true);
+    const por = new Map((data ?? []).map((n: any) => [n.ruta, n]));
+    return txt(rutas.map((r) => { const n: any = por.get(r);
+      return n ? `=== ${n.ruta} · versión ${n.version} · editada ${String(n.actualizado_en).slice(0, 10)} por ${n.actualizado_por ?? "—"}\n${conEncabezado(n)}` : `=== ${r}\n(no existe)`; }).join("\n\n"));
+  }
+  if (nombre === "cerebro_listar") {
+    let c = sb.from("cerebro_notas").select("ruta,descripcion,tipo,fecha,estado").order("ruta").limit(a.limite ?? 200);
+    if (a.carpeta) c = c.like("ruta", String(a.carpeta).replace(/[%_]/g, "") + "%");
+    const { data, error } = await c;
+    if (error) return txt("Error al listar: " + error.message, true);
+    return txt(`${data.length} notas\n` + data.map((n: any) => `- ${n.ruta} — ${n.descripcion} [${n.tipo}, ${n.fecha}${n.estado === "historial" ? ", historial" : ""}]`).join("\n"));
+  }
+  if (nombre === "cerebro_historial") {
+    const { data, error } = await sb.from("cerebro_historial").select("version,accion,por,en,nota").eq("ruta", a.ruta).order("version", { ascending: false }).limit(a.limite ?? 10);
+    if (error) return txt("Error: " + error.message, true);
+    if (!data.length) return txt("Sin versiones anteriores.");
+    return txt(data.map((h: any) => `v${h.version} · ${h.accion} por ${h.por ?? "—"} · ${String(h.en).slice(0, 16).replace("T", " ")}\n   ${String(h.nota?.cuerpo ?? "").slice(0, 160).replace(/\s+/g, " ")}…`).join("\n"));
+  }
+  if (nombre === "cerebro_guardar") {
+    const stem = String(a.ruta ?? "").split("/").pop()?.replace(/\.md$/, "") ?? "";
+    const n: Nota = { ruta: a.ruta, nombre: stem, descripcion: String(a.descripcion ?? "").trim(), tipo: a.tipo, fecha: a.fecha ?? hoy,
+      fuente: a.fuente, estado: a.estado ?? "vigente", etiquetas: a.etiquetas ?? [], cuerpo: String(a.cuerpo ?? "").replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n+/, "") };
+    const v = validar(n);
+    if (v.errores.length) return txt("No se guardó:\n- " + v.errores.join("\n- "), true);
+    const { data: ya } = await sb.from("cerebro_notas").select("version,actualizado_por,actualizado_en").eq("ruta", n.ruta).maybeSingle();
+    const fila = { ...n, actualizado_por: quien };
+    let res = "";
+    if (!ya) {
+      const { error } = await sb.from("cerebro_notas").insert({ ...fila, creado_por: quien });
+      if (error) return txt("Error al crear: " + error.message, true);
+      res = `Nota creada: ${n.ruta} (versión 1)`;
+    } else {
+      if (a.version_esperada == null) return txt(`La nota ya existe (versión ${ya.version}, editada por ${ya.actualizado_por ?? "—"}). Léela con cerebro_leer, amplía en vez de duplicar y guarda con version_esperada=${ya.version}.`, true);
+      const { data: upd, error } = await sb.from("cerebro_notas").update(fila).eq("ruta", n.ruta).eq("version", a.version_esperada).select("version");
+      if (error) return txt("Error al actualizar: " + error.message, true);
+      if (!upd?.length) return txt(`CONFLICTO: ${ya.actualizado_por ?? "otra persona"} editó esta nota (ahora versión ${ya.version}, tú tenías la ${a.version_esperada}). Vuelve a leerla y reaplica tu cambio sobre esa versión.`, true);
+      res = `Nota actualizada: ${n.ruta} (versión ${upd[0].version})`;
+    }
+    return txt(res + (v.avisos.length ? "\nAvisos:\n- " + v.avisos.join("\n- ") : ""));
+  }
+  return txt("Herramienta desconocida: " + nombre, true);
+}
+
+Deno.serve(async (req) => {
+  if (req.method === "OPTIONS") return new Response(null, { headers: cors });
+  const url = new URL(req.url);
+  if (url.pathname.endsWith("/salud")) return json({ ok: true });
+  if (req.method === "GET") return new Response("Cerebro de Cóndor (MCP). Usa POST.", { status: 405, headers: cors });
+  if (req.method !== "POST") return json({ error: "método no permitido" }, 405);
+
+  const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+
+  const tok = (req.headers.get("x-clave") || (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "")).trim();
+  if (!tok.startsWith("cc_")) return json({ error: "token faltante o inválido" }, 401);
+  const { data: t } = await sb.from("cerebro_tokens").select("email").eq("hash", await sha256(tok)).maybeSingle();
+  if (!t) return json({ error: "token inválido o rotado" }, 401);
+  const { data: admin } = await sb.from("admins").select("email, nombre").eq("email", t.email).maybeSingle();
+  if (!admin) return json({ error: "esta persona ya no está en el equipo" }, 403);
+  const quien = admin.nombre ? `${admin.nombre} <${admin.email}>` : admin.email;
+  sb.from("cerebro_tokens").update({ ultimo_uso: new Date().toISOString() }).eq("email", t.email).then(() => {});
+
+  let cuerpo: any;
+  try { cuerpo = await req.json(); } catch { return json({ jsonrpc: "2.0", id: null, error: { code: -32700, message: "JSON inválido" } }, 400); }
+
+  // Carga masiva (importar el vault): POST /importar { notas: [...] }
+  if (url.pathname.endsWith("/importar")) {
+    const lote: Nota[] = (cuerpo?.notas ?? []).slice(0, 40);
+    const malas: string[] = []; const buenas: any[] = [];
+    for (const n of lote) {
+      const stem = String(n.ruta ?? "").split("/").pop()?.replace(/\.md$/, "") ?? "";
+      const fila = { ...n, nombre: stem, fecha: n.fecha ?? new Date().toISOString().slice(0, 10), fuente: n.fuente ?? "no registrada", estado: n.estado ?? "vigente", etiquetas: n.etiquetas ?? [] };
+      const v = validar(fila);
+      const duros = v.errores.filter((e) => e.startsWith("Contiene un secreto") || e.startsWith("Ruta") || e.startsWith("La nota va"));
+      if (duros.length) malas.push(`${n.ruta}: ${duros.join("; ")}`); else buenas.push({ ...fila, actualizado_por: quien, creado_por: quien });
+    }
+    if (buenas.length) {
+      const { error } = await sb.from("cerebro_notas").upsert(buenas, { onConflict: "ruta" });
+      if (error) return json({ error: error.message }, 500);
+    }
+    return json({ importadas: buenas.length, rechazadas: malas });
+  }
+
+  const responder = (id: unknown, result: unknown) => json({ jsonrpc: "2.0", id, result });
+  const { id, method, params } = cuerpo;
+  if (id === undefined) return new Response(null, { status: 202, headers: cors }); // notificación
+  if (method === "initialize")
+    return responder(id, { protocolVersion: params?.protocolVersion ?? "2025-03-26", capabilities: { tools: {} }, serverInfo: { name: "cerebro-condor", version: "1.0.0" }, instructions: INSTRUCCIONES });
+  if (method === "ping") return responder(id, {});
+  if (method === "tools/list") return responder(id, { tools: HERRAMIENTAS });
+  if (method === "tools/call") {
+    try { return responder(id, await herramienta(sb, quien, params?.name, params?.arguments ?? {})); }
+    catch (e) { return responder(id, txt("Error interno: " + (e as Error).message, true)); }
+  }
+  return json({ jsonrpc: "2.0", id, error: { code: -32601, message: "método no soportado: " + method } });
+});
