@@ -1,0 +1,243 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { sb, FUNCIONES } from "../../lib/supabase";
+import { Ico } from "../../disenio/iconos";
+import { Cajon } from "../../disenio/Dialogos";
+import { useConfirmacion } from "../../disenio/Confirmacion";
+import { type Borrador, type NotaCompleta, type NotaFila, type Resultado, CARPETAS, COLS, TIPOS, revisar } from "./tipos";
+
+const hace = (f: string) => new Date(f).toLocaleDateString("es-CL", { day: "numeric", month: "short", year: "numeric" });
+
+/**
+ * El Cerebro de Cóndor dentro del portal (20-dic-2026). La base es la única fuente: lo que escribe
+ * una persona (aquí o desde su Claude por MCP) lo ve el resto en el acto, y cada cambio guarda su
+ * versión anterior. Solo el equipo entra (RLS `es_admin`).
+ */
+export function Cerebro() {
+  const confirmar = useConfirmacion();
+  const [notas, setNotas] = useState<NotaFila[]>([]);
+  const [cargando, setCargando] = useState(true);
+  const [error, setError] = useState("");
+  const [busca, setBusca] = useState("");
+  const [res, setRes] = useState<Resultado[] | null>(null);
+  const [abierta, setAbierta] = useState<NotaCompleta | null>(null);
+  const [editando, setEditando] = useState<NotaCompleta | "nueva" | null>(null);
+  const [conectar, setConectar] = useState(false);
+  const [aviso, setAviso] = useState("");
+  const temporizador = useRef<number>(0);
+
+  const cargar = useCallback(async () => {
+    const { data, error: e } = await sb.from("cerebro_notas").select(COLS).order("ruta").limit(2000);
+    if (e) setError(e.message); else { setNotas((data ?? []) as NotaFila[]); setError(""); }
+    setCargando(false);
+  }, []);
+
+  // eslint-disable-next-line react-hooks/set-state-in-effect
+  useEffect(() => { void cargar(); }, [cargar]);
+
+  // Tiempo real: si otra persona (o su Claude) guarda, la lista se refresca sola.
+  useEffect(() => {
+    const canal = sb.channel("cerebro").on("postgres_changes", { event: "*", schema: "public", table: "cerebro_notas" }, () => {
+      window.clearTimeout(temporizador.current);
+      temporizador.current = window.setTimeout(() => void cargar(), 400);
+    }).subscribe();
+    return () => { window.clearTimeout(temporizador.current); void sb.removeChannel(canal); };
+  }, [cargar]);
+
+  // Búsqueda de texto completo (con un poco de espera para no consultar en cada tecla).
+  useEffect(() => {
+    const t = busca.trim();
+    if (t.length < 2) return;
+    const id = window.setTimeout(async () => {
+      const { data, error: e } = await sb.rpc("cerebro_buscar", { consulta: t, tipo_f: null, prefijo: null, lim: 30 });
+      if (e) setError(e.message); else setRes((data ?? []) as Resultado[]);
+    }, 280);
+    return () => window.clearTimeout(id);
+  }, [busca]);
+
+  // Con menos de 2 letras se muestra la lista normal (sin tocar estado dentro del efecto).
+  const resultados = busca.trim().length >= 2 ? res : null;
+
+  async function abrir(ruta: string) {
+    const { data, error: e } = await sb.from("cerebro_notas").select("*").eq("ruta", ruta).maybeSingle();
+    if (e || !data) { setError(e?.message ?? "Esa nota ya no existe."); return; }
+    setAbierta(data as NotaCompleta);
+  }
+
+  const porCarpeta = useMemo(() => {
+    const m = new Map<string, NotaFila[]>();
+    for (const n of notas) { const c = n.ruta.split("/")[0]; m.set(c, [...(m.get(c) ?? []), n]); }
+    return CARPETAS.filter((c) => m.has(c.id)).map((c) => ({ ...c, notas: m.get(c.id)! }))
+      .concat([...m.keys()].filter((k) => !CARPETAS.some((c) => c.id === k)).map((k) => ({ id: k, texto: k, notas: m.get(k)! })));
+  }, [notas]);
+
+  async function borrar(n: NotaCompleta) {
+    if (!(await confirmar(`Borrar «${n.nombre}»`, "La nota sale del cerebro de todo el equipo. Su última versión queda en el historial.", "Borrar"))) return;
+    const { error: e } = await sb.from("cerebro_notas").delete().eq("ruta", n.ruta);
+    if (e) setError(e.message); else { setAbierta(null); setAviso("Nota borrada. Queda en el historial."); }
+  }
+
+  return (
+    <>
+      <div className="bv-barra">
+        <label className="bv-busca">{Ico.buscar({ t: 16 })}
+          <input value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="Buscar en el cerebro (palabras o «frase exacta»)" aria-label="Buscar en el cerebro" style={{ width: "100%" }} />
+          {busca && <button type="button" onClick={() => setBusca("")} aria-label="Limpiar">{Ico.cerrar({ t: 10 })}</button>}
+        </label>
+        <span style={{ flex: 1 }} />
+        <button type="button" className="btn" onClick={() => setConectar(true)}>Conectar mi Claude</button>
+        <button type="button" className="btn solido" onClick={() => setEditando("nueva")}>Nueva nota</button>
+      </div>
+
+      {aviso && <p className="rotulo-mini" role="status" onClick={() => setAviso("")}>{aviso}</p>}
+      {error && <p className="error" role="alert">{error}</p>}
+      {cargando && <p className="rotulo-mini">Cargando el cerebro…</p>}
+      {!cargando && !error && !notas.length && <div className="bloque"><p>El cerebro está vacío. Importa el vault con <code>scripts/importar-cerebro.mjs</code> o crea la primera nota.</p></div>}
+
+      {resultados ? (
+        <div className="bloque cb-lista">
+          <p className="rotulo-mini">{resultados.length ? `${resultados.length} resultados` : "Sin resultados. Prueba con otras palabras."}</p>
+          {resultados.map((r) => (
+            <button key={r.ruta} type="button" className="cb-fila" onClick={() => void abrir(r.ruta)}>
+              <strong>{r.nombre}</strong><span>{r.descripcion}</span>
+              <small>{r.ruta} · …{r.fragmento.replace(/\s+/g, " ")}…</small>
+            </button>
+          ))}
+        </div>
+      ) : (
+        porCarpeta.map((c) => (
+          <details key={c.id} className="bloque cb-carpeta" open={c.id === "00-condor"}>
+            <summary><strong>{c.texto}</strong> <small>{c.notas.length} notas</small></summary>
+            <div className="cb-lista">
+              {c.notas.map((n) => (
+                <button key={n.ruta} type="button" className="cb-fila" onClick={() => void abrir(n.ruta)}>
+                  <strong>{n.nombre}{n.estado === "historial" ? " · historial" : ""}</strong><span>{n.descripcion}</span>
+                  <small>{n.tipo} · {hace(n.actualizado_en)}{n.actualizado_por ? ` · ${n.actualizado_por.replace(/\s*<.*>/, "")}` : ""}</small>
+                </button>
+              ))}
+            </div>
+          </details>
+        ))
+      )}
+
+      {abierta && !editando && (
+        <Cajon titulo={abierta.nombre} subtitulo={`${abierta.ruta} · versión ${abierta.version} · ${abierta.actualizado_por?.replace(/\s*<.*>/, "") ?? "—"}, ${hace(abierta.actualizado_en)}`} ancho={760} onCerrar={() => setAbierta(null)}
+          pie={<><button type="button" className="btn izq" onClick={() => void borrar(abierta)}>Borrar</button><button type="button" className="btn solido" onClick={() => setEditando(abierta)}>Editar</button></>}>
+          <p className="cb-desc">{abierta.descripcion}</p>
+          <p className="rotulo-mini">{abierta.tipo} · fuente: {abierta.fuente} · verificado {abierta.fecha}</p>
+          <pre className="cb-cuerpo">{abierta.cuerpo}</pre>
+        </Cajon>
+      )}
+
+      {editando && (
+        <Editor nota={editando === "nueva" ? null : editando} onCerrar={() => setEditando(null)}
+          onGuardado={(msg) => { setEditando(null); setAbierta(null); setAviso(msg); void cargar(); }} />
+      )}
+      {conectar && <Conectar onCerrar={() => setConectar(false)} />}
+    </>
+  );
+}
+
+function Editor({ nota, onCerrar, onGuardado }: { nota: NotaCompleta | null; onCerrar: () => void; onGuardado: (m: string) => void }) {
+  const [b, setB] = useState<Borrador>(() => nota
+    ? { ruta: nota.ruta, descripcion: nota.descripcion, tipo: nota.tipo, fuente: nota.fuente, estado: nota.estado, etiquetas: nota.etiquetas.join(", "), cuerpo: nota.cuerpo }
+    : { ruta: "", descripcion: "", tipo: "reference", fuente: "", estado: "vigente", etiquetas: "", cuerpo: "" });
+  const [carpeta, setCarpeta] = useState(nota ? nota.ruta.split("/")[0] : "");
+  const [nombre, setNombre] = useState("");
+  const [problemas, setProblemas] = useState<string[]>([]);
+  const [guardando, setGuardando] = useState(false);
+  const set = <K extends keyof Borrador>(k: K, v: Borrador[K]) => setB((x) => ({ ...x, [k]: v }));
+
+  async function guardar(e: React.FormEvent) {
+    e.preventDefault();
+    const ruta = nota ? nota.ruta : `${carpeta}/${nombre.trim()}.md`;
+    const borrador = { ...b, ruta };
+    const malos = revisar(borrador, !nota);
+    setProblemas(malos);
+    if (malos.length) return;
+    setGuardando(true);
+    const fila = {
+      nombre: ruta.split("/").pop()!.replace(/\.md$/, ""), descripcion: b.descripcion.trim(), tipo: b.tipo, fuente: b.fuente.trim(), estado: b.estado,
+      etiquetas: b.etiquetas.split(",").map((t) => t.trim()).filter(Boolean), cuerpo: b.cuerpo.replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n+/, ""),
+      fecha: new Date().toISOString().slice(0, 10),
+    };
+    if (!nota) {
+      const { error } = await sb.from("cerebro_notas").insert({ ruta, ...fila });
+      setGuardando(false);
+      if (error) setProblemas([error.code === "23505" ? "Ya existe una nota con ese nombre en esa carpeta: ábrela y amplíala en vez de duplicarla." : error.message]);
+      else onGuardado("Nota creada.");
+      return;
+    }
+    // Control de versión: solo se guarda si nadie editó mientras tanto.
+    const { data, error } = await sb.from("cerebro_notas").update(fila).eq("ruta", ruta).eq("version", nota.version).select("version");
+    setGuardando(false);
+    if (error) setProblemas([error.message]);
+    else if (!data?.length) setProblemas(["Otra persona editó esta nota mientras la escribías. Copia tu texto, cierra y vuelve a abrirla para ver su versión."]);
+    else onGuardado(`Nota guardada (versión ${data[0].version}).`);
+  }
+
+  return (
+    <Cajon titulo={nota ? `Editar · ${nota.nombre}` : "Nueva nota"} subtitulo="Una idea por nota, con fecha y fuente, sin claves ni datos personales." ancho={760} onCerrar={onCerrar}
+      pie={<><button type="button" className="btn" onClick={onCerrar}>Cancelar</button><button type="submit" form="cb-form" className="btn solido" disabled={guardando}>{guardando ? "Guardando…" : "Guardar"}</button></>}>
+      <form id="cb-form" onSubmit={guardar} className="dlg-rejilla">
+        {!nota && <>
+          <label>Carpeta<select value={carpeta} onChange={(e) => setCarpeta(e.target.value)}><option value="">Elige…</option>{CARPETAS.map((c) => <option key={c.id} value={c.id}>{c.texto}</option>)}</select></label>
+          <label>Nombre (dice la lección)<input value={nombre} onChange={(e) => setNombre(e.target.value)} placeholder="El bot inventó un precio: todo precio va en el prompt" /></label>
+        </>}
+        <label className="ancho">Descripción (qué dice y cuándo usarla)<input value={b.descripcion} onChange={(e) => set("descripcion", e.target.value)} /></label>
+        <label>Tipo<select value={b.tipo} onChange={(e) => set("tipo", e.target.value as Borrador["tipo"])}>{TIPOS.map((t) => <option key={t.id} value={t.id}>{t.texto} — {t.ayuda}</option>)}</select></label>
+        <label>Estado<select value={b.estado} onChange={(e) => set("estado", e.target.value as Borrador["estado"])}><option value="vigente">Vigente</option><option value="historial">Historial (ya no aplica)</option></select></label>
+        <label className="ancho">Fuente (reunión, prueba, commit, enlace)<input value={b.fuente} onChange={(e) => set("fuente", e.target.value)} /></label>
+        <label className="ancho">Etiquetas (separadas por coma, opcional)<input value={b.etiquetas} onChange={(e) => set("etiquetas", e.target.value)} /></label>
+        <label className="ancho">Contenido (Markdown; enlaza notas con [[nombre]])<textarea rows={14} value={b.cuerpo} onChange={(e) => set("cuerpo", e.target.value)} style={{ fontFamily: "var(--cp-mono, monospace)" }} /></label>
+      </form>
+      {problemas.length > 0 && <ul className="error" role="alert">{problemas.map((p) => <li key={p}>{p}</li>)}</ul>}
+    </Cajon>
+  );
+}
+
+/** Saca el token personal y arma el comando para conectar el Claude de cada quien. */
+function Conectar({ onCerrar }: { onCerrar: () => void }) {
+  const [estado, setEstado] = useState<{ tiene: boolean; creado_en: string | null; ultimo_uso: string | null } | null>(null);
+  const [token, setToken] = useState("");
+  const [error, setError] = useState("");
+  const [copiado, setCopiado] = useState("");
+  const confirmar = useConfirmacion();
+
+  const llamar = useCallback(async (metodo: "GET" | "POST") => {
+    const { data: { session } } = await sb.auth.getSession();
+    const r = await fetch(`${FUNCIONES}/cerebro-token`, { method: metodo, headers: { Authorization: `Bearer ${session?.access_token ?? ""}` } });
+    const j = await r.json();
+    if (!r.ok) throw new Error(j.error ?? "No se pudo");
+    return j;
+  }, []);
+
+  useEffect(() => { llamar("GET").then(setEstado).catch((e) => setError(String(e.message ?? e))); }, [llamar]);
+
+  async function generar() {
+    if (estado?.tiene && !(await confirmar("Generar un token nuevo", "El token anterior deja de servir en el acto: tendrás que reconectar tu Claude con el nuevo.", "Generar"))) return;
+    try { const j = await llamar("POST"); setToken(j.token); setEstado({ tiene: true, creado_en: new Date().toISOString(), ultimo_uso: null }); }
+    catch (e) { setError(String((e as Error).message)); }
+  }
+  const comando = `claude mcp add --transport http cerebro-condor ${FUNCIONES}/mcp-cerebro --header "Authorization: Bearer ${token || "TU_TOKEN"}"`;
+  const copiar = async (t: string, k: string) => { await navigator.clipboard.writeText(t); setCopiado(k); window.setTimeout(() => setCopiado(""), 1800); };
+
+  return (
+    <Cajon titulo="Conectar mi Claude al Cerebro" subtitulo="Una línea en tu terminal. No instalas nada." ancho={680} onCerrar={onCerrar}
+      pie={<button type="button" className="btn solido" onClick={onCerrar}>Listo</button>}>
+      <ol className="cb-pasos">
+        <li>Genera tu token personal (se muestra <strong>una sola vez</strong>; si lo pierdes, generas otro).</li>
+        <li>Pega el comando en tu terminal. Comprueba con <code>claude mcp list</code>: debe decir <em>cerebro-condor ✔ Connected</em>.</li>
+        <li>Pídele a Claude: «busca en el cerebro cómo operamos X». Para guardar: «guarda esto en el cerebro».</li>
+      </ol>
+      {estado && <p className="rotulo-mini">{estado.tiene ? `Ya tienes un token (creado ${hace(estado.creado_en!)}${estado.ultimo_uso ? `, último uso ${hace(estado.ultimo_uso)}` : ", sin usar aún"}).` : "Aún no tienes token."}</p>}
+      <button type="button" className="btn solido" onClick={generar}>{estado?.tiene ? "Generar token nuevo" : "Generar mi token"}</button>
+      {token && <>
+        <p className="rotulo-mini" style={{ marginTop: 14 }}>Tu token (cópialo ahora; no volverá a mostrarse). Es personal: no lo pegues en chats ni notas.</p>
+        <pre className="cb-cuerpo">{comando}</pre>
+        <button type="button" className="btn" onClick={() => void copiar(comando, "c")}>{copiado === "c" ? "Copiado" : "Copiar comando"}</button>
+      </>}
+      {error && <p className="error" role="alert">{error}</p>}
+      <p className="rotulo-mini" style={{ marginTop: 14 }}>Herramientas: buscar, leer, listar, guardar e historial. No hay forma de borrar desde el MCP.</p>
+    </Cajon>
+  );
+}

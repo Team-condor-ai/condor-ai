@@ -15,6 +15,7 @@ import "./disenio/tema-condor.css";
 import "./disenio/leads.css";
 import "./disenio/dialogos.css";
 import "./disenio/boveda.css";
+import "./disenio/cerebro.css";
 import "./disenio/cursos.css";
 import "./disenio/legal.css";
 import "./disenio/ranking.css";

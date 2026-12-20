@@ -3,9 +3,11 @@ import { Ico } from "../disenio/iconos";
 import { Cursos } from "./cursos/Cursos";
 import { Explorador } from "./boveda/Explorador";
 import { Servicios } from "./Servicios";
+import { Cerebro } from "./cerebro/Cerebro";
 import { CURSOS_EN_PAUSA } from "./cursos/pausa";
 
 const TABS = [
+  { id: "cerebro", texto: "Cerebro", ico: "buscar" },
   { id: "cursos", texto: "Cursos", ico: "plan" },
   { id: "passwords", texto: "Passwords", ico: "candado" },
   { id: "archivos", texto: "Archivos", ico: "documentos" },
@@ -38,6 +40,7 @@ export function Biblioteca({ tabInicial = CURSOS_EN_PAUSA ? "passwords" : "curso
             </button>
           ))}
         </div>
+        {tab === "cerebro" && <Cerebro />}
         {tab === "cursos" && !CURSOS_EN_PAUSA && <Cursos editable />}
         {tab === "passwords" && <Explorador key="claves" seccion="claves" />}
         {tab === "archivos" && <Explorador key="archivos" seccion="archivos" />}

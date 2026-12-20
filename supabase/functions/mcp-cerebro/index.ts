@@ -40,7 +40,7 @@ const SECRETOS: [RegExp, string][] = [
   [/\bAKIA[0-9A-Z]{16}\b/, "clave de AWS"],
   [/\bxox[abp]-[A-Za-z0-9-]{10,}/, "token de Slack"],
   [/-----BEGIN [A-Z ]*PRIVATE KEY-----/, "llave privada"],
-  [/\b(?:contraseña|password|clave)\s*[:=]\s*["']?[^\s"'<>]{8,}/i, "contraseña escrita en claro"],
+  [/\b(?:contraseña|password|passwd)\s*[:=]\s*["']?(?=[^\s"'<>`]*\d)(?=[^\s"'<>`]*[A-Za-z])[^\s"'<>`/…]{8,}/i, "contraseña escrita en claro"],
 ];
 // Datos personales: se avisa (el cliente va tapado como <correo> / <tel>).
 const PERSONALES: [RegExp, string][] = [
