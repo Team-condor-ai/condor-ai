@@ -1,0 +1,27 @@
+/* Chat interno del equipo (20-dic-2026). Reutiliza el armazón de `disenio/chat.css` (.chat, .chat-bandeja,
+   .chat-lado, .chat-conv…); acá solo va lo propio: secciones del lado y mensajes tipo canal (todos a la
+   izquierda, con avatar, nombre, cargo y hora). */
+
+.eq-chat .chat-convs { padding-top: 6px; }
+.eq-chat .chat-convs ul { list-style: none; margin: 0 0 8px; padding: 0; }
+.eq-seccion { display: flex; align-items: center; justify-content: space-between; margin: 8px 10px 4px; font-size: 11px; font-weight: 650; letter-spacing: .06em; text-transform: uppercase; color: var(--texto-3); }
+.eq-nuevo { width: 26px; height: 26px; display: grid; place-items: center; border: 0; border-radius: 8px; background: transparent; color: var(--texto-2); cursor: pointer; }
+.eq-nuevo:hover, .eq-nuevo:focus-visible { background: var(--hover); color: var(--azul); }
+.eq-av-canal { background: var(--azul-suave); color: var(--azul); font: 600 17px/1 var(--cp-display); }
+.eq-error { margin: 0 12px 12px; }
+.eq-previa { margin: -4px 0 12px; font-size: 12.5px; color: var(--texto-3); }
+
+/* Mensajes */
+.eq-msg { display: flex; align-items: flex-start; gap: 10px; padding: 6px 4px; border-radius: 12px; animation: chat-entra .25s var(--cp-suave) backwards; }
+.eq-msg:hover { background: rgba(21, 22, 26, .025); }
+.eq-msg.pendiente { opacity: .6; }
+.chat-av.eq-av-chico { width: 34px; height: 34px; font-size: 13px; margin-top: 2px; }
+.eq-msg-cuerpo { flex: 1; min-width: 0; }
+.eq-msg-cab { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 8px; }
+.eq-msg-cab b { font-size: 13.5px; font-weight: 650; color: var(--texto); }
+.eq-msg.mio .eq-msg-cab b { color: var(--azul); }
+.eq-cargo { padding: 1px 7px; border-radius: 999px; background: var(--azul-suave); color: var(--azul); font-size: 10.5px; font-weight: 600; }
+.eq-msg-cab time { font: 500 10.5px/1 var(--cp-mono); color: var(--texto-3); }
+.eq-msg-cuerpo p { margin: 2px 0 0; font-size: 14px; line-height: 1.45; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--texto); }
+.eq-msg-cuerpo a { color: var(--azul); text-decoration: underline; text-underline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .eq-msg { animation: none; } }

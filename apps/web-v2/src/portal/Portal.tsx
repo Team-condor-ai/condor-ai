@@ -64,6 +64,12 @@ const MisBoletas = lazy(() =>
   import("./cliente/MisBoletas").then((m) => ({ default: m.MisBoletas })),
 );
 
+// CHAT INTERNO DEL EQUIPO, SOLO EN DIFERIDO (20-dic-2026)
+// Se pide únicamente desde las rutas y el menú del equipo: la sesión de un cliente nunca descarga ni ejecuta
+// este código. Igual la barrera real está en la base: sus funciones responden 403 a quien no es del equipo.
+const ChatEquipo = lazy(() => import("./equipo-chat/ChatEquipo"));
+const ContadorEquipo = lazy(() => import("./equipo-chat/Contador"));
+
 const cargando = <div className="cuerpo"><p className="vacio">Cargando…</p></div>;
 const dif = (n: React.ReactNode) => <Suspense fallback={cargando}>{n}</Suspense>;
 
@@ -102,6 +108,7 @@ const MENU_STAFF: Grupo[] = [
     entradas: [{ a: "/acceso/contabilidad", texto: "Contabilidad y cobros", icono: "libro" }] },
   { titulo: "Equipo", clave: "organizacion", icono: "tablero",
     entradas: [
+      { a: "/acceso/chat-equipo", texto: "Chat equipo", icono: "chat" },
       { a: "/acceso/organizacion/tablero", texto: "Tareas", icono: "tablero" },
       { a: "/acceso/organizacion/calendario", texto: "Calendario", icono: "reuniones" },
       { a: "/acceso/equipo", texto: "Personas", icono: "clientes" },
@@ -142,11 +149,17 @@ function Marco({
   const yo = useYo(correo ?? null);
   // Mensajes sin leer: número en «Chat» del menú y en el título de la pestaña del navegador.
   const noLeidos = useNoLeidos(!!buscador);
+  // Chat interno: el número lo entrega `ContadorEquipo` (solo se monta para el equipo, abajo).
+  const [noLeidosEquipo, setNoLeidosEquipo] = useState(0);
+  const totalNoLeidos = noLeidos + (buscador ? noLeidosEquipo : 0);
   useEffect(() => {
     const base = document.title.replace(/^\(\d+\+?\) /, "");
-    document.title = noLeidos ? `(${noLeidos}) ${base}` : base;
-  }, [noLeidos]);
-  const menuConInsignias = useMemo(() => menu.map((g) => ({ ...g, entradas: g.entradas.map((e) => (e.a === "/acceso/chat" ? { ...e, insignia: noLeidos } : e)) })), [menu, noLeidos]);
+    document.title = totalNoLeidos ? `(${totalNoLeidos}) ${base}` : base;
+  }, [totalNoLeidos]);
+  const menuConInsignias = useMemo(() => menu.map((g) => ({ ...g, entradas: g.entradas.map((e) => (
+    e.a === "/acceso/chat" ? { ...e, insignia: noLeidos }
+    : e.a === "/acceso/chat-equipo" ? { ...e, insignia: noLeidosEquipo }
+    : e)) })), [menu, noLeidos, noLeidosEquipo]);
 
   return (
     <div className="app">
@@ -177,6 +190,7 @@ function Marco({
         </div>
       </main>
       {buscador && <BuscadorGlobal grupos={menu} />}
+      {buscador && <Suspense fallback={null}><ContadorEquipo onCambio={setNoLeidosEquipo} /></Suspense>}
     </div>
   );
 }
@@ -232,6 +246,7 @@ function PortalContenido() {
           <Route path="dashboard" element={<Dashboard />} />
           <Route path="ranking" element={<Ranking />} />
           <Route path="chat" element={<Bandeja />} />
+          <Route path="chat-equipo" element={dif(<ChatEquipo />)} />
           <Route path="solicitudes" element={<Navigate to="/acceso/chat" replace />} />
           {/* "clientes" (sin línea) sigue viva por los links viejos que
               traen `?ver=<id>` desde Cobros/Panel/Mapa -- Productos lee ese
