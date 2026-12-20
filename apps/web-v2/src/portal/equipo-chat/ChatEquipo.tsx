@@ -3,13 +3,17 @@ import { useSearchParams } from "react-router-dom";
 import { Ico } from "../disenio/iconos";
 import { Modal } from "../disenio/Dialogos";
 import { useSesion } from "../auth/sesion";
-import { iniciales, tono, useEquipo, type Persona } from "../staff/personas";
-import { abrirDirecto, crearCanal, nombreCanal, useCanales, useConversacionEquipo, type Canal } from "./datos";
+import { useEquipo, type Persona } from "../staff/personas";
+import {
+  abrirDirecto, crearCanal, nombreCanal, revisarImagen, TIPOS_IMAGEN,
+  useCanales, useConversacionEquipo, type Canal, type MensajeEquipo,
+} from "./datos";
 import { cargoDe } from "./cargos";
+import { Avatar, Lightbox, Mensaje } from "./Mensaje";
+import { textoPlano } from "./texto";
 import "./chat-equipo.css";
 
 const hora = (iso: string) => new Date(iso).toLocaleTimeString("es-CL", { hour: "2-digit", minute: "2-digit" });
-const completa = (iso: string) => new Date(iso).toLocaleString("es-CL", { dateStyle: "full", timeStyle: "short" });
 function dia(iso: string) {
   const d = new Date(iso), hoy = new Date(), ayer = new Date(); ayer.setDate(hoy.getDate() - 1);
   if (d.toDateString() === hoy.toDateString()) return "Hoy";
@@ -22,20 +26,6 @@ function cuando(iso: string | null) {
   if (d.toDateString() === hoy.toDateString()) return hora(iso);
   const dias = Math.floor((hoy.getTime() - d.getTime()) / 86400000);
   return dias < 7 ? d.toLocaleDateString("es-CL", { weekday: "short" }) : d.toLocaleDateString("es-CL", { day: "numeric", month: "short" });
-}
-
-/** Enlaces clickeables: solo http(s), y sin arrastrar el punto o la coma final de la frase. */
-const URL_EN_TEXTO = /(https?:\/\/[^\s<]+[^\s<.,;:!?)\]"'»])/g;
-const enlaces = (t: string) =>
-  t.split(URL_EN_TEXTO).map((p, i) => (i % 2 === 1 ? <a key={i} href={p} target="_blank" rel="noopener noreferrer">{p}</a> : p));
-
-function Avatar({ email, persona, chico }: { email: string; persona?: Persona; chico?: boolean }) {
-  const nombre = persona?.completo ?? email.split("@")[0];
-  return (
-    <span className={`chat-av${chico ? " eq-av-chico" : ""}`} style={persona?.foto ? undefined : { background: tono(email) }} aria-hidden="true">
-      {persona?.foto ? <img src={persona.foto} alt="" /> : iniciales(nombre)}
-    </span>
-  );
 }
 
 /**
@@ -87,7 +77,7 @@ export default function ChatEquipo() {
   const previa = (k: Canal) => {
     if (!k.ultimo_texto) return <i>Sin mensajes</i>;
     const quien = k.ultimo_autor === yo ? "Tú" : persona(k.ultimo_autor)?.nombre ?? k.ultimo_autor?.split("@")[0];
-    return <>{k.tipo === "canal" || k.ultimo_autor === yo ? `${quien}: ` : ""}{k.ultimo_texto}</>;
+    return <>{k.tipo === "canal" || k.ultimo_autor === yo ? `${quien}: ` : ""}{textoPlano(k.ultimo_texto, equipo)}</>;
   };
 
   return (
@@ -106,7 +96,7 @@ export default function ChatEquipo() {
                   <button className={`chat-conv${k.id === actual?.id ? " on" : ""}${k.sin_leer ? " nuevo" : ""}`} onClick={() => abrir(k.id)}>
                     <span className="chat-av eq-av-canal" aria-hidden="true">#</span>
                     <span className="chat-conv-txt"><b>{k.nombre}</b><small>{previa(k)}</small></span>
-                    <span className="chat-conv-meta"><small>{cuando(k.ultimo_en)}</small>{k.sin_leer > 0 && <em>{k.sin_leer > 99 ? "99+" : k.sin_leer}</em>}</span>
+                    <span className="chat-conv-meta"><small>{cuando(k.ultimo_en)}</small>{k.sin_leer > 0 && <em className={k.menciones > 0 ? "mencion" : ""} title={k.menciones > 0 ? `${k.menciones} te mencionan` : undefined}>{k.menciones > 0 ? "@" : ""}{k.sin_leer > 99 ? "99+" : k.sin_leer}</em>}</span>
                   </button>
                 </li>
               ))}
@@ -121,7 +111,7 @@ export default function ChatEquipo() {
                     <button className={`chat-conv${k && k.id === actual?.id ? " on" : ""}${k?.sin_leer ? " nuevo" : ""}`} onClick={() => void abrirCon(p)}>
                       <Avatar email={p.email} persona={p} />
                       <span className="chat-conv-txt"><b>{p.completo}</b><small>{k ? previa(k) : cargoDe(p.completo)}</small></span>
-                      <span className="chat-conv-meta"><small>{cuando(k?.ultimo_en ?? null)}</small>{k && k.sin_leer > 0 && <em>{k.sin_leer > 99 ? "99+" : k.sin_leer}</em>}</span>
+                      <span className="chat-conv-meta"><small>{cuando(k?.ultimo_en ?? null)}</small>{k && k.sin_leer > 0 && <em className={k.menciones > 0 ? "mencion" : ""} title={k.menciones > 0 ? `${k.menciones} te mencionan` : undefined}>{k.menciones > 0 ? "@" : ""}{k.sin_leer > 99 ? "99+" : k.sin_leer}</em>}</span>
                     </button>
                   </li>
                 );
@@ -147,30 +137,104 @@ export default function ChatEquipo() {
   );
 }
 
+/** Normaliza para buscar en el selector de `@`: sin tildes y en minúscula. */
+const sinTildes = (t: string) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+
 function Conversacion({ canal, yo, equipo, titulo, subtitulo, avatar, volver }: {
   canal: Canal; yo: string; equipo: Persona[]; titulo: string; subtitulo: string; avatar: React.ReactNode; volver: React.ReactNode;
 }) {
   const c = useConversacionEquipo(canal.id, yo);
   const [texto, setTexto] = useState("");
+  const [imagen, setImagen] = useState<File | null>(null);
+  const [respondiendo, setRespondiendo] = useState<MensajeEquipo | null>(null);
+  const [arrastrando, setArrastrando] = useState(false);
   const [enviando, setEnviando] = useState(false);
+  const [resaltado, setResaltado] = useState<string | null>(null);
+  const [visor, setVisor] = useState<string | null>(null);
+  const [aviso, setAviso] = useState("");
+  // El `@`: qué se está escribiendo tras el arroba y cuál de la lista está marcada.
+  const [buscaArroba, setBuscaArroba] = useState<string | null>(null);
+  const [marcada, setMarcada] = useState(0);
+  // Etiquetas insertadas en este borrador: en el cuadro se lee «@Nombre», y al enviar se cambia por
+  // `<@correo>`, que es como la base guarda una mención (ver `texto.tsx`).
+  const etiquetas = useRef<{ etiqueta: string; email: string }[]>([]);
   const lista = useRef<HTMLDivElement>(null);
   const caja = useRef<HTMLTextAreaElement>(null);
+  const archivo = useRef<HTMLInputElement>(null);
   const alFondo = useRef(true);
+  const quitarResaltado = useRef<number | undefined>(undefined);
 
-  // Baja al último mensaje si ya estaba abajo (si estaba leyendo más arriba, no lo mueve).
   useLayoutEffect(() => {
     const l = lista.current; if (!l) return;
     if (alFondo.current) l.scrollTop = l.scrollHeight;
   }, [c.mensajes]);
   useEffect(() => { caja.current?.focus(); }, []);
+  // La vista previa del adjunto es un objeto en memoria: se deriva del archivo y se suelta al cambiarlo.
+  const previa = useMemo(() => (imagen ? URL.createObjectURL(imagen) : null), [imagen]);
+  useEffect(() => () => { if (previa) URL.revokeObjectURL(previa); }, [previa]);
+  useEffect(() => () => window.clearTimeout(quitarResaltado.current), []);
+
+  const candidatos = useMemo(() => {
+    if (buscaArroba === null) return [];
+    const q = sinTildes(buscaArroba);
+    return equipo.filter((p) => !q || sinTildes(p.completo).includes(q) || sinTildes(p.apodo ?? "").includes(q)).slice(0, 6);
+  }, [buscaArroba, equipo]);
+
+  function adjuntar(f: File | null | undefined) {
+    if (!f) return;
+    const mal = revisarImagen(f);
+    if (mal) { setAviso(mal); return; }
+    setAviso(""); setImagen(f);
+  }
+
+  /** Mira lo escrito hasta el cursor: si viene un `@palabra`, abre el selector. */
+  function revisarArroba(el: HTMLTextAreaElement) {
+    const hasta = el.value.slice(0, el.selectionStart ?? 0);
+    const m = /(?:^|\s)@([^\s@]{0,30})$/.exec(hasta);
+    setBuscaArroba(m ? m[1] : null);
+    setMarcada(0);
+  }
+
+  function elegirMencion(p: Persona) {
+    const el = caja.current; if (!el) return;
+    const pos = el.selectionStart ?? el.value.length;
+    const antes = el.value.slice(0, pos).replace(/@[^\s@]{0,30}$/, "");
+    const etiqueta = `@${p.completo}`;
+    const nuevo = `${antes}${etiqueta} ${el.value.slice(pos)}`;
+    if (!etiquetas.current.some((e) => e.email === p.email)) etiquetas.current.push({ etiqueta, email: p.email });
+    setTexto(nuevo);
+    setBuscaArroba(null);
+    requestAnimationFrame(() => {
+      el.focus();
+      const cursor = antes.length + etiqueta.length + 1;
+      el.setSelectionRange(cursor, cursor);
+    });
+  }
+
+  function irACita(id: string) {
+    const el = document.getElementById(`eq-msg-${id}`);
+    if (!el) { setAviso("Ese mensaje no está cargado en esta parte del historial."); return; }
+    alFondo.current = false;
+    el.scrollIntoView({ block: "center", behavior: "smooth" });
+    setResaltado(id);
+    window.clearTimeout(quitarResaltado.current);
+    quitarResaltado.current = window.setTimeout(() => setResaltado(null), 1600);
+  }
 
   async function mandar() {
-    if (enviando || !texto.trim()) return;
+    if (enviando || (!texto.trim() && !imagen)) return;
     setEnviando(true); alFondo.current = true;
-    const t = texto;
-    setTexto("");
+    // Las menciones se guardan como `<@correo>`; las más largas primero, para que «@Ana María» no la
+    // parta en dos una etiqueta «@Ana».
+    let t = texto;
+    for (const e of [...etiquetas.current].sort((a, b) => b.etiqueta.length - a.etiqueta.length)) {
+      t = t.split(e.etiqueta).join(`<@${e.email}>`);
+    }
+    const img = imagen, resp = respondiendo;
+    setTexto(""); setImagen(null); setRespondiendo(null); setBuscaArroba(null); setAviso("");
+    etiquetas.current = [];
     if (caja.current) caja.current.style.height = "auto";
-    await c.enviar(t);
+    await c.enviar(t, img, resp);
     setEnviando(false);
     caja.current?.focus();
   }
@@ -179,7 +243,10 @@ function Conversacion({ canal, yo, equipo, titulo, subtitulo, avatar, volver }: 
   const ms = c.mensajes ?? [];
   let diaPrevio = "";
   return (
-    <div className="chat eq-conversacion">
+    <div className={`chat eq-conversacion${arrastrando ? " soltar" : ""}`}
+      onDragOver={(e) => { if (e.dataTransfer.types.includes("Files")) { e.preventDefault(); setArrastrando(true); } }}
+      onDragLeave={(e) => { if (e.currentTarget === e.target) setArrastrando(false); }}
+      onDrop={(e) => { e.preventDefault(); setArrastrando(false); adjuntar(e.dataTransfer.files?.[0]); }}>
       <header className="chat-cab">
         {avatar}
         <div><b>{titulo}</b><small>{subtitulo}</small></div>
@@ -195,34 +262,79 @@ function Conversacion({ canal, yo, equipo, titulo, subtitulo, avatar, volver }: 
           </div>
         ) : ms.map((m) => {
           const d = dia(m.creado_en); const sep = d !== diaPrevio; diaPrevio = d;
-          const p = persona(m.autor_email);
           return (
             <div key={m.id} className="chat-bloque">
               {sep && <p className="chat-dia"><span>{d}</span></p>}
-              <div className={`eq-msg${m.autor_email === yo ? " mio" : ""}${m.pendiente ? " pendiente" : ""}`}>
-                <Avatar email={m.autor_email} persona={p} chico />
-                <div className="eq-msg-cuerpo">
-                  <div className="eq-msg-cab">
-                    <b>{p?.completo ?? m.autor_email.split("@")[0]}</b>
-                    <span className="eq-cargo">{cargoDe(p?.completo)}</span>
-                    <time dateTime={m.creado_en} title={completa(m.creado_en)}>{m.pendiente ? "Enviando…" : hora(m.creado_en)}</time>
-                  </div>
-                  <p>{enlaces(m.texto)}</p>
-                </div>
-              </div>
+              <Mensaje m={m} persona={persona(m.autor_email)} equipo={equipo} yo={yo}
+                onResponder={(x) => { setRespondiendo(x); caja.current?.focus(); }}
+                onIrACita={irACita} onAmpliar={setVisor} resaltado={resaltado === m.id} />
             </div>
           );
         })}
       </div>
 
-      {c.error && <p className="aviso-error chat-error">{c.error}</p>}
-      <form className="chat-escribir" onSubmit={(e) => { e.preventDefault(); void mandar(); }}>
+      {(c.error || aviso) && <p className="aviso-error chat-error">{c.error || aviso}</p>}
+
+      {respondiendo && (
+        <div className="eq-respondiendo">
+          {Ico.volver({ t: 14 })}
+          <span>Respondiendo a <b>{persona(respondiendo.autor_email)?.completo ?? respondiendo.autor_email.split("@")[0]}</b>
+            {respondiendo.texto ? <i>{textoPlano(respondiendo.texto, equipo).slice(0, 60)}</i> : <i>[Imagen]</i>}
+          </span>
+          <button type="button" onClick={() => setRespondiendo(null)} aria-label="Cancelar respuesta">{Ico.cerrar({ t: 13 })}</button>
+        </div>
+      )}
+
+      {previa && (
+        <div className="eq-previa-foto">
+          <img src={previa} alt="" />
+          <span>{imagen?.name}</span>
+          <button type="button" onClick={() => setImagen(null)} aria-label="Quitar la foto">{Ico.cerrar({ t: 13 })}</button>
+        </div>
+      )}
+
+      <form className="chat-escribir eq-escribir" onSubmit={(e) => { e.preventDefault(); void mandar(); }}>
+        {buscaArroba !== null && candidatos.length > 0 && (
+          <ul className="eq-arrobas" role="listbox" aria-label="Mencionar a alguien del equipo">
+            {candidatos.map((p, i) => (
+              <li key={p.email}>
+                <button type="button" className={i === marcada ? "on" : ""} onMouseEnter={() => setMarcada(i)}
+                  onMouseDown={(e) => { e.preventDefault(); elegirMencion(p); }} role="option" aria-selected={i === marcada}>
+                  <Avatar email={p.email} persona={p} mini />
+                  <b>{p.completo}</b><small>{cargoDe(p.completo)}</small>
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+        <button type="button" className="chat-clip" onClick={() => archivo.current?.click()} title="Adjuntar una foto" aria-label="Adjuntar una foto">{Ico.subir({ t: 18 })}</button>
+        <input ref={archivo} type="file" hidden accept={TIPOS_IMAGEN.join(",")}
+          onChange={(e) => { adjuntar(e.target.files?.[0]); e.target.value = ""; }} />
         <textarea ref={caja} rows={1} value={texto} maxLength={4000}
           placeholder={canal.tipo === "canal" ? `Escribe en #${canal.nombre}…` : `Escríbele a ${titulo.split(" ")[0]}…`}
-          onChange={(e) => { setTexto(e.target.value); const t = e.currentTarget; t.style.height = "auto"; t.style.height = Math.min(t.scrollHeight, 160) + "px"; }}
-          onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); void mandar(); } }} />
-        <button className="chat-enviar" disabled={enviando || !texto.trim()} aria-label="Enviar">{Ico.enviar({ t: 18 })}</button>
+          onChange={(e) => {
+            setTexto(e.target.value);
+            revisarArroba(e.currentTarget);
+            const t = e.currentTarget; t.style.height = "auto"; t.style.height = Math.min(t.scrollHeight, 160) + "px";
+          }}
+          onClick={(e) => revisarArroba(e.currentTarget)}
+          onKeyDown={(e) => {
+            const abierto = buscaArroba !== null && candidatos.length > 0;
+            if (abierto) {
+              if (e.key === "ArrowDown") { e.preventDefault(); setMarcada((i) => (i + 1) % candidatos.length); return; }
+              if (e.key === "ArrowUp") { e.preventDefault(); setMarcada((i) => (i - 1 + candidatos.length) % candidatos.length); return; }
+              if (e.key === "Enter" || e.key === "Tab") { e.preventDefault(); elegirMencion(candidatos[marcada]); return; }
+              if (e.key === "Escape") { e.preventDefault(); setBuscaArroba(null); return; }
+            }
+            if (e.key === "Escape" && respondiendo) { e.preventDefault(); setRespondiendo(null); return; }
+            if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); void mandar(); }
+          }}
+          onPaste={(e) => { const f = [...e.clipboardData.files][0]; if (f) { e.preventDefault(); adjuntar(f); } }} />
+        <button className="chat-enviar" disabled={enviando || (!texto.trim() && !imagen)} aria-label="Enviar">{Ico.enviar({ t: 18 })}</button>
       </form>
+
+      {arrastrando && <div className="chat-soltar">Suelta la foto para adjuntarla</div>}
+      {visor && <Lightbox url={visor} onCerrar={() => setVisor(null)} />}
     </div>
   );
 }

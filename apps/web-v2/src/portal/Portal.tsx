@@ -150,8 +150,9 @@ function Marco({
   // Mensajes sin leer: número en «Chat» del menú y en el título de la pestaña del navegador.
   const noLeidos = useNoLeidos(!!buscador);
   // Chat interno: el número lo entrega `ContadorEquipo` (solo se monta para el equipo, abajo).
-  const [noLeidosEquipo, setNoLeidosEquipo] = useState(0);
-  const totalNoLeidos = noLeidos + (buscador ? noLeidosEquipo : 0);
+  const [equipoChat, setEquipoChat] = useState({ sinLeer: 0, menciones: 0 });
+  const noLeidosEquipo = buscador ? equipoChat.sinLeer : 0;
+  const totalNoLeidos = noLeidos + noLeidosEquipo;
   useEffect(() => {
     const base = document.title.replace(/^\(\d+\+?\) /, "");
     document.title = totalNoLeidos ? `(${totalNoLeidos}) ${base}` : base;
@@ -190,7 +191,7 @@ function Marco({
         </div>
       </main>
       {buscador && <BuscadorGlobal grupos={menu} />}
-      {buscador && <Suspense fallback={null}><ContadorEquipo onCambio={setNoLeidosEquipo} /></Suspense>}
+      {buscador && <Suspense fallback={null}><ContadorEquipo onCambio={setEquipoChat} /></Suspense>}
     </div>
   );
 }
