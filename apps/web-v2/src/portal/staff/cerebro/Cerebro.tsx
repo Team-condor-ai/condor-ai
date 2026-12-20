@@ -200,7 +200,8 @@ const INSTRUCCION =
   "## Cerebro Cóndor (MCP `cerebro-condor`)\n" +
   "Antes de cualquier tarea que no sea trivial, consulta el cerebro del equipo: `cerebro_buscar` por el tema, el cliente y las palabras clave, y `cerebro_leer` (varias rutas en una sola llamada) para abrir lo relevante. Antes de entregar o desplegar, revisa `02-errores`. Si no hay nada, dilo; no inventes.\n" +
   "Cuando aprendas algo que valga para el futuro (una regla, un error, un dato verificado), guárdalo con `cerebro_guardar` sin pedir permiso y avisa en una línea. Primero busca si ya existe y amplíala (léela y guarda con `version_esperada`) en vez de duplicar. Sigue la nota «Cómo agregar una nota al cerebro» (léela con `cerebro_leer`): una idea por nota, con fuente, y nunca claves ni datos personales de clientes.\n" +
-  "Si `cerebro_guardar` responde CONFLICTO, otra persona editó antes: vuelve a leer y reaplica tu cambio.\n";
+  "Si `cerebro_guardar` responde CONFLICTO, otra persona editó antes: vuelve a leer y reaplica tu cambio.\n" +
+  "No uses el vault de Obsidian ni el repo de GitHub del cerebro (ni un MCP `obsidian-cerebro`) para consultar o guardar notas del equipo: son una copia que se queda vieja y lo que se guarda ahí no llega a los demás. Todo va por `cerebro-condor`.\n";
 
 /** Saca el token personal y arma el comando para conectar el Claude de cada quien. */
 function Conectar({ onCerrar }: { onCerrar: () => void }) {
@@ -234,6 +235,7 @@ function Conectar({ onCerrar }: { onCerrar: () => void }) {
       <ol className="cb-pasos">
         <li>Genera tu token personal (se muestra <strong>una sola vez</strong>; si lo pierdes, generas otro).</li>
         <li>Pega el comando en tu terminal. Comprueba con <code>claude mcp list</code>: debe decir <em>cerebro-condor ✔ Connected</em>.</li>
+        <li>Si tu Claude usaba el cerebro por Obsidian (MCP <code>obsidian-cerebro</code> o una carpeta clonada de GitHub), <strong>desconéctalo</strong>: <code>claude mcp remove obsidian-cerebro</code> y borra de tu <code>CLAUDE.md</code> las líneas que lo mencionan. Lo personal tuyo puedes seguir guardándolo donde quieras; lo del equipo, solo aquí.</li>
         <li>Para que tu Claude lo consulte <strong>solo</strong>, antes de cada tarea, pega el texto de abajo en tu archivo <code>CLAUDE.md</code> (el global está en <code>~/.claude/CLAUDE.md</code>).</li>
       </ol>
       {estado && <p className="rotulo-mini">{estado.tiene ? `Ya tienes un token (creado ${hace(estado.creado_en!)}${estado.ultimo_uso ? `, último uso ${hace(estado.ultimo_uso)}` : ", sin usar aún"}).` : "Aún no tienes token."}</p>}
