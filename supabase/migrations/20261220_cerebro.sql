@@ -130,6 +130,9 @@ create policy cerebro_equipo_lee_historial on public.cerebro_historial
 revoke all on public.cerebro_notas, public.cerebro_historial, public.cerebro_tokens from anon;
 grant select, insert, update, delete on public.cerebro_notas to authenticated;
 grant select on public.cerebro_historial to authenticated;
+-- Los tokens y el historial no se escriben desde el navegador: solo las funciones (service_role) y los triggers.
+revoke all on public.cerebro_tokens from authenticated;
+revoke insert, update, delete, truncate on public.cerebro_historial from authenticated;
 revoke all on function public.cerebro_buscar(text, text, text, integer) from anon;
 grant execute on function public.cerebro_buscar(text, text, text, integer) to authenticated;
 

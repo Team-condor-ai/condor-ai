@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { sb, FUNCIONES } from "../../lib/supabase";
+import { sb, FUNCIONES, SUPABASE_ANON } from "../../lib/supabase";
 import { Ico } from "../../disenio/iconos";
 import { Cajon } from "../../disenio/Dialogos";
 import { useConfirmacion } from "../../disenio/Confirmacion";
@@ -205,7 +205,7 @@ function Conectar({ onCerrar }: { onCerrar: () => void }) {
 
   const llamar = useCallback(async (metodo: "GET" | "POST") => {
     const { data: { session } } = await sb.auth.getSession();
-    const r = await fetch(`${FUNCIONES}/cerebro-token`, { method: metodo, headers: { Authorization: `Bearer ${session?.access_token ?? ""}` } });
+    const r = await fetch(`${FUNCIONES}/cerebro-token`, { method: metodo, headers: { Authorization: `Bearer ${session?.access_token ?? ""}`, apikey: SUPABASE_ANON } });
     const j = await r.json();
     if (!r.ok) throw new Error(j.error ?? "No se pudo");
     return j;
