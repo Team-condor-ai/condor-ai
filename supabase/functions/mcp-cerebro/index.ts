@@ -97,7 +97,8 @@ const INSTRUCCIONES = `Cerebro de Cóndor: la memoria compartida del equipo (reg
 - BUSCA antes de responder que algo no se sabe o antes de crear una nota: cerebro_buscar. Lee varias notas en UNA llamada con cerebro_leer (hasta 20 rutas).
 - Para guardar: sigue «Cómo agregar una nota al cerebro» (00-condor). Una idea por nota; si ya existe, léela y amplíala (pasa version_esperada), no dupliques.
 - Nunca guardes claves, tokens ni datos personales de clientes (van en el Portal → Biblioteca). Si falta un dato, no lo inventes: pregunta o márcalo «no verificado».
-- Si cerebro_guardar responde conflicto, otra persona editó antes: vuelve a leer la nota y reaplica tu cambio.`;
+- Para cambiar una nota que ya existe usa cerebro_editar (reemplazos o agregar texto) en vez de reescribirla entera; antes de cambiar o reorganizar una nota, mira cerebro_backlinks para saber qué otras notas la usan.
+- Si cerebro_guardar o cerebro_editar responden conflicto, otra persona editó antes: vuelve a leer la nota y reaplica tu cambio.`;
 
 const HERRAMIENTAS = [
   { name: "cerebro_buscar", description: "Busca en el cerebro por palabras o frase entre comillas. Devuelve ruta, descripción y un fragmento. Úsala ANTES de decir que algo no se sabe. Por defecto NO incluye las skills (08-skills: manuales de herramientas y skills instaladas): para buscar ahí pasa carpeta=\"08-skills\" (o carpeta=\"08-skills/cloudflare\").",
@@ -113,6 +114,15 @@ const HERRAMIENTAS = [
       fecha: { type: "string" }, estado: { type: "string", enum: ESTADOS }, etiquetas: { type: "array", items: { type: "string" } },
       version_esperada: { type: "integer", description: "Obligatoria si la nota ya existe" } },
       required: ["ruta", "descripcion", "tipo", "fuente", "cuerpo"] } },
+  { name: "cerebro_editar", description: "Edita una nota SIN reescribirla entera: reemplaza fragmentos exactos y/o agrega texto al final o al inicio. Exige version_esperada (la de cerebro_leer). Cada fragmento a buscar debe aparecer UNA sola vez (o pasa todas=true). Si algo falla, no se cambia nada. Mismas protecciones que cerebro_guardar.",
+    inputSchema: { type: "object", properties: {
+      ruta: { type: "string" }, version_esperada: { type: "integer" },
+      reemplazos: { type: "array", description: "Se aplican en orden", items: { type: "object", properties: { buscar: { type: "string" }, por: { type: "string", description: "Texto nuevo (vacío = borrar el fragmento)" }, todas: { type: "boolean" } }, required: ["buscar", "por"] } },
+      agregar: { type: "string", description: "Texto que se añade al final de la nota" }, agregar_al_inicio: { type: "string", description: "Texto que se añade al inicio del cuerpo" },
+      descripcion: { type: "string", description: "Opcional: nueva descripción" } },
+      required: ["ruta", "version_esperada"] } },
+  { name: "cerebro_backlinks", description: "Qué notas enlazan a esta (entrantes) y a cuáles enlaza ella (salientes), según los [[enlaces]]. Sirve para saber qué se afecta antes de cambiar una nota y para encontrar notas relacionadas.",
+    inputSchema: { type: "object", properties: { ruta: { type: "string" }, direccion: { type: "string", enum: ["entrantes", "salientes", "ambas"], description: "Por defecto: ambas" } }, required: ["ruta"] } },
   { name: "cerebro_historial", description: "Versiones anteriores de una nota (quién y cuándo), para entender un cambio o recuperar texto.",
     inputSchema: { type: "object", properties: { ruta: { type: "string" }, limite: { type: "integer", minimum: 1, maximum: 30 } }, required: ["ruta"] } },
 ];
@@ -149,6 +159,48 @@ async function herramienta(sb: any, quien: string, nombre: string, a: any) {
     if (error) return txt("Error: " + error.message, true);
     if (!data.length) return txt("Sin versiones anteriores.");
     return txt(data.map((h: any) => `v${h.version} · ${h.accion} por ${h.por ?? "—"} · ${String(h.en).slice(0, 16).replace("T", " ")}\n   ${String(h.nota?.cuerpo ?? "").slice(0, 160).replace(/\s+/g, " ")}…`).join("\n"));
+  }
+  if (nombre === "cerebro_backlinks") {
+    const ruta = String(a.ruta ?? ""); const dir = a.direccion ?? "ambas";
+    const { data: ex } = await sb.from("cerebro_notas").select("ruta").eq("ruta", ruta).maybeSingle();
+    if (!ex) return txt(`La nota ${ruta} no existe.`, true);
+    const { data, error } = await sb.rpc("cerebro_enlaces");
+    if (error) return txt("Error al leer los enlaces: " + error.message, true);
+    const ent = [...new Set<string>((data ?? []).filter((e: any) => e.destino === ruta).map((e: any) => e.origen))].sort();
+    const sal = [...new Set<string>((data ?? []).filter((e: any) => e.origen === ruta).map((e: any) => e.destino))].sort();
+    const out: string[] = [];
+    if (dir !== "salientes") out.push(`Entrantes (${ent.length}) — notas que enlazan a esta:\n` + (ent.map((r) => "- " + r).join("\n") || "(ninguna)"));
+    if (dir !== "entrantes") out.push(`Salientes (${sal.length}) — notas a las que esta enlaza:\n` + (sal.map((r) => "- " + r).join("\n") || "(ninguna)"));
+    return txt(out.join("\n\n"));
+  }
+  if (nombre === "cerebro_editar") {
+    const ruta = String(a.ruta ?? "");
+    if (a.version_esperada == null) return txt("Falta version_esperada (la versión que devolvió cerebro_leer).", true);
+    const reemplazos: { buscar: string; por: string; todas?: boolean }[] = a.reemplazos ?? [];
+    if (!reemplazos.length && !a.agregar && !a.agregar_al_inicio && !a.descripcion) return txt("No pediste ningún cambio: pasa reemplazos, agregar, agregar_al_inicio o descripcion.", true);
+    const { data: n } = await sb.from("cerebro_notas").select("*").eq("ruta", ruta).maybeSingle();
+    if (!n) return txt(`La nota ${ruta} no existe. Para crearla usa cerebro_guardar.`, true);
+    if (n.version !== a.version_esperada) return txt(`CONFLICTO: ${n.actualizado_por ?? "otra persona"} editó esta nota (ahora versión ${n.version}, tú tenías la ${a.version_esperada}). Vuelve a leerla y reaplica tu cambio sobre esa versión.`, true);
+    const crlf = n.cuerpo.includes("\r\n"); // las notas con saltos de línea de Windows se editan respetándolos
+    const aj = (s: string) => (crlf ? String(s).replace(/\r?\n/g, "\r\n") : String(s).replace(/\r\n/g, "\n"));
+    let cuerpo: string = n.cuerpo;
+    for (const [i, r] of reemplazos.entries()) {
+      const buscar = aj(r.buscar ?? "");
+      if (!buscar) return txt(`Reemplazo ${i + 1}: «buscar» está vacío.`, true);
+      const veces = cuerpo.split(buscar).length - 1;
+      if (veces === 0) return txt(`Reemplazo ${i + 1}: no encontré ese texto (debe ser exacto, con mayúsculas, tildes y espacios). No se cambió nada.`, true);
+      if (veces > 1 && !r.todas) return txt(`Reemplazo ${i + 1}: ese texto aparece ${veces} veces. Agrega más contexto alrededor o pasa todas=true. No se cambió nada.`, true);
+      cuerpo = cuerpo.split(buscar).join(aj(r.por ?? ""));
+    }
+    if (a.agregar_al_inicio) cuerpo = aj(a.agregar_al_inicio).replace(/\s+$/, "") + (crlf ? "\r\n\r\n" : "\n\n") + cuerpo;
+    if (a.agregar) cuerpo = cuerpo.replace(/\s+$/, "") + (crlf ? "\r\n\r\n" : "\n\n") + aj(a.agregar).replace(/^\s+/, "") + (crlf ? "\r\n" : "\n");
+    const nueva: Nota = { ruta, nombre: n.nombre, descripcion: a.descripcion ? String(a.descripcion).trim() : n.descripcion, tipo: n.tipo, fecha: n.fecha, fuente: n.fuente, estado: n.estado, etiquetas: n.etiquetas ?? [], cuerpo };
+    const v = validar(nueva);
+    if (v.errores.length) return txt("No se guardó:\n- " + v.errores.join("\n- "), true);
+    const { data: upd, error } = await sb.from("cerebro_notas").update({ cuerpo, descripcion: nueva.descripcion, actualizado_por: quien }).eq("ruta", ruta).eq("version", a.version_esperada).select("version");
+    if (error) return txt("Error al editar: " + error.message, true);
+    if (!upd?.length) return txt("CONFLICTO: alguien guardó justo antes. Vuelve a leer la nota y reaplica el cambio.", true);
+    return txt(`Nota editada: ${ruta} (versión ${upd[0].version}). Cambios: ${reemplazos.length} reemplazo(s)${a.agregar ? ", texto agregado al final" : ""}${a.agregar_al_inicio ? ", texto agregado al inicio" : ""}${a.descripcion ? ", descripción nueva" : ""}.` + (v.avisos.length ? "\nAvisos:\n- " + v.avisos.join("\n- ") : ""));
   }
   if (nombre === "cerebro_guardar") {
     const stem = String(a.ruta ?? "").split("/").pop()?.replace(/\.md$/, "") ?? "";
@@ -220,7 +272,7 @@ Deno.serve(async (req) => {
   const { id, method, params } = cuerpo;
   if (id === undefined) return new Response(null, { status: 202, headers: cors }); // notificación
   if (method === "initialize")
-    return responder(id, { protocolVersion: params?.protocolVersion ?? "2025-03-26", capabilities: { tools: {} }, serverInfo: { name: "cerebro-condor", version: "1.0.0" }, instructions: INSTRUCCIONES });
+    return responder(id, { protocolVersion: params?.protocolVersion ?? "2025-03-26", capabilities: { tools: {} }, serverInfo: { name: "cerebro-condor", version: "1.1.0" }, instructions: INSTRUCCIONES });
   if (method === "ping") return responder(id, {});
   if (method === "tools/list") return responder(id, { tools: HERRAMIENTAS });
   if (method === "tools/call") {
