@@ -210,12 +210,17 @@ function Editor({ nota, onCerrar, onGuardado }: { nota: NotaCompleta | null; onC
   );
 }
 
+/** El instalador de skills se publica junto con la web (apps/web-v2/public/instalar-skills.mjs). */
+const SITIO = "https://condorai.cl";
+
 /** Lo que cada persona pega en su CLAUDE.md para que su Claude consulte el cerebro solo, sin que se lo pidan. */
 const INSTRUCCION =
   "## Cerebro Cóndor (MCP `cerebro-condor`)\n" +
   "Antes de cualquier tarea que no sea trivial, consulta el cerebro del equipo: `cerebro_buscar` por el tema, el cliente y las palabras clave, y `cerebro_leer` (varias rutas en una sola llamada) para abrir lo relevante. Antes de entregar o desplegar, revisa `02-errores`. Si no hay nada, dilo; no inventes.\n" +
   "Cuando aprendas algo que valga para el futuro (una regla, un error, un dato verificado), guárdalo con `cerebro_guardar` sin pedir permiso y avisa en una línea. Primero busca si ya existe y amplíala (léela y guarda con `version_esperada`) en vez de duplicar. Sigue la nota «Cómo agregar una nota al cerebro» (léela con `cerebro_leer`): una idea por nota, con fuente, y nunca claves ni datos personales de clientes.\n" +
-  "Si `cerebro_guardar` responde CONFLICTO, otra persona editó antes: vuelve a leer y reaplica tu cambio.\n" +
+  "Para cambiar una nota que ya existe usa `cerebro_editar` (reemplazos o agregar texto, con `version_esperada`) en vez de reescribirla entera, y mira `cerebro_backlinks` antes de reorganizarla.\n" +
+  "Si `cerebro_guardar` o `cerebro_editar` responden CONFLICTO, otra persona editó antes: vuelve a leer y reaplica tu cambio.\n" +
+  "Las skills del equipo viven en el cerebro: `cerebro_skills` las lista y `08-skills/<skill>/SKILL.md` se lee con `cerebro_leer`. Si una skill no está instalada en este PC, léela de ahí y sigue sus pasos.\n" +
   "No uses el vault de Obsidian ni el repo de GitHub del cerebro (ni un MCP `obsidian-cerebro`) para consultar o guardar notas del equipo: son una copia que se queda vieja y lo que se guarda ahí no llega a los demás. Todo va por `cerebro-condor`.\n";
 
 /** Saca el token personal y arma el comando para conectar el Claude de cada quien. */
@@ -242,6 +247,8 @@ function Conectar({ onCerrar }: { onCerrar: () => void }) {
     catch (e) { setError(String((e as Error).message)); }
   }
   const comando = `claude mcp add --scope user --transport http cerebro-condor ${FUNCIONES}/mcp-cerebro --header "Authorization: Bearer ${token || "TU_TOKEN"}"`;
+  const instSkills = `irm ${SITIO}/instalar-skills.mjs | node - instalar`;
+  const instSkillsBash = `curl -s ${SITIO}/instalar-skills.mjs | node - instalar`;
   const copiar = async (t: string, k: string) => { await navigator.clipboard.writeText(t); setCopiado(k); window.setTimeout(() => setCopiado(""), 1800); };
 
   return (
@@ -261,10 +268,15 @@ function Conectar({ onCerrar }: { onCerrar: () => void }) {
         <button type="button" className="btn" onClick={() => void copiar(comando, "c")}>{copiado === "c" ? "Copiado" : "Copiar comando"}</button>
       </>}
       {error && <p className="error" role="alert">{error}</p>}
+      <p className="rotulo-mini" style={{ marginTop: 14 }}><strong>Skills del equipo.</strong> Con tu Claude ya conectado, instala todas las skills en tu PC (necesita Node; toma tu token solo y guarda un respaldo si ya tenías alguna igual):</p>
+      <pre className="cb-cuerpo">{instSkills}</pre>
+      <button type="button" className="btn" onClick={() => void copiar(instSkills, "s")}>{copiado === "s" ? "Copiado" : "Copiar (PowerShell)"}</button>{" "}
+      <button type="button" className="btn" onClick={() => void copiar(instSkillsBash, "sb")}>{copiado === "sb" ? "Copiado" : "Copiar (bash / Mac)"}</button>
+      <p className="rotulo-mini">Para instalar solo algunas, agrega sus nombres al final. Se activan al abrir una sesión nueva de Claude.</p>
       <p className="rotulo-mini" style={{ marginTop: 14 }}>Instrucción para tu CLAUDE.md (copia y pega):</p>
       <pre className="cb-cuerpo">{INSTRUCCION}</pre>
       <button type="button" className="btn" onClick={() => void copiar(INSTRUCCION, "i")}>{copiado === "i" ? "Copiado" : "Copiar instrucción"}</button>
-      <p className="rotulo-mini" style={{ marginTop: 14 }}>Herramientas: buscar, leer, listar, guardar e historial. No hay forma de borrar desde el MCP.</p>
+      <p className="rotulo-mini" style={{ marginTop: 14 }}>Herramientas: buscar, leer, listar, guardar, editar (parcial), backlinks, skills e historial. No hay forma de borrar desde el MCP.</p>
     </Cajon>
   );
 }

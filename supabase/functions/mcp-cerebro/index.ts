@@ -123,9 +123,107 @@ const HERRAMIENTAS = [
       required: ["ruta", "version_esperada"] } },
   { name: "cerebro_backlinks", description: "Qué notas enlazan a esta (entrantes) y a cuáles enlaza ella (salientes), según los [[enlaces]]. Sirve para saber qué se afecta antes de cambiar una nota y para encontrar notas relacionadas.",
     inputSchema: { type: "object", properties: { ruta: { type: "string" }, direccion: { type: "string", enum: ["entrantes", "salientes", "ambas"], description: "Por defecto: ambas" } }, required: ["ruta"] } },
+  { name: "cerebro_skills", description: "Lista las skills instalables del cerebro (nombre, qué hace, versión) y dice cómo instalarlas en este PC. Para LEER una skill sin instalarla usa cerebro_leer sobre 08-skills/<skill>/SKILL.md.",
+    inputSchema: { type: "object", properties: {} } },
   { name: "cerebro_historial", description: "Versiones anteriores de una nota (quién y cuándo), para entender un cambio o recuperar texto.",
     inputSchema: { type: "object", properties: { ruta: { type: "string" }, limite: { type: "integer", minimum: 1, maximum: 30 } }, required: ["ruta"] } },
 ];
+
+// ───────── Skills instalables ─────────
+// Cada skill se guarda completa (todos sus archivos, en base64 para esquivar el firewall) y se instala con
+// scripts/skills-cerebro.mjs (o la línea del portal). Los .md además quedan como notas de 08-skills.
+const SKILL_MAX_BYTES = 8 * 1024 * 1024;
+const TEXTO_EXT = /\.(md|py|json|txt|css|html|sql|js|mjs|ts|tsx|yml|yaml|toml|csv|svg|sh|ps1)$/i;
+const IGNORAR = /(^|\/)(__pycache__|node_modules|\.git|\.trash|\.respaldo[^/]*)(\/|$)|\.pyc$|(^|\/)\.env/i;
+
+function dec(b64: string): Uint8Array { return Uint8Array.from(atob(b64), (c) => c.charCodeAt(0)); }
+
+function descripcionDeSkill(md: string): string {
+  const fm = md.match(/^---\r?\n([\s\S]*?)\r?\n---/);
+  const bloque = fm ? fm[1] : "";
+  const m = bloque.match(/^description:\s*(.*)$/m);
+  let d = (m?.[1] ?? "").trim();
+  if (/^[>|][+-]?$/.test(d)) { // YAML en varias líneas
+    const resto = bloque.slice((m!.index ?? 0) + m![0].length).split(/\r?\n/).slice(1);
+    const lineas: string[] = []; for (const l of resto) { if (/^\s+\S/.test(l)) lineas.push(l.trim()); else break; }
+    d = lineas.join(" ");
+  }
+  d = d.replace(/^["']|["']$/g, "");
+  return d || (md.match(/^#\s+(.+)$/m)?.[1] ?? "").trim();
+}
+
+function notaDeSkill(skill: string, ruta: string, texto: string) {
+  const sinEnc = texto.replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n+/, "");
+  const stem = ruta.split("/").pop()!.replace(/\.md$/, "");
+  const esSkill = ruta === "SKILL.md";
+  let desc = esSkill ? descripcionDeSkill(texto) : (texto.match(/^description:\s*["']?(.+?)["']?\s*$/m)?.[1] ?? (sinEnc.match(/^#\s+(.+)$/m)?.[1] ?? "").trim());
+  if (desc.replace(/[^A-Za-zÁÉÍÓÚáéíóúñÑ]/g, "").length < 15) desc = `Archivo «${stem}» de la skill ${skill}: referencia que se carga cuando la skill lo necesita`;
+  return { ruta: `08-skills/${skill}/${ruta}`, nombre: stem, descripcion: desc.slice(0, 600), tipo: "reference", fecha: new Date().toISOString().slice(0, 10),
+    fuente: `skill ${skill}, instalada desde el cerebro`, estado: "vigente", etiquetas: ["skill", skill], cuerpo: sinEnc };
+}
+
+// deno-lint-ignore no-explicit-any
+async function rutaSkills(sb: any, quien: string, req: Request, nombre?: string) {
+  if (req.method === "GET" && !nombre) {
+    const { data, error } = await sb.from("cerebro_skills").select("skill,descripcion,version,n_archivos,bytes,actualizado_por,actualizado_en").order("skill");
+    if (error) return json({ error: error.message }, 500);
+    return json({ skills: data });
+  }
+  if (!nombre) return json({ error: "falta el nombre de la skill" }, 400);
+  if (req.method === "GET") {
+    const { data, error } = await sb.from("cerebro_skills").select("*").eq("skill", nombre).maybeSingle();
+    if (error) return json({ error: error.message }, 500);
+    if (!data) return json({ error: "esa skill no existe en el cerebro" }, 404);
+    return json(data);
+  }
+  if (req.method !== "POST") return json({ error: "método no permitido" }, 405);
+  // Subir o actualizar una skill completa: { archivos: [{ruta, b64}], version_esperada? }
+  let cuerpo: any; try { cuerpo = await req.json(); } catch { return json({ error: "JSON inválido" }, 400); }
+  const archivos: { ruta: string; b64: string }[] = cuerpo?.archivos ?? [];
+  if (!/^[a-z0-9][a-z0-9._-]{1,60}$/.test(nombre)) return json({ error: "nombre de skill inválido (minúsculas, números y guiones)" }, 400);
+  const errores: string[] = []; let bytes = 0; const vistos = new Set<string>(); const limpios: { ruta: string; b64: string }[] = []; const notas: any[] = [];
+  for (const f of archivos) {
+    const ruta = String(f?.ruta ?? "").replace(/\\/g, "/");
+    if (!ruta || ruta.startsWith("/") || /(^|\/)\.\.(\/|$)|^[A-Za-z]:/.test(ruta)) { errores.push(`ruta no permitida: ${ruta}`); continue; }
+    if (IGNORAR.test(ruta)) continue;
+    if (vistos.has(ruta)) { errores.push(`archivo repetido: ${ruta}`); continue; }
+    vistos.add(ruta);
+    let b: Uint8Array; try { b = dec(String(f.b64 ?? "")); } catch { errores.push(`${ruta}: contenido inválido`); continue; }
+    bytes += b.length;
+    if (TEXTO_EXT.test(ruta)) {
+      const texto = new TextDecoder().decode(b);
+      const sec = SECRETOS.find(([re]) => re.test(texto));
+      if (sec) { errores.push(`${ruta}: contiene un secreto (${sec[1]}). Las claves van en variables de entorno o en el Portal → Biblioteca`); continue; }
+      if (/\.md$/i.test(ruta)) notas.push(notaDeSkill(nombre, ruta, texto));
+    }
+    limpios.push({ ruta, b64: f.b64 });
+  }
+  if (!vistos.has("SKILL.md")) errores.push("falta SKILL.md en la raíz de la skill");
+  if (bytes > SKILL_MAX_BYTES) errores.push(`la skill pesa ${(bytes / 1048576).toFixed(1)} MB y el máximo es 8 MB`);
+  if (errores.length) return json({ error: "No se subió:\n- " + errores.join("\n- ") }, 422);
+  const skillMd = limpios.find((f) => f.ruta === "SKILL.md")!;
+  const descripcion = descripcionDeSkill(new TextDecoder().decode(dec(skillMd.b64)));
+  if (descripcion.length < 15) return json({ error: "SKILL.md necesita un encabezado con `description:` que diga qué hace y cuándo usarla" }, 422);
+
+  const { data: ya } = await sb.from("cerebro_skills").select("version,actualizado_por").eq("skill", nombre).maybeSingle();
+  const fila = { skill: nombre, descripcion, archivos: limpios, n_archivos: limpios.length, bytes, actualizado_por: quien };
+  let version = 1;
+  if (!ya) {
+    const { error } = await sb.from("cerebro_skills").insert({ ...fila, creado_por: quien });
+    if (error) return json({ error: error.message }, 500);
+  } else {
+    if (cuerpo.version_esperada == null) return json({ error: `La skill ya existe (versión ${ya.version}, subida por ${ya.actualizado_por ?? "—"}). Instálala primero y sube con version_esperada=${ya.version}.` }, 409);
+    const { data: upd, error } = await sb.from("cerebro_skills").update(fila).eq("skill", nombre).eq("version", cuerpo.version_esperada).select("version");
+    if (error) return json({ error: error.message }, 500);
+    if (!upd?.length) return json({ error: `CONFLICTO: ${ya.actualizado_por ?? "otra persona"} actualizó esta skill (ahora versión ${ya.version}, tú tenías la ${cuerpo.version_esperada}). Instálala de nuevo y reaplica tu cambio.` }, 409);
+    version = upd[0].version;
+  }
+  // Las notas de lectura se mantienen al día con la skill
+  const buenas = notas.filter((n) => !validar(n).errores.some((e) => e.startsWith("Contiene un secreto") || e.startsWith("Ruta") || e.startsWith("La nota va")))
+    .map((n) => ({ ...n, actualizado_por: quien, creado_por: quien }));
+  if (buenas.length) await sb.from("cerebro_notas").upsert(buenas, { onConflict: "ruta" });
+  return json({ ok: true, skill: nombre, version, archivos: limpios.length, bytes, notas_actualizadas: buenas.length });
+}
 
 const txt = (t: string, isError = false) => ({ content: [{ type: "text", text: t }], ...(isError ? { isError: true } : {}) });
 
@@ -159,6 +257,12 @@ async function herramienta(sb: any, quien: string, nombre: string, a: any) {
     if (error) return txt("Error: " + error.message, true);
     if (!data.length) return txt("Sin versiones anteriores.");
     return txt(data.map((h: any) => `v${h.version} · ${h.accion} por ${h.por ?? "—"} · ${String(h.en).slice(0, 16).replace("T", " ")}\n   ${String(h.nota?.cuerpo ?? "").slice(0, 160).replace(/\s+/g, " ")}…`).join("\n"));
+  }
+  if (nombre === "cerebro_skills") {
+    const { data, error } = await sb.from("cerebro_skills").select("skill,descripcion,version,n_archivos,actualizado_por").order("skill");
+    if (error) return txt("Error: " + error.message, true);
+    return txt(`${data.length} skills en el cerebro\n` + data.map((s: any) => `- ${s.skill} (v${s.version}, ${s.n_archivos} archivos) — ${String(s.descripcion).slice(0, 140)}`).join("\n") +
+      "\n\nInstalarlas en este PC (necesita Node):\n  PowerShell:  irm https://condorai.cl/instalar-skills.mjs | node - instalar\n  bash/mac:    curl -s https://condorai.cl/instalar-skills.mjs | node - instalar\n(agrega nombres al final para instalar solo algunas). Se activan al abrir una sesión nueva de Claude.");
   }
   if (nombre === "cerebro_backlinks") {
     const ruta = String(a.ruta ?? ""); const dir = a.direccion ?? "ambas";
@@ -231,8 +335,9 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: cors });
   const url = new URL(req.url);
   if (url.pathname.endsWith("/salud")) return json({ ok: true });
-  if (req.method === "GET") return new Response("Cerebro de Cóndor (MCP). Usa POST.", { status: 405, headers: cors });
-  if (req.method !== "POST") return json({ error: "método no permitido" }, 405);
+  const esSkills = /\/skills(\/[^/]+)?$/.test(url.pathname);
+  if (req.method === "GET" && !esSkills) return new Response("Cerebro de Cóndor (MCP). Usa POST.", { status: 405, headers: cors });
+  if (req.method !== "POST" && !(req.method === "GET" && esSkills)) return json({ error: "método no permitido" }, 405);
 
   const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
 
@@ -244,6 +349,8 @@ Deno.serve(async (req) => {
   if (!admin) return json({ error: "esta persona ya no está en el equipo" }, 403);
   const quien = admin.nombre ? `${admin.nombre} <${admin.email}>` : admin.email;
   sb.from("cerebro_tokens").update({ ultimo_uso: new Date().toISOString() }).eq("email", t.email).then(() => {});
+
+  if (esSkills) return await rutaSkills(sb, quien, req, url.pathname.match(/\/skills\/([^/]+)$/)?.[1]);
 
   let cuerpo: any;
   try { cuerpo = await req.json(); } catch { return json({ jsonrpc: "2.0", id: null, error: { code: -32700, message: "JSON inválido" } }, 400); }
@@ -272,7 +379,7 @@ Deno.serve(async (req) => {
   const { id, method, params } = cuerpo;
   if (id === undefined) return new Response(null, { status: 202, headers: cors }); // notificación
   if (method === "initialize")
-    return responder(id, { protocolVersion: params?.protocolVersion ?? "2025-03-26", capabilities: { tools: {} }, serverInfo: { name: "cerebro-condor", version: "1.1.0" }, instructions: INSTRUCCIONES });
+    return responder(id, { protocolVersion: params?.protocolVersion ?? "2025-03-26", capabilities: { tools: {} }, serverInfo: { name: "cerebro-condor", version: "1.2.0" }, instructions: INSTRUCCIONES });
   if (method === "ping") return responder(id, {});
   if (method === "tools/list") return responder(id, { tools: HERRAMIENTAS });
   if (method === "tools/call") {
