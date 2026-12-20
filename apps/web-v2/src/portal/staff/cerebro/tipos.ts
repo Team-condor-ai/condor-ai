@@ -23,7 +23,6 @@ export const CARPETAS: { id: string; texto: string }[] = [
   { id: "04-cerebros", texto: "Cerebros por tema" },
   { id: "05-medula", texto: "Medula" },
   { id: "06-estudio-video", texto: "Estudio de video" },
-  { id: "07-optimizo-marca", texto: "Optimizo" },
   { id: "08-skills", texto: "Skills (manuales)" },
 ];
 export const nombreCarpeta = (id: string) => CARPETAS.find((c) => c.id === id)?.texto ?? id;
@@ -72,7 +71,6 @@ export const REGIONES: Record<string, Region> = {
   "01-metodo-y-aprendizajes": { corto: "Métodos",  color: "#A99BFF", x: 290,  y: 150 },
   "05-medula":                { corto: "Medula",   color: "#FF8FDA", x: 125,  y: -225 },
   "06-estudio-video":         { corto: "Video",    color: "#5CC8FF", x: -105, y: 215 },
-  "07-optimizo-marca":        { corto: "Optimizo", color: "#E3C16F", x: 115,  y: 225 },
   "08-skills":                { corto: "Skills",   color: "#9AA6C4", x: 0,    y: 345 },
 };
 const OTRA: Region = { corto: "Otras", color: "#9AA6C4", x: 0, y: 345 };

@@ -26,7 +26,7 @@ const json = (d: unknown, status = 200) =>
 
 // Carpetas del vault que viven en la base (08-skills es documentación ajena; _personal nunca sube).
 const CARPETAS = ["00-condor", "01-metodo-y-aprendizajes", "02-errores", "03-reglas-de-trabajo", "04-cerebros",
-  "05-medula", "06-estudio-video", "07-optimizo-marca", "08-skills", "09-clientes"];
+  "05-medula", "06-estudio-video", "08-skills", "09-clientes"];
 const TIPOS = ["feedback", "project", "reference", "user"];
 const ESTADOS = ["vigente", "historial"];
 

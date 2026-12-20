@@ -21,7 +21,7 @@ const TOKEN = process.env.CEREBRO_TOKEN;
 if (!raiz) { console.error("Uso: node importar-cerebro.mjs <carpeta del vault> [--seco]"); process.exit(1); }
 if (!seco && !TOKEN) { console.error("Falta CEREBRO_TOKEN (sácalo del portal: Biblioteca → Cerebro → Conectar mi Claude)."); process.exit(1); }
 
-const CARPETAS = ["00-condor", "01-metodo-y-aprendizajes", "02-errores", "03-reglas-de-trabajo", "04-cerebros", "05-medula", "06-estudio-video", "07-optimizo-marca", "08-skills", "09-clientes"];
+const CARPETAS = ["00-condor", "01-metodo-y-aprendizajes", "02-errores", "03-reglas-de-trabajo", "04-cerebros", "05-medula", "06-estudio-video", "08-skills", "09-clientes"];
 const SALTAR = ["06-estudio-video/01 Max y la marca/", "06-estudio-video/09 Referentes/Referencias de Max/"]; // lo que el .gitignore del vault también deja fuera
 const TIPOS = ["feedback", "project", "reference", "user"];
 
