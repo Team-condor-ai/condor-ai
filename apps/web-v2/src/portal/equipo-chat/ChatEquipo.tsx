@@ -4,8 +4,8 @@ import { Ico } from "../disenio/iconos";
 import { Modal } from "../disenio/Dialogos";
 import { useSesion } from "../auth/sesion";
 import { iniciales, tono, useEquipo, type Persona } from "../staff/personas";
-import { EQUIPO_CONDOR } from "../staff/tipos";
 import { abrirDirecto, crearCanal, nombreCanal, useCanales, useConversacionEquipo, type Canal } from "./datos";
+import { cargoDe } from "./cargos";
 import "./chat-equipo.css";
 
 const hora = (iso: string) => new Date(iso).toLocaleTimeString("es-CL", { hour: "2-digit", minute: "2-digit" });
@@ -28,9 +28,6 @@ function cuando(iso: string | null) {
 const URL_EN_TEXTO = /(https?:\/\/[^\s<]+[^\s<.,;:!?)\]"'»])/g;
 const enlaces = (t: string) =>
   t.split(URL_EN_TEXTO).map((p, i) => (i % 2 === 1 ? <a key={i} href={p} target="_blank" rel="noopener noreferrer">{p}</a> : p));
-
-/** Cargo de cada integrante: el mismo que muestra el menú lateral (`EQUIPO_CONDOR`). */
-const cargoDe = (email: string) => EQUIPO_CONDOR.find((m) => m.email === email)?.rol ?? "Equipo Cóndor";
 
 function Avatar({ email, persona, chico }: { email: string; persona?: Persona; chico?: boolean }) {
   const nombre = persona?.completo ?? email.split("@")[0];
@@ -86,7 +83,7 @@ export default function ChatEquipo() {
   }
 
   const titulo = (k: Canal) => (k.tipo === "canal" ? `# ${k.nombre}` : persona(k.con_email)?.completo ?? k.con_email ?? "Directo");
-  const subtitulo = (k: Canal) => (k.tipo === "canal" ? k.descripcion ?? "Canal del equipo" : `${cargoDe(k.con_email ?? "")} · Mensaje directo`);
+  const subtitulo = (k: Canal) => (k.tipo === "canal" ? k.descripcion ?? "Canal del equipo" : `${cargoDe(persona(k.con_email)?.completo)} · Mensaje directo`);
   const previa = (k: Canal) => {
     if (!k.ultimo_texto) return <i>Sin mensajes</i>;
     const quien = k.ultimo_autor === yo ? "Tú" : persona(k.ultimo_autor)?.nombre ?? k.ultimo_autor?.split("@")[0];
@@ -123,7 +120,7 @@ export default function ChatEquipo() {
                   <li key={p.email}>
                     <button className={`chat-conv${k && k.id === actual?.id ? " on" : ""}${k?.sin_leer ? " nuevo" : ""}`} onClick={() => void abrirCon(p)}>
                       <Avatar email={p.email} persona={p} />
-                      <span className="chat-conv-txt"><b>{p.completo}</b><small>{k ? previa(k) : cargoDe(p.email)}</small></span>
+                      <span className="chat-conv-txt"><b>{p.completo}</b><small>{k ? previa(k) : cargoDe(p.completo)}</small></span>
                       <span className="chat-conv-meta"><small>{cuando(k?.ultimo_en ?? null)}</small>{k && k.sin_leer > 0 && <em>{k.sin_leer > 99 ? "99+" : k.sin_leer}</em>}</span>
                     </button>
                   </li>
@@ -207,7 +204,7 @@ function Conversacion({ canal, yo, equipo, titulo, subtitulo, avatar, volver }: 
                 <div className="eq-msg-cuerpo">
                   <div className="eq-msg-cab">
                     <b>{p?.completo ?? m.autor_email.split("@")[0]}</b>
-                    <span className="eq-cargo">{cargoDe(m.autor_email)}</span>
+                    <span className="eq-cargo">{cargoDe(p?.completo)}</span>
                     <time dateTime={m.creado_en} title={completa(m.creado_en)}>{m.pendiente ? "Enviando…" : hora(m.creado_en)}</time>
                   </div>
                   <p>{enlaces(m.texto)}</p>
