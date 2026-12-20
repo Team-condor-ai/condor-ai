@@ -3,6 +3,7 @@ import { sb, FUNCIONES, SUPABASE_ANON } from "../../lib/supabase";
 import { Ico } from "../../disenio/iconos";
 import { Cajon } from "../../disenio/Dialogos";
 import { useConfirmacion } from "../../disenio/Confirmacion";
+import { Mapa } from "./Mapa";
 import { type Borrador, type NotaCompleta, type NotaFila, type Resultado, CARPETAS, COLS, TIPOS, revisar } from "./tipos";
 
 const hace = (f: string) => new Date(f).toLocaleDateString("es-CL", { day: "numeric", month: "short", year: "numeric" });
@@ -23,11 +24,15 @@ export function Cerebro() {
   const [editando, setEditando] = useState<NotaCompleta | "nueva" | null>(null);
   const [conectar, setConectar] = useState(false);
   const [aviso, setAviso] = useState("");
+  const [enlaces, setEnlaces] = useState<[string, string][]>([]);
+  const [vista, setVista] = useState<"mapa" | "lista">(() => (localStorage.getItem("cerebro:vista") === "lista" ? "lista" : "mapa"));
+  const [destello, setDestello] = useState<{ ruta: string; n: number } | null>(null);
   const temporizador = useRef<number>(0);
 
   const cargar = useCallback(async () => {
-    const { data, error: e } = await sb.from("cerebro_notas").select(COLS).order("ruta").limit(2000);
-    if (e) setError(e.message); else { setNotas((data ?? []) as NotaFila[]); setError(""); }
+    const [r, l] = await Promise.all([sb.from("cerebro_notas").select(COLS).order("ruta").limit(2000), sb.rpc("cerebro_enlaces")]);
+    if (r.error) setError(r.error.message); else { setNotas((r.data ?? []) as NotaFila[]); setError(""); }
+    if (!l.error) setEnlaces(((l.data ?? []) as { origen: string; destino: string }[]).map((e) => [e.origen, e.destino]));
     setCargando(false);
   }, []);
 
@@ -36,7 +41,9 @@ export function Cerebro() {
 
   // Tiempo real: si otra persona (o su Claude) guarda, la lista se refresca sola.
   useEffect(() => {
-    const canal = sb.channel("cerebro").on("postgres_changes", { event: "*", schema: "public", table: "cerebro_notas" }, () => {
+    const canal = sb.channel("cerebro").on("postgres_changes", { event: "*", schema: "public", table: "cerebro_notas" }, (p) => {
+      const ruta = (p.new as { ruta?: string } | null)?.ruta ?? (p.old as { ruta?: string } | null)?.ruta;
+      if (ruta) setDestello({ ruta, n: Date.now() });
       window.clearTimeout(temporizador.current);
       temporizador.current = window.setTimeout(() => void cargar(), 400);
     }).subscribe();
@@ -56,6 +63,8 @@ export function Cerebro() {
 
   // Con menos de 2 letras se muestra la lista normal (sin tocar estado dentro del efecto).
   const resultados = busca.trim().length >= 2 ? res : null;
+  const resaltadas = useMemo(() => (resultados ? new Set(resultados.map((r) => r.ruta)) : null), [resultados]);
+  const cambiarVista = (v: "mapa" | "lista") => { setVista(v); localStorage.setItem("cerebro:vista", v); };
 
   async function abrir(ruta: string) {
     const { data, error: e } = await sb.from("cerebro_notas").select("*").eq("ruta", ruta).maybeSingle();
@@ -83,6 +92,10 @@ export function Cerebro() {
           <input value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="Buscar en el cerebro (palabras o «frase exacta»)" aria-label="Buscar en el cerebro" style={{ width: "100%" }} />
           {busca && <button type="button" onClick={() => setBusca("")} aria-label="Limpiar">{Ico.cerrar({ t: 10 })}</button>}
         </label>
+        <div className="cb-vista" role="group" aria-label="Vista">
+          <button type="button" aria-pressed={vista === "mapa"} onClick={() => cambiarVista("mapa")}>Mapa</button>
+          <button type="button" aria-pressed={vista === "lista"} onClick={() => cambiarVista("lista")}>Lista</button>
+        </div>
         <span style={{ flex: 1 }} />
         <button type="button" className="btn" onClick={() => setConectar(true)}>Conectar mi Claude</button>
         <button type="button" className="btn solido" onClick={() => setEditando("nueva")}>Nueva nota</button>
@@ -92,6 +105,8 @@ export function Cerebro() {
       {error && <p className="error" role="alert">{error}</p>}
       {cargando && <p className="rotulo-mini">Cargando el cerebro…</p>}
       {!cargando && !error && !notas.length && <div className="bloque"><p>El cerebro está vacío. Importa el vault con <code>scripts/importar-cerebro.mjs</code> o crea la primera nota.</p></div>}
+
+      {vista === "mapa" && !cargando && notas.length > 0 && <Mapa notas={notas} enlaces={enlaces} resaltadas={resaltadas} destello={destello} onAbrir={(r) => void abrir(r)} />}
 
       {resultados ? (
         <div className="bloque cb-lista">
@@ -103,7 +118,7 @@ export function Cerebro() {
             </button>
           ))}
         </div>
-      ) : (
+      ) : vista === "mapa" ? null : (
         porCarpeta.map((c) => (
           <details key={c.id} className="bloque cb-carpeta" open={c.id === "00-condor"}>
             <summary><strong>{c.texto}</strong> <small>{c.notas.length} notas</small></summary>

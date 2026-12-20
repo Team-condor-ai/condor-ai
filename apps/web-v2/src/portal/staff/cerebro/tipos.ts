@@ -60,3 +60,21 @@ export function revisar(b: Borrador, esNueva: boolean): string[] {
     if (re.test(`${b.cuerpo}\n${b.descripcion}\n${b.fuente}`)) e.push(`Parece contener ${que}. Las claves van en Biblioteca → Passwords, nunca en una nota.`);
   return e;
 }
+
+/** Regiones del mapa: una por carpeta del cerebro. Posición (x, y) dentro de dos hemisferios y color propio. */
+export type Region = { corto: string; color: string; x: number; y: number };
+export const REGIONES: Record<string, Region> = {
+  "00-condor":                { corto: "Cóndor",   color: "#7FA6FF", x: 0,    y: -10 },
+  "09-clientes":              { corto: "Clientes", color: "#3FD9C5", x: -330, y: -105 },
+  "03-reglas-de-trabajo":     { corto: "Reglas",   color: "#FFB65C", x: -300, y: 140 },
+  "02-errores":               { corto: "Errores",  color: "#FF7A7A", x: -125, y: -225 },
+  "04-cerebros":              { corto: "Temas",    color: "#62E6A0", x: 320,  y: -110 },
+  "01-metodo-y-aprendizajes": { corto: "Métodos",  color: "#A99BFF", x: 290,  y: 150 },
+  "05-medula":                { corto: "Medula",   color: "#FF8FDA", x: 125,  y: -225 },
+  "06-estudio-video":         { corto: "Video",    color: "#5CC8FF", x: -105, y: 215 },
+  "07-optimizo-marca":        { corto: "Optimizo", color: "#E3C16F", x: 115,  y: 225 },
+  "08-skills":                { corto: "Skills",   color: "#9AA6C4", x: 0,    y: 345 },
+};
+const OTRA: Region = { corto: "Otras", color: "#9AA6C4", x: 0, y: 345 };
+export const regionDe = (ruta: string): string => ruta.split("/")[0];
+export const infoRegion = (id: string): Region => REGIONES[id] ?? OTRA;
