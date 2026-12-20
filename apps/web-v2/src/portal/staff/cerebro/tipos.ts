@@ -24,6 +24,7 @@ export const CARPETAS: { id: string; texto: string }[] = [
   { id: "05-medula", texto: "Medula" },
   { id: "06-estudio-video", texto: "Estudio de video" },
   { id: "07-optimizo-marca", texto: "Optimizo" },
+  { id: "08-skills", texto: "Skills (manuales)" },
 ];
 export const nombreCarpeta = (id: string) => CARPETAS.find((c) => c.id === id)?.texto ?? id;
 
