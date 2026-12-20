@@ -61,15 +61,16 @@ if (seco) process.exit(0);
 
 let subidas = 0; const rechazadas = [];
 let lote = [], peso = 0;
-async function enviar() {
-  if (!lote.length) return;
-  const r = await fetch(URL_FN, { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${TOKEN}` }, body: JSON.stringify({ notas: lote }) });
+// Si un lote falla, se parte en mitades hasta dar con la nota exacta que lo rompe (así el resto sí entra).
+async function subir(grupo) {
+  const r = await fetch(URL_FN, { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${TOKEN}` }, body: JSON.stringify({ notas: grupo }) });
   const j = await r.json().catch(() => ({}));
-  if (!r.ok) { console.error("Falló un lote:", r.status, j.error ?? ""); process.exit(1); }
-  subidas += j.importadas; rechazadas.push(...(j.rechazadas ?? []));
-  process.stdout.write(`\r${subidas}/${notas.length}`);
-  lote = []; peso = 0;
+  if (r.ok) { subidas += j.importadas; rechazadas.push(...(j.rechazadas ?? [])); process.stdout.write(`\r${subidas}/${notas.length}`); return; }
+  if (r.status === 401) { console.error("\nToken inválido o rotado."); process.exit(1); }
+  if (grupo.length === 1) { rechazadas.push(`${grupo[0].ruta}: el servidor respondió ${r.status} ${j.error ?? ""}`); return; }
+  const m = grupo.length >> 1; await subir(grupo.slice(0, m)); await subir(grupo.slice(m));
 }
+async function enviar() { if (lote.length) { const g = lote; lote = []; peso = 0; await subir(g); } }
 for (const n of notas) {
   const p = n.cuerpo.length + 400;
   if (lote.length >= 40 || peso + p > 1_200_000) await enviar();
