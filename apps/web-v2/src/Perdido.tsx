@@ -40,7 +40,7 @@ export function Perdido() {
         </p>
         <p style={{ display: "flex", gap: 10, justifyContent: "center", flexWrap: "wrap" }}>
           <a href="/" style={boton(true)}>Ir al inicio</a>
-          <a href="/acceso" style={boton(false)}>Acceso clientes</a>
+          <a href="/acceso/" style={boton(false)}>Acceso</a>
         </p>
       </div>
     </div>

@@ -17,7 +17,14 @@ function PublicHome() {
   return <p><a href="/rediseno/inicio.html">Ir al inicio de Cóndor AI</a></p>;
 }
 
-createRoot(document.getElementById("root")!).render(
+// ANTI-INCRUSTACIÓN (22-dic-2026). GitHub Pages no deja enviar `X-Frame-Options` ni `frame-ancestors`
+// (van en `public/_headers` para cuando el sitio pase a Cloudflare). Mientras tanto: si alguien carga
+// el portal dentro de un iframe de otro sitio (clickjacking), no se dibuja nada y se intenta salir.
+const incrustado = (() => { try { return window.top !== window.self; } catch { return true; } })();
+if (incrustado) {
+  try { window.top!.location.href = window.location.href; } catch { /* otro dominio: no deja */ }
+  document.getElementById("root")!.textContent = "Por seguridad, Cóndor no se puede abrir dentro de otro sitio.";
+} else createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <BrowserRouter>
       <Routes>
@@ -27,7 +34,7 @@ createRoot(document.getElementById("root")!).render(
             y ese archivo todavía existe en public/ — es el portal viejo. Con
             la ruta en /portal, Pages servía el HTML viejo y esta ruta no se
             alcanzaba nunca. Comprobado en producción.
-            Además /acceso calza con el botón "Acceso clientes" del menú.
+            Además /acceso calza con el botón "Acceso" del menú.
 
             Va FUERA del Layout del sitio: trae su propio menú lateral y su
             propio fondo; dentro, saldría con el header público encima. El

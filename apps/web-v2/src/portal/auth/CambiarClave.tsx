@@ -15,7 +15,8 @@ export function CambiarClave({ alListo, titulo = "Cambiar mi contraseña" }: { a
     setError(""); setOk(false);
     if (a.length < 8) { setError("Necesita al menos 8 caracteres."); return; }
     if (a !== b) { setError("Las dos contraseñas no coinciden."); return; }
-    if (/^condor-inicio/i.test(a)) { setError("Elige una distinta a la clave inicial."); return; }
+    // La antigua clave inicial común quedó en el historial público del repo: nadie debe volver a usarla.
+    if (/^condor-inicio/i.test(a)) { setError("Esa clave es conocida públicamente. Elige otra."); return; }
     setGuardando(true);
     try { await fijarClave(a); setOk(true); setA(""); setB(""); alListo?.(); }
     catch (e) { setError(e instanceof Error ? e.message : "No se pudo cambiar."); }

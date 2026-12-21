@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { sb } from "../lib/supabase";
 import { useSesion } from "../auth/sesion";
 import { Ico } from "../disenio/iconos";
-import { darAcceso, verClaveInicial, quitarAcceso } from "../lib/accesos";
+import { darAcceso, reiniciarDosPasos, quitarAcceso } from "../lib/accesos";
 import { useConfirmacion } from "../disenio/Confirmacion";
 
 type Miembro = { email: string; nombre: string | null };
@@ -23,6 +23,7 @@ export function Equipo() {
   const [entrega, setEntrega] = useState<{ email: string; clave: string; nuevo: boolean } | null>(null);
   const [trabajando, setTrabajando] = useState(false);
   const [copiado, setCopiado] = useState(false);
+  const [aviso, setAviso] = useState("");
 
   async function cargar() {
     const { data, error: e } = await sb.from("admins").select("email,nombre").order("nombre");
@@ -46,18 +47,21 @@ export function Equipo() {
   }
 
   async function restablecer(m: Miembro) {
-    if (!(await confirmar(`Restablecer la clave de ${m.nombre || m.email}`, "Vuelve a la clave inicial y tendrá que elegir una nueva al entrar.", "Restablecer"))) return;
+    if (!(await confirmar(`Restablecer la clave de ${m.nombre || m.email}`, "Se genera una clave temporal nueva (la actual deja de servir) y tendrá que elegir la suya al entrar.", "Restablecer"))) return;
     setError("");
     try { const r = await darAcceso(m.email, "equipo"); setEntrega({ email: m.email, clave: r.clave, nuevo: false }); }
     catch (e) { setError("No se pudo restablecer: " + (e instanceof Error ? e.message : String(e))); }
   }
 
-  async function copiar(t: string) {
-    try { await navigator.clipboard.writeText(t); setCopiado(true); window.setTimeout(() => setCopiado(false), 2000); } catch { /* sin permiso */ }
+  async function reiniciar2fa(m: Miembro) {
+    if (!(await confirmar(`Reiniciar el 2FA de ${m.nombre || m.email}`, "Úsalo si cambió o perdió el teléfono. Se borra su verificación en 2 pasos y la vuelve a activar la próxima vez que entre.", "Reiniciar"))) return;
+    setError("");
+    try { await reiniciarDosPasos(m.email); setAviso(`2FA reiniciado para ${m.nombre || m.email}. Lo activará al entrar.`); }
+    catch (e) { setError("No se pudo reiniciar el 2FA: " + (e instanceof Error ? e.message : String(e))); }
   }
 
-  async function mostrarClave() {
-    try { setEntrega({ email: "", clave: await verClaveInicial(), nuevo: false }); } catch (e) { setError(e instanceof Error ? e.message : String(e)); }
+  async function copiar(t: string) {
+    try { await navigator.clipboard.writeText(t); setCopiado(true); window.setTimeout(() => setCopiado(false), 2000); } catch { /* sin permiso */ }
   }
 
   async function quitar(m: Miembro) {
@@ -73,12 +77,14 @@ export function Equipo() {
       <div className="barra"><h1>Equipo</h1></div>
       <div className="cuerpo">
         {error && <p className="aviso-error" role="alert">{error}</p>}
+        {aviso && <p className="vacio" role="status">{aviso}</p>}
         <div className="equipo-rejilla">
           {cargando ? <p className="vacio">Cargando…</p> : filas.map((m) => (
             <article key={m.email} className="equipo-persona">
               <span className="ini">{(m.nombre || m.email).slice(0, 2).toUpperCase()}</span>
               <div><b>{m.nombre || m.email.split("@")[0]}</b><small>{m.email}</small></div>
-              <button className="icono-btn" title="Restablecer a la clave inicial" onClick={() => restablecer(m)}>{Ico.candado({ t: 15 })}</button>
+              <button className="icono-btn" title="Restablecer la clave (genera una temporal nueva)" aria-label={`Restablecer la clave de ${m.nombre || m.email}`} onClick={() => restablecer(m)}>{Ico.candado({ t: 15 })}</button>
+              <button className="icono-btn" title="Reiniciar el 2FA (cambió de teléfono)" aria-label={`Reiniciar el 2FA de ${m.nombre || m.email}`} onClick={() => reiniciar2fa(m)}>{Ico.repetir({ t: 15 })}</button>
               {m.email !== yo?.toLowerCase() && <button className="icono-btn peligro" title="Quitar del equipo" onClick={() => quitar(m)}>{Ico.eliminar({ t: 15 })}</button>}
             </article>
           ))}
@@ -86,11 +92,11 @@ export function Equipo() {
         {entrega && (
           <div className="equipo-entrega" role="status">
             <div>
-              <b>{entrega.email ? (entrega.nuevo ? "Acceso creado" : "Clave restablecida") : "Clave inicial"}{entrega.email ? ` · ${entrega.email}` : ""}</b>
-              <p>Entra en <a href="https://condorai.cl/acceso" target="_blank" rel="noreferrer">condorai.cl/acceso</a> con su correo y esta clave. Al entrar, el portal le pide elegir la suya.</p>
+              <b>{entrega.nuevo ? "Acceso creado" : "Clave restablecida"} · {entrega.email}</b>
+              <p>Clave temporal, solo para esta persona. <b>Se muestra una sola vez:</b> cópiala ahora y envíasela por un canal privado. Al entrar en <a href="https://condorai.cl/acceso" target="_blank" rel="noreferrer">condorai.cl/acceso</a> elige la suya y activa su verificación en 2 pasos.</p>
             </div>
             <code>{entrega.clave}</code>
-            <button className="btn" onClick={() => copiar(`Entra a https://condorai.cl/acceso con tu correo${entrega.email ? ` (${entrega.email})` : ""} y la clave ${entrega.clave}. Al entrar te pedirá elegir la tuya.`)}>{copiado ? "Copiado ✓" : "Copiar mensaje"}</button>
+            <button className="btn" onClick={() => copiar(`Entra a https://condorai.cl/acceso con tu correo (${entrega.email}) y esta clave temporal: ${entrega.clave}. Al entrar te pedirá elegir la tuya y activar la verificación en 2 pasos con una app como Google Authenticator.`)}>{copiado ? "Copiado ✓" : "Copiar mensaje"}</button>
             <button className="icono-btn" aria-label="Cerrar" onClick={() => setEntrega(null)}>{Ico.cerrar({ t: 14 })}</button>
           </div>
         )}
@@ -101,7 +107,7 @@ export function Equipo() {
             <input value={email} onChange={(e) => setEmail(e.target.value)} placeholder="correo@ejemplo.com" type="email" aria-label="Correo" required />
             <button className="btn solido" type="submit" disabled={trabajando}>{Ico.mas({ t: 15 })} {trabajando ? "Creando…" : "Agregar"}</button>
           </div>
-          <small>Se crea con la clave inicial común y elige la suya al entrar; no depende de ningún correo. Tendrá acceso a todo el portal. <button type="button" className="enlace-btn" onClick={mostrarClave}>Ver la clave inicial</button></small>
+          <small>Se crea con una clave temporal única que verás una sola vez; al entrar elige la suya y activa su 2FA. No depende de ningún correo. Tendrá acceso a todo el portal.</small>
         </form>
       </div>
     </>

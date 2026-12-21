@@ -32,6 +32,7 @@ import { Bandeja } from "./chat/Bandeja";
 import { ChatCliente } from "./chat/ChatCliente";
 import { useNoLeidos } from "./chat/datos";
 import { ForzarCambio } from "./auth/ForzarCambio";
+import { ActivarDosPasos, VerificarDosPasos } from "./auth/DosPasos";
 import { CambiarClave } from "./auth/CambiarClave";
 import { Lateral, type Entrada, type Grupo } from "./disenio/Lateral";
 import { Ico } from "./disenio/iconos";
@@ -214,7 +215,13 @@ function PortalContenido() {
 
   if (!s.email) return envolver(<Login />);
 
+  // 2FA obligatorio (22-dic-2026). Quien ya lo tiene, lo confirma ANTES de cambiar la clave (Supabase
+  // exige aal2 para cambiar la contraseña de una cuenta con 2FA); quien no, lo activa justo después.
+  if (s.tieneDosPasos && !s.dosPasosOk) return envolver(<VerificarDosPasos email={s.email} />);
+
   if (s.debeCambiarClave) return envolver(<ForzarCambio email={s.email} />);
+
+  if (!s.tieneDosPasos || !s.dosPasosOk) return envolver(<ActivarDosPasos email={s.email} />);
 
   const correo = s.email;
   // Nombre, rol y foto reales cuando el correo es de alguien del equipo

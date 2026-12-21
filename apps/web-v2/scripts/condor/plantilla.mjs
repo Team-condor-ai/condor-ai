@@ -7,6 +7,35 @@ const publico = (f) => new URL("../../public/" + f, import.meta.url);
 const ver = (f) => createHash("sha1").update(readFileSync(publico(f))).digest("hex").slice(0, 8);
 export const VER = { tokens: ver("condor/tokens.css"), estilo: ver("condor/estilo.css"), app: ver("condor/app.js") };
 
+/* ── Política de seguridad del navegador (CSP) ──────────────────────────
+   GitHub Pages no permite cabeceras HTTP propias (ignora `public/_headers`), así que la CSP va como
+   <meta> en cada página. Limitaciones del <meta>: no admite `frame-ancestors` ni modo «solo avisar»,
+   por eso `frame-ancestors`, `X-Frame-Options`, `nosniff` y `Permissions-Policy` quedan en `_headers`
+   para cuando el sitio pase a Cloudflare.
+   Los <script> en línea se permiten por su hash (se calcula sobre la página ya armada): si alguien
+   cambia uno, el hash cambia solo. El JSON-LD no se ejecuta y no necesita hash. */
+const SUPABASE = "https://rqpmtczyzjlpecurlekb.supabase.co";
+const hashScript = (s) => `'sha256-${createHash("sha256").update(s, "utf8").digest("base64")}'`;
+const MARCA_CSP = "<!--csp-->";
+function conCSP(html) {
+  const hashes = [...html.matchAll(/<script(?![^>]*\bsrc=)(?![^>]*application\/ld\+json)[^>]*>([\s\S]*?)<\/script>/g)].map((m) => hashScript(m[1]));
+  const csp = [
+    "default-src 'self'",
+    `script-src 'self'${hashes.length ? " " + [...new Set(hashes)].join(" ") : ""}`,
+    "style-src 'self' 'unsafe-inline'",
+    "img-src 'self' data:",
+    "font-src 'self'",
+    `connect-src 'self' ${SUPABASE}`,
+    "media-src 'self'",
+    "frame-src 'none'",
+    "object-src 'none'",
+    "base-uri 'self'",
+    "form-action 'self'",
+    "upgrade-insecure-requests",
+  ].join("; ");
+  return html.replace(MARCA_CSP, `<meta http-equiv="Content-Security-Policy" content="${csp}">\n<meta name="referrer" content="strict-origin-when-cross-origin">`);
+}
+
 export const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 export const flecha = '<span aria-hidden="true">→</span>';
 
@@ -17,7 +46,7 @@ const barra = (ruta) => {
     <a class="marca" href="/" aria-label="Cóndor AI, inicio"><img src="/condor/marca/condor-logo-horizontal.svg" alt="condor.ai" width="112" height="24"></a>
     <nav class="nav-links" aria-label="Principal">${NAV.map((n) => `<a href="${n.href}"${activo(n.href)}>${n.texto}</a>`).join("")}</nav>
     <div class="nav-der">
-      <a class="acceso" href="/acceso">Clientes</a>
+      <a class="acceso" href="/acceso/">Acceso</a>
       <a class="btn chico" href="/agendar/">Agendar reunión</a>
       <button class="burger" type="button" aria-label="Abrir menú" aria-expanded="false" aria-controls="cajon"><span></span></button>
     </div>
@@ -25,7 +54,7 @@ const barra = (ruta) => {
 </header>
 <nav class="cajon" id="cajon" aria-label="Menú">
   ${NAV.map((n) => `<a href="${n.href}">${n.texto}</a>`).join("")}
-  <a href="/acceso">Acceso clientes</a>
+  <a href="/acceso/">Acceso</a>
   <a class="btn" href="/agendar/">Agendar una reunión</a>
 </nav>`;
 };
@@ -46,7 +75,7 @@ export const pie = () => `<footer class="pie">
         <li><a href="/#trabajos">Trabajos</a></li>
         <li><a href="/blog/">Blog</a></li>
         <li><a href="/contacto/">Contacto</a></li>
-        <li><a href="/acceso">Acceso clientes</a></li></ul></div>
+        <li><a href="/acceso/">Acceso</a></li></ul></div>
       <div><h4>Escríbenos</h4><ul>
         <li><a href="mailto:${CORREO}">${CORREO}</a></li>
         <li><a href="https://wa.me/${WSP}" target="_blank" rel="noopener">${WSP_VISIBLE}</a></li>
@@ -64,10 +93,11 @@ export const pie = () => `<footer class="pie">
 /** Documento completo. `cuerpo` va entre la barra y el pie. */
 export function pagina({ titulo, desc, ruta, cuerpo, og = "/condor/og.jpg", noindex = false, jsonld = "", scripts = "" }) {
   const url = SITIO + ruta;
-  return `<!DOCTYPE html>
+  return conCSP(`<!DOCTYPE html>
 <html lang="es" class="sin-js">
 <head>
 <meta charset="UTF-8">
+${MARCA_CSP}
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(titulo)}</title>
 <meta name="description" content="${esc(desc)}">
@@ -100,7 +130,7 @@ ${pie()}
 ${scripts}
 </body>
 </html>
-`;
+`);
 }
 
 /* ── Piezas repetidas ───────────────────────────────────────────────── */
@@ -141,10 +171,10 @@ export const cabSeccion = ({ rotulo, titulo, bajada = "", centro = false }) => `
 export const personaHtml = (p) => `<article class="persona revelar"><div class="foto">${p.foto ? `<img src="${p.foto}" alt="${esc(p.nombre)}" loading="lazy">` : esc(p.iniciales)}</div><div><h3>${p.nombre}</h3><span class="rol">${p.rol}</span><p>${p.texto}</p></div></article>`;
 
 /** Página de redirección para URLs retiradas (se conserva el enlace, no la oferta). */
-export const redireccion = (destino) => `<!doctype html>
-<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+export const redireccion = (destino) => conCSP(`<!doctype html>
+<html lang="es"><head><meta charset="utf-8">${MARCA_CSP}<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Cóndor AI</title><meta name="robots" content="noindex,follow">
 <link rel="canonical" href="${SITIO}${destino}"><meta http-equiv="refresh" content="0;url=${destino}">
 <script>location.replace(${JSON.stringify(destino)} + location.search + location.hash)</script>
 </head><body><p>Esta página se movió. <a href="${destino}">Ir a la nueva</a>.</p></body></html>
-`;
+`);

@@ -436,7 +436,7 @@
           fetch(FUNCTION_URL.replace('/diagnostico','/lead-whatsapp'), {
             method:'POST',
             headers:{'Content-Type':'application/json','Authorization':'Bearer '+ANON_KEY,'apikey':ANON_KEY},
-            body: JSON.stringify({ lead_id: out.lead_id }),
+            body: JSON.stringify({ lead_id: out.lead_id, website_url: (form.querySelector('[name="website_url"]')||{}).value || '' }),
           }).catch(()=>{});
         }, { once:true });
       }
