@@ -156,7 +156,7 @@ npx.cmd -y supabase@latest functions deploy lead-whatsapp --project-ref $ref --u
 Ver que quedaron activas:
 
 ```powershell
-Invoke-SupabaseApi Get "/functions" | Where-Object { $_.slug -in "crear-acceso","lead-whatsapp" } | Select-Object slug, version, status, verify_jwt
+(Invoke-SupabaseApi Get "/functions") | Where-Object { $_.slug -in "crear-acceso","lead-whatsapp" } | Select-Object slug, version, status, verify_jwt
 ```
 
 ---
@@ -179,7 +179,7 @@ publica la web en unos minutos. Confirma que la web nueva está publicada (debe 
 La función nueva ya no lo usa. Primero mira qué secretos hay (solo nombres, nunca valores):
 
 ```powershell
-Invoke-SupabaseApi Get "/secrets" | Select-Object -ExpandProperty name | Sort-Object
+(Invoke-SupabaseApi Get "/secrets") | Select-Object -ExpandProperty name | Sort-Object
 ```
 
 Si aparece `CLAVE_INICIAL`, bórralo:
@@ -187,7 +187,7 @@ Si aparece `CLAVE_INICIAL`, bórralo:
 ```powershell
 $p = @{ Method = "Delete"; Uri = "$api/secrets"; Headers = $h; ContentType = "application/json"; Body = '["CLAVE_INICIAL"]' }
 Invoke-RestMethod @p
-Invoke-SupabaseApi Get "/secrets" | Where-Object name -eq "CLAVE_INICIAL" | Measure-Object | Select-Object -ExpandProperty Count
+(Invoke-SupabaseApi Get "/secrets") | Where-Object name -eq "CLAVE_INICIAL" | Measure-Object | Select-Object -ExpandProperty Count
 ```
 
 El último comando debe dar `0`.
