@@ -146,8 +146,8 @@ El CLI toma el token de `$env:SUPABASE_ACCESS_TOKEN`.
 
 ```powershell
 git switch chore/security-hardening; git pull
-npx -y supabase@latest functions deploy crear-acceso --project-ref $ref --use-api
-npx -y supabase@latest functions deploy lead-whatsapp --project-ref $ref --use-api --no-verify-jwt
+npx.cmd -y supabase@latest functions deploy crear-acceso --project-ref $ref --use-api
+npx.cmd -y supabase@latest functions deploy lead-whatsapp --project-ref $ref --use-api --no-verify-jwt
 ```
 
 - `crear-acceso` mantiene la verificación de JWT (sin `--no-verify-jwt`).
