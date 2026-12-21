@@ -22,10 +22,13 @@ Todo se corre en **PowerShell** desde la raíz del repo, solo con el token perso
 
 ## 0. Preparar la terminal (cada vez que abras una nueva)
 
+Ábrela **en la carpeta del repo** (los pasos leen archivos con rutas relativas), por ejemplo
+`cd C:\Users\<tu-usuario>\condor-ai`. Funciona en Windows PowerShell 5.1 y en PowerShell 7.
+
 ```powershell
 $ref = "rqpmtczyzjlpecurlekb"
 $sec = Read-Host "Pega tu token sbp_ (no se muestra)" -AsSecureString
-$env:SUPABASE_ACCESS_TOKEN = [Runtime.InteropServices.Marshal]::PtrToStringAuth([Runtime.InteropServices.Marshal]::SecureStringToBSTR($sec))
+$env:SUPABASE_ACCESS_TOKEN = [System.Net.NetworkCredential]::new("", $sec).Password
 $api = "https://api.supabase.com/v1/projects/$ref"
 $h = @{ Authorization = "Bearer $env:SUPABASE_ACCESS_TOKEN" }
 
