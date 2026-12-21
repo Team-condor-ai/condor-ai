@@ -215,6 +215,11 @@ async function cuerpoJson(req) {
 
 export function pluginPortalDemo() {
   const datos = crearDatos();
+  // Equipo de la demo: tú (el correo con que entres) y una persona más, para probar sus botones.
+  datos.admins ??= [
+    { email: CORREO_STAFF, nombre: "Equipo demo" },
+    { email: "persona@condorai.cl", nombre: "Persona de prueba" },
+  ];
 
   return {
     name: "portal-demo",
@@ -292,6 +297,9 @@ export function pluginPortalDemo() {
           }
           const email = (b.email || quien?.email || CORREO_STAFF).trim();
           if (ruta.includes("/otp")) return json(res, {});   // "te mandamos el código"
+          // Quien entra como equipo aparece en Equipo, para poder probar sus botones sobre sí mismo.
+          if (!email.toLowerCase().startsWith("cliente") && !datos.admins.some((a) => a.email.toLowerCase() === email.toLowerCase()))
+            datos.admins.unshift({ email: email.toLowerCase(), nombre: "Tú (demo)" });
           return json(res, sesionDe(email));                  // token / verify / user PUT
         }
 
@@ -415,6 +423,25 @@ export function pluginPortalDemo() {
         // ── Edge Functions ──
         if (ruta.startsWith("/functions/v1/")) {
           const fn = ruta.slice("/functions/v1/".length);
+          // Imita supabase/functions/crear-acceso: solo equipo con 2FA pasado (aal2).
+          if (fn === "crear-acceso") {
+            if (!quien) return json(res, { error: "no autenticado" }, 401);
+            // En la demo «del equipo» es el rol staff, igual que es_admin() más arriba.
+            if (quien.rol !== "staff") return json(res, { error: "solo el equipo puede dar accesos" }, 403);
+            if (quien.aal !== "aal2") return json(res, { error: "Verifica tu código de 2 pasos antes de gestionar accesos." }, 403);
+            const b = (await cuerpoJson(req)) ?? {};
+            const email = String(b.email || "").trim().toLowerCase();
+            if (b.accion === "reiniciar_2fa") {
+              const habia = factores.delete(email);
+              return json(res, { ok: true, borrados: habia ? 1 : 0 });
+            }
+            if (b.accion === "quitar") return json(res, { ok: true, quitado: true });
+            if (b.accion && b.accion !== "crear" && b.accion !== "restablecer") return json(res, { error: "acción no válida" }, 400);
+            if (b.rol !== "cliente" && !datos.admins.some((a) => a.email === email)) datos.admins.push({ email, nombre: b.nombre || null });
+            const abc = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789";
+            const clave = Array.from({ length: 4 }, () => Array.from({ length: 4 }, () => abc[Math.floor(Math.random() * abc.length)]).join("")).join("-");
+            return json(res, { ok: true, clave, nuevo: true });
+          }
           if (fn === "crear-pago") {
             const b = (await cuerpoJson(req)) ?? {};
             const cobro = datos.cobros.find((c) => c.id === b.cobro_id);
