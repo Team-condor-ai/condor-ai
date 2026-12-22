@@ -6,6 +6,7 @@ import { Cajon } from "../../disenio/Dialogos";
 import { useConfirmacion } from "../../disenio/Confirmacion";
 import { Mapa } from "./Mapa";
 import { Recientes } from "./Recientes";
+import { Propuestas, type Propuesta } from "./Propuestas";
 import { pedirEstadoCerebro } from "./estadoCerebro";
 import { type Borrador, type NotaCompleta, type NotaFila, type Resultado, CARPETAS, COLS, TIPOS, autoria, revisar, textoAutoria } from "./tipos";
 
@@ -31,7 +32,11 @@ export function Cerebro() {
   /** Filtro de la lista por quién subió: "" = todas, "__importadas" = las del vault, o el nombre de una persona. */
   const [quien, setQuien] = useState("");
   const [enlaces, setEnlaces] = useState<[string, string][]>([]);
-  const [vista, setVista] = useState<"mapa" | "lista">(() => (localStorage.getItem("cerebro:vista") === "lista" ? "lista" : "mapa"));
+  const [vista, setVista] = useState<"mapa" | "lista" | "revisar">(() => { const v = localStorage.getItem("cerebro:vista"); return v === "lista" ? "lista" : "mapa"; });
+  /** Propuestas del curador por revisar, y la que se está guardando ahora (para marcarla aceptada al guardar). */
+  const [porRevisar, setPorRevisar] = useState(0);
+  const [borradorProp, setBorradorProp] = useState<{ id: string; prefill?: Partial<Borrador>; carpeta?: string; nombre?: string; anexar?: string } | null>(null);
+  const [versionProp, setVersionProp] = useState(0);
   const [destello, setDestello] = useState<{ ruta: string; n: number } | null>(null);
   const temporizador = useRef<number>(0);
 
@@ -70,7 +75,24 @@ export function Cerebro() {
   // Con menos de 2 letras se muestra la lista normal (sin tocar estado dentro del efecto).
   const resultados = busca.trim().length >= 2 ? res : null;
   const resaltadas = useMemo(() => (resultados ? new Set(resultados.map((r) => r.ruta)) : null), [resultados]);
-  const cambiarVista = (v: "mapa" | "lista") => { setVista(v); localStorage.setItem("cerebro:vista", v); };
+  const cambiarVista = (v: "mapa" | "lista" | "revisar") => { setVista(v); if (v !== "revisar") localStorage.setItem("cerebro:vista", v); };
+  const contarProp = useCallback((n: number) => setPorRevisar(n), []);
+  useEffect(() => { sb.from("cerebro_propuestas").select("id", { count: "exact", head: true }).eq("estado", "pendiente").then(({ count }) => setPorRevisar(count ?? 0)); }, []);
+
+  /** «Revisar y guardar»: abre el editor con el borrador del curador; nada se guarda hasta que la persona lo confirme. */
+  async function revisarPropuesta(p: Propuesta) {
+    if (p.accion === "revisar") { if (p.ruta_existente) await abrir(p.ruta_existente); return; }
+    if (p.accion === "crear" && p.ruta_sugerida) {
+      const [carpeta, resto] = [p.ruta_sugerida.split("/")[0], p.ruta_sugerida.split("/").slice(1).join("/").replace(/\.md$/, "")];
+      setBorradorProp({ id: p.id, carpeta, nombre: resto, prefill: { descripcion: p.descripcion ?? "", tipo: p.tipo ?? "reference", fuente: p.fuente ?? "", cuerpo: p.cuerpo ?? "" } });
+      setEditando("nueva"); return;
+    }
+    if (p.accion === "actualizar" && p.ruta_existente) {
+      const { data, error: e } = await sb.from("cerebro_notas").select("*").eq("ruta", p.ruta_existente).maybeSingle();
+      if (e || !data) { setAviso("Esa nota ya no existe: descarta la propuesta o créala como nueva."); return; }
+      setBorradorProp({ id: p.id, anexar: p.cuerpo ?? "" }); setEditando(data as NotaCompleta);
+    }
+  }
 
   async function abrir(ruta: string) {
     const { data, error: e } = await sb.from("cerebro_notas").select("*").eq("ruta", ruta).maybeSingle();
@@ -109,6 +131,7 @@ export function Cerebro() {
         <div className="cb-vista" role="group" aria-label="Vista">
           <button type="button" aria-pressed={vista === "mapa"} onClick={() => cambiarVista("mapa")}>Mapa</button>
           <button type="button" aria-pressed={vista === "lista"} onClick={() => cambiarVista("lista")}>Lista</button>
+          <button type="button" aria-pressed={vista === "revisar"} onClick={() => cambiarVista("revisar")}>Por revisar{porRevisar > 0 && <span className="cb-insignia" aria-label={`${porRevisar} propuestas`}>{porRevisar}</span>}</button>
         </div>
         {vista === "lista" && (personas.length > 0 || importadas > 0) && (
           <label className="cb-filtro">Subida por{" "}
@@ -131,7 +154,9 @@ export function Cerebro() {
 
       {vista === "mapa" && !cargando && notas.length > 0 && <Mapa notas={notas} enlaces={enlaces} resaltadas={resaltadas} destello={destello} onAbrir={(r) => void abrir(r)} />}
 
-      {!cargando && notas.length > 0 && !resultados && <Recientes notas={notas} onAbrir={(r) => void abrir(r)} />}
+      {!cargando && notas.length > 0 && !resultados && vista !== "revisar" && <Recientes notas={notas} onAbrir={(r) => void abrir(r)} />}
+
+      {vista === "revisar" && !resultados && <Propuestas notas={notas} versionLista={versionProp} onRevisar={(p) => void revisarPropuesta(p)} onAbrir={(r) => void abrir(r)} onContar={contarProp} />}
 
       {resultados ? (
         <div className="bloque cb-lista">
@@ -143,7 +168,7 @@ export function Cerebro() {
             </button>
           ))}
         </div>
-      ) : vista === "mapa" ? null : (
+      ) : vista !== "lista" ? null : (
         porCarpeta.map((c) => (
           <details key={c.id} className="bloque cb-carpeta" open={c.id === "00-condor"}>
             <summary><strong>{c.texto}</strong> <small>{c.notas.length} notas</small></summary>
@@ -175,20 +200,28 @@ export function Cerebro() {
       )}
 
       {editando && (
-        <Editor nota={editando === "nueva" ? null : editando} onCerrar={() => setEditando(null)}
-          onGuardado={(msg) => { setEditando(null); setAbierta(null); setAviso(msg); void cargar(); }} />
+        <Editor nota={editando === "nueva" ? null : editando} extra={borradorProp} onCerrar={() => { setEditando(null); setBorradorProp(null); }}
+          onGuardado={(msg) => {
+            const prop = borradorProp; setEditando(null); setBorradorProp(null); setAbierta(null); setAviso(msg); void cargar();
+            if (prop) void sb.from("cerebro_propuestas").update({ estado: "aceptada" }).eq("id", prop.id).then(() => setVersionProp((v) => v + 1));
+          }} />
       )}
       {conectar && <Conectar onCerrar={() => { setConectar(false); if (params.has("conectar")) { const p = new URLSearchParams(params); p.delete("conectar"); setParams(p, { replace: true }); } }} />}
     </>
   );
 }
 
-function Editor({ nota, onCerrar, onGuardado }: { nota: NotaCompleta | null; onCerrar: () => void; onGuardado: (m: string) => void }) {
+type ExtraEditor = { prefill?: Partial<Borrador>; carpeta?: string; nombre?: string; anexar?: string } | null;
+
+function Editor({ nota, extra, onCerrar, onGuardado }: { nota: NotaCompleta | null; extra?: ExtraEditor; onCerrar: () => void; onGuardado: (m: string) => void }) {
+  const hoy = new Date().toISOString().slice(0, 10);
   const [b, setB] = useState<Borrador>(() => nota
-    ? { ruta: nota.ruta, descripcion: nota.descripcion, tipo: nota.tipo, fuente: nota.fuente, estado: nota.estado, etiquetas: nota.etiquetas.join(", "), cuerpo: nota.cuerpo }
-    : { ruta: "", descripcion: "", tipo: "reference", fuente: "", estado: "vigente", etiquetas: "", cuerpo: "" });
-  const [carpeta, setCarpeta] = useState(nota ? nota.ruta.split("/")[0] : "");
-  const [nombre, setNombre] = useState("");
+    ? { ruta: nota.ruta, descripcion: nota.descripcion, tipo: nota.tipo, fuente: nota.fuente, estado: nota.estado, etiquetas: nota.etiquetas.join(", "),
+        // Propuesta de ampliar: el texto del curador se agrega al final, con fecha, para que la persona lo revise antes de guardar.
+        cuerpo: extra?.anexar ? `${nota.cuerpo.trimEnd()}\n\n${extra.anexar.trim().startsWith("Actualización") ? "" : `## Actualización ${hoy}\n`}${extra.anexar.trim()}\n` : nota.cuerpo }
+    : { ruta: "", descripcion: "", tipo: "reference", fuente: "", estado: "vigente", etiquetas: "", cuerpo: "", ...(extra?.prefill ?? {}) });
+  const [carpeta, setCarpeta] = useState(nota ? nota.ruta.split("/")[0] : (extra?.carpeta ?? ""));
+  const [nombre, setNombre] = useState(extra?.nombre ?? "");
   const [problemas, setProblemas] = useState<string[]>([]);
   const [guardando, setGuardando] = useState(false);
   const set = <K extends keyof Borrador>(k: K, v: Borrador[K]) => setB((x) => ({ ...x, [k]: v }));
