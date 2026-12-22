@@ -20,7 +20,7 @@ export default defineConfig(({ command, mode }) => {
 
   // CSP DEL PORTAL (22-dic-2026) — solo en el build.
   // GitHub Pages no deja poner cabeceras, así que va como <meta> en la cáscara del SPA (index.html,
-  // 404.html y acceso/index.html salen de ella). En `vite dev` NO se agrega: Vite inyecta scripts en
+  // 404.html, acceso/index.html y cotizacion/index.html salen de ella). En `vite dev` NO se agrega: Vite inyecta scripts en
   // línea para recargar en caliente y la CSP los bloquearía.
   // Por qué cada excepción:
   //   'wasm-unsafe-eval'  → los PDF (cotizaciones y comprobantes) usan WebAssembly. No permite eval().
