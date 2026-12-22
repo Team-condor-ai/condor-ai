@@ -84,7 +84,7 @@ const menuSol = () => `<div class="cb-menu cb-menu-sol" role="menu">
     <img src="${logoProd("one")}" alt="" width="52" height="52">
     <span class="cb-mono">Solución integral</span>
     <b>Cóndor One</b>
-    <small>Página web, contenido, publicidad y CRM en un solo servicio.</small>
+    <small>Varios servicios en un solo proyecto, a mejor precio que por separado.</small>
     <span class="cb-ir">Conocer Cóndor One ${flechaSvg}</span>
   </a>
   <div class="cb-lineas">

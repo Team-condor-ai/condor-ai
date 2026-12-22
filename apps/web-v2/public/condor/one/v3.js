@@ -45,4 +45,25 @@
       bajar(); m.textContent = "Listo. La descarga comenzó."; b.disabled = false; b.textContent = "Descargar de nuevo";
     });
   }
+
+  /* cierre: próximos horarios libres de la agenda (hora de Chile) */
+  document.querySelectorAll("[data-agenda]").forEach((c) => {
+    const D = $(".fin-d", c), H = $(".fin-h", c), K = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJxcG10Y3p5empscGVjdXJsZWtiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTczNTUwNDgsImV4cCI6MjExMjkzMTA0OH0.3th_B4eDMgqOim-GccjXI0asB_pZZjTSRGV-L3hhvps";
+    const pt = Object.fromEntries(new Intl.DateTimeFormat("en-CA", { timeZone: "America/Santiago", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(new Date()).map((x) => [x.type, x.value]));
+    const hoy = `${pt.year}-${pt.month}-${pt.day}`, ahora = +pt.hour * 60 + +pt.minute, dias = [];
+    for (let i = 0; dias.length < 5; i++) { const d = new Date(hoy + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() + i); if (d.getUTCDay() && !/-(12-25|01-01)$/.test(d.toISOString().slice(0, 10)) && !(i === 0 && ahora > 18 * 60)) dias.push(d); }
+    const f = (d) => d.toISOString().slice(0, 10); let turno = 0;
+    const ver = async (d, b) => {
+      const n = ++turno; D.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", x === b)); H.innerHTML = "<p>Buscando horarios…</p>";
+      try {
+        const r = await fetch("https://rqpmtczyzjlpecurlekb.supabase.co/functions/v1/disponibilidad?fecha=" + f(d), { headers: { apikey: K, Authorization: "Bearer " + K }, signal: AbortSignal.timeout(8000) }), j = await r.json(); if (n !== turno) return; if (!r.ok || !j.ok) throw 0;
+        const l = []; for (let m = 540; m <= 1230; m += 30) { const h = `${String(Math.floor(m / 60)).padStart(2, "0")}:${m % 60 ? "30" : "00"}`; if (!(j.ocupadas || []).includes(h) && (f(d) !== hoy || m > ahora + 60)) l.push(h); }
+        // nueve horas repartidas en el día
+        const s = l.length <= 9 ? l : Array.from({ length: 9 }, (_, i) => l[Math.round(i * (l.length - 1) / 8)]);
+        H.innerHTML = s.length ? s.map((h) => `<a href="/agendar/?fecha=${f(d)}&hora=${h}">${h}</a>`).join("") : "<p>No quedan horas este día. Prueba con otro.</p>";
+      } catch { if (n === turno) H.innerHTML = `<a class="btn tin" href="/agendar/?fecha=${f(d)}">Ver horarios de este día</a>`; }
+    };
+    dias.forEach((d) => { const b = document.createElement("button"); b.type = "button"; const o = (x) => d.toLocaleDateString("es-CL", { timeZone: "UTC", ...x }).replace(".", ""); b.innerHTML = `${o({ weekday: "short" })}<b>${d.getUTCDate()}</b>${o({ month: "short" })}`; b.onclick = () => ver(d, b); D.append(b); });
+    new IntersectionObserver((e, ob) => { if (e.some((x) => x.isIntersecting)) { ob.disconnect(); ver(dias[0], D.firstChild); } }, { rootMargin: "500px" }).observe(c);
+  });
 })();

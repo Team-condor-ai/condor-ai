@@ -39,7 +39,7 @@
       const b = document.createElement("button");
       b.type = "button"; b.className = "ag-cal-dia"; b.textContent = String(d);
       const fueraDeRango = f < hoyYMD || f > limiteYMD;
-      if (fueraDeRango || dow === 0) b.disabled = true;
+      if (fueraDeRango || dow === 0 || /-(12-25|01-01)$/.test(f)) b.disabled = true;
       if (f === fechaSel) b.classList.add("ag-cal-dia-on");
       b.addEventListener("click", () => elegirDia(f));
       diasEl.appendChild(b);
@@ -84,6 +84,13 @@
   antBtn.addEventListener("click", () => { vistaM--; if (vistaM < 1) { vistaM = 12; vistaY--; } pintarMes(); });
   sigBtn.addEventListener("click", () => { vistaM++; if (vistaM > 12) { vistaM = 1; vistaY++; } pintarMes(); });
   pintarMes();
+
+  // llega con día y hora elegidos desde el cierre de otra página: /agendar/?fecha=AAAA-MM-DD&hora=HH:MM
+  const q = new URLSearchParams(location.search), qf = q.get("fecha") || "", qh = q.get("hora") || "";
+  if (/^\d{4}-\d{2}-\d{2}$/.test(qf) && qf >= hoyYMD && qf <= limiteYMD && new Date(qf + "T12:00:00").getDay() !== 0 && !/-(12-25|01-01)$/.test(qf)) {
+    vistaY = +qf.slice(0, 4); vistaM = +qf.slice(5, 7);
+    elegirDia(qf).then(() => { const b = [...horasEl.children].find((x) => x.textContent === qh); if (b && !b.disabled) b.click(); });
+  }
 
   const msg = $("agMsg");
   document.getElementById("agForm").addEventListener("submit", async (e) => {

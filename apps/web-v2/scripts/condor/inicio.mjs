@@ -20,10 +20,13 @@ export const mosaico = () => `<div class="mosaico" aria-hidden="true"><div class
 
 export const cab2 = (titulo, bajada = "", eti = "") => `<div class="cab2"><div>${eti ? `<div class="eti ap">${eti}</div>` : ""}<h2 class="ap">${titulo}</h2></div>${bajada ? `<p class="bajada ap">${bajada}</p>` : ""}</div>`;
 
-export const fin = ({ titulo = "Agenda una reunión", texto = "Cuéntanos qué necesita tu empresa. Son treinta minutos, sin costo.", msg = "Hola, quiero conversar sobre mi empresa con Cóndor.", clave = "one" } = {}) => `<section class="fin"><div class="env"><div class="fin-c lam p-${clave} ap">
-  <img class="iso" src="/condor/marca/condor-isotipo-blanco.svg" alt="">
-  <h2>${titulo}</h2><p>${texto}</p>
-  <div class="acciones"><a class="btn blanco" href="/agendar/">Agendar una reunión ${flecha}</a><a class="btn wa b" href="${wsp(msg)}" target="_blank" rel="noopener">${WSP_B}WhatsApp</a></div>
+export const fin = ({ titulo = "Agenda una reunión", texto = "Cuéntanos qué necesita tu empresa y te decimos cómo lo haríamos.", msg = "Hola, quiero conversar sobre mi empresa con Cóndor.", clave = "one" } = {}) => `<section class="fin"><div class="env"><div class="fin-c p-${clave} ap">
+  <img class="fin-f" src="${R}/casos/santiago-cierre.jpg" alt="" loading="lazy">
+  <div class="fin-t"><h2>${titulo}</h2><p>${texto}</p>
+  <ul><li>30 minutos</li><li>Sin costo</li><li>Por videollamada o en Las Condes</li></ul>
+  <div class="acciones"><a class="btn blanco" href="/agendar/">Ver calendario completo ${flecha}</a><a class="btn wa b" href="${wsp(msg)}" target="_blank" rel="noopener">${WSP_B}WhatsApp</a></div></div>
+  <div class="fin-a" data-agenda><div class="fin-ac"><img src="${logoProd(clave)}" alt="" width="46" height="46"><div><b>Elige día y hora</b><span>Reunión con el equipo de Cóndor</span></div></div>
+    <div class="fin-d" role="group" aria-label="Día"></div><div class="fin-h" aria-live="polite"><a class="btn tin" href="/agendar/">Ver horarios</a></div><small>Hora de Chile. Lunes a sábado, de 9:00 a 21:00.</small></div>
 </div></div></section>`;
 
 const cabBt = (clave, nombre) => `<div class="bt-cab"><img src="${logoProd(clave)}" alt="" width="44" height="44">${nombre}${flecha}</div>`;
@@ -76,7 +79,7 @@ const baldosa = (clave, ancho, grande = "") => { const s = LINEAS.find((x) => x.
   const txt = `${cabBt(clave, "Cóndor " + s.nombre)}<h3>${t}</h3><p>${d}</p>`;
   return `<a class="bt lam p-${clave} ${ancho} ${grande} ap" href="${ruta(clave)}">${grande ? `<div class="bt-l">${txt}</div>` : txt}<div class="bt-v">${visual[clave]()}</div></a>`; };
 export const bento = () => `<div class="bento">
-  <a class="bt lam p-one w12 grande ap" href="/soluciones/one/"><div class="bt-l">${cabBt("one", "Cóndor One").replace(flecha, "")}<h3>Un sistema, todas tus áreas.</h3><p>Página web, contenido, publicidad y CRM en un solo servicio.</p><span class="btn blanco">Conocer Cóndor One ${flecha}</span></div><div class="bt-v">${visual.one()}</div></a>
+  <a class="bt lam p-one w12 grande ap" href="/soluciones/one/"><div class="bt-l">${cabBt("one", "Cóndor One").replace(flecha, "")}<h3>Un sistema, todas tus áreas.</h3><p>Página web, contenido, publicidad y atención de clientes, juntos y a mejor precio que por separado.</p><span class="btn blanco">Conocer Cóndor One ${flecha}</span></div><div class="bt-v">${visual.one()}</div></a>
   ${baldosa("sites", "w7")}${baldosa("content", "w5")}${baldosa("ads", "w5")}${baldosa("track", "w7")}${baldosa("arm", "w7")}${baldosa("software", "w5")}
 </div>`;
 
@@ -86,7 +89,14 @@ export const presenta = () => `<section class="pre"><div class="env">
   <h2 class="enciende" id="frase">Somos una empresa chilena, el único partner tecnológico que tu empresa necesita.</h2>
   <div class="ln-cab ap"><h3>Soluciones digitales</h3><p>Páginas web, contenido, publicidad, CRM y software a medida.</p></div>
   <div class="ln">${DIGITALES.map((d) => `<div class="ln-p ln-${d.id} ap"><h4>${d.nombre}</h4><p>${d.desc}</p><div class="pre-l">${d.l.map(enlaceL).join("")}</div>${d.id === "tecnologia" ? `<ul>${["Cotizadores", "Aplicaciones para tu equipo", "Integraciones", "Agentes de IA"].map((x) => `<li>${x}</li>`).join("")}</ul>` : ""}</div>`).join("")}</div>
-  <a class="ln-one lam p-one ap" href="/soluciones/one/"><img src="${logoProd("one")}" alt="" width="56" height="56"><span><b>Cóndor One</b>Sites, Content, Ads y Track en un solo servicio</span>${flecha}</a>
+  <a class="ln-one lam p-one ap" href="/soluciones/one/">
+    <div class="lo-t"><div class="lo-m"><img src="${logoProd("one")}" alt="" width="52" height="52">Cóndor One</div>
+      <h4>Varios servicios en un solo proyecto, a mejor precio</h4>
+      <p>Si tu empresa necesita más de un servicio, los reunimos en una sola propuesta. Pagas menos que contratándolos por separado y todo lo ve un mismo equipo.</p>
+      <span class="btn blanco">Conocer Cóndor One ${flecha}</span></div>
+    <div class="lo-d"><div class="lo-s">${["sites", "content", "ads", "track"].map((k) => { const x = LINEAS.find((l) => l.clave === k); return `<span><img src="${logoProd(k)}" alt="" width="52" height="52">${x.nombre}</span>`; }).join("<i>+</i>")}</div>
+      <ul><li><b>Mejor precio</b>Contratar los servicios juntos cuesta menos que cada uno por separado.</li><li><b>Más fácil de coordinar</b>Una propuesta, un calendario y una persona responsable.</li><li><b>Todo conectado</b>La página, los anuncios y los clientes comparten la misma información.</li></ul></div>
+  </a>
   <div class="ln-cab ap"><h3>Soluciones físicas</h3><p>Servidores, computadores y tecnología para oficinas.</p></div>
   <div class="ln-p ln-fis ap"><div class="pre-l tres">${FISICAS.map(enlaceL).join("")}</div></div>
 </div></section>`;
