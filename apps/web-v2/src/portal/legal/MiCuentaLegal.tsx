@@ -2,7 +2,9 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { EMPRESA, PAISES, SERVICIOS } from "../../legal/contenido.mjs";
 import { Lector } from "./Lector";
-import { cancelar, entregaLimite, fechaLarga, useTerminos } from "./datos";
+import { RUTA } from "../cliente/tipos";
+import { cancelar, entregaLimite, fechaLarga } from "./datos";
+import { useTerminos } from "./terminos";
 
 /**
  * «Mi cuenta» del cliente: su suscripción, cómo cancelar y los términos que aceptó (25-oct-2026).
@@ -17,12 +19,11 @@ export function MiCuentaLegal() {
   const [enviando, setEnviando] = useState(false);
   const [error, setError] = useState("");
   const [verTerminos, setVerTerminos] = useState(false);
-  if (t.estado !== "listo") return null;
-  const { ficha, servicio, pais, ultima, cancelacion: ca } = t;
+  const { servicio, pais, ultima, cancelacion: ca } = t;
 
   async function confirmar() {
     setEnviando(true); setError("");
-    try { await cancelar(motivo); await t.recargar(); setAbierto(false); }
+    try { await cancelar(t.clienteId, motivo); await t.recargar(); setAbierto(false); }
     catch (e) { setError((e as Error).message || `No pudimos registrarla. Escríbenos a ${EMPRESA.correo} y la procesamos.`); }
     setEnviando(false);
   }
@@ -40,19 +41,21 @@ export function MiCuentaLegal() {
                 ? <>Te entregamos la carpeta de tu proyecto y las credenciales el {fechaLarga(ca.entregado_en)}.</>
                 : <>Te entregamos la carpeta completa de tu proyecto y las credenciales a más tardar el <b>{fechaLarga(entregaLimite(ca.termina_el))}</b>.</>}</li>
             </ul>
-            <p>¿Te arrepentiste? <Link to="/acceso/chat">Escríbenos por el chat</Link> y lo dejamos como estaba.</p>
+            <p>¿Te arrepentiste? <Link to={RUTA.hablar}>Habla con una persona del equipo</Link> y lo dejamos como estaba.</p>
           </div>
+        ) : !t.encargado ? (
+          <p className="parrafo">Tu plan <b>{t.plan || SERVICIOS[servicio].corto}</b> está activo. Los pagos y la suscripción los maneja la persona encargada en tu empresa.</p>
         ) : !abierto ? (
           <>
-            <p className="parrafo">Tu plan <b>{ficha.plan || SERVICIOS[servicio].corto}</b> está activo{ficha.proximo_cobro ? <>; el próximo cobro es el <b>{fechaLarga(ficha.proximo_cobro)}</b></> : null}.</p>
+            <p className="parrafo">Tu plan <b>{t.plan || SERVICIOS[servicio].corto}</b> está activo{t.proximoCobro ? <>; el próximo cobro es el <b>{fechaLarga(t.proximoCobro)}</b></> : null}.</p>
             <button className="btn peligro" onClick={() => setAbierto(true)}>Cancelar servicio</button>
-            <p className="tc-otros">También puedes cancelar por el <Link to="/acceso/chat">chat</Link>, por correo a <a href={`mailto:${EMPRESA.correo}`}>{EMPRESA.correo}</a> o por WhatsApp al <a href={`https://wa.me/${EMPRESA.whatsapp}`} target="_blank" rel="noreferrer">{EMPRESA.whatsappVisible}</a>. Basta uno.</p>
+            <p className="tc-otros">También puedes cancelar <Link to={RUTA.hablar}>hablando con una persona</Link>, por correo a <a href={`mailto:${EMPRESA.correo}`}>{EMPRESA.correo}</a> o por WhatsApp al <a href={`https://wa.me/${EMPRESA.whatsapp}`} target="_blank" rel="noreferrer">{EMPRESA.whatsappVisible}</a>. Basta uno.</p>
           </>
         ) : (
           <div className="caja-baja">
             <h4>Si cancelas</h4>
             <ul className="lista-perdida tc-si-cancelas">
-              <li>Tu servicio sigue activo hasta el <b>{ficha.proximo_cobro ? fechaLarga(ficha.proximo_cobro) : "final del período pagado"}</b>. No pierdes lo que ya pagaste.</li>
+              <li>Tu servicio sigue activo hasta el <b>{t.proximoCobro ? fechaLarga(t.proximoCobro) : "final del período pagado"}</b>. No pierdes lo que ya pagaste.</li>
               <li>Después no hay más cobros ni multas.</li>
               <li>En máximo 10 días hábiles te entregamos la carpeta completa de tu proyecto, las credenciales y tus datos.</li>
             </ul>
@@ -74,7 +77,7 @@ export function MiCuentaLegal() {
         <p className="parrafo">
           {ultima
             ? <>Aceptaste la versión <b>{ultima.version}</b> el {fechaLarga(ultima.aceptado_en)}: Términos Generales, contrato de {SERVICIOS[ultima.servicio].nombre} y anexo de {PAISES[ultima.pais].nombre}.</>
-            : "Todavía no aceptas los términos."}
+            : "Tu empresa todavía no acepta los términos."}
         </p>
         <button className="btn" onClick={() => setVerTerminos((v) => !v)}>{verTerminos ? "Ocultar" : "Ver o descargar"}</button>
         {verTerminos && <Lector servicio={ultima?.servicio ?? servicio} pais={ultima?.pais ?? pais} />}

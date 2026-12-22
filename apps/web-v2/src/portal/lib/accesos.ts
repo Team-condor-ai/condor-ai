@@ -1,6 +1,8 @@
 import { sb } from "./supabase";
 
-export type ResultadoAcceso = { clave: string; nuevo: boolean };
+/** `clave: null` = ya entraba a otra empresa: se le sumó esta y su contraseña sigue siendo la misma. */
+export type ResultadoAcceso = { clave: string | null; nuevo: boolean };
+export type AccesoCliente = { cliente_id: string; nombre?: string; cargo?: string; puede_ver_pagos: boolean };
 
 /** Lee el mensaje de error que devuelve la función (si no, queda el genérico del cliente). */
 async function detalle(error: { message: string }): Promise<string> {
@@ -16,10 +18,25 @@ async function detalle(error: { message: string }): Promise<string> {
  * cuenta y cada vez. La función verifica que quien llama sea del equipo y haya pasado el 2FA.
  * La clave se muestra una sola vez: al entrar, la persona elige la suya y activa su 2FA.
  */
-export async function darAcceso(email: string, rol: "equipo" | "cliente", nombre?: string): Promise<ResultadoAcceso> {
-  const { data, error } = await sb.functions.invoke("crear-acceso", { body: { email, rol, nombre, accion: "crear" } });
+export async function darAcceso(email: string, rol: "equipo", nombre?: string): Promise<ResultadoAcceso> {
+  return pedirAcceso({ email, rol, nombre, accion: "crear" });
+}
+
+/** Suma a una persona a una empresa. Solo el equipo puede hacerlo: no hay registro ni invitaciones de clientes. */
+export async function sumarPersona(email: string, a: AccesoCliente): Promise<ResultadoAcceso> {
+  return pedirAcceso({ email, rol: "cliente", accion: "crear", ...a });
+}
+
+/** Clave temporal nueva para alguien que ya tiene acceso a esa empresa. */
+export async function restablecerPersona(email: string, cliente_id: string): Promise<ResultadoAcceso> {
+  return pedirAcceso({ email, rol: "cliente", accion: "restablecer", cliente_id });
+}
+
+async function pedirAcceso(body: Record<string, unknown>): Promise<ResultadoAcceso> {
+  const { data, error } = await sb.functions.invoke("crear-acceso", { body });
   if (error) throw new Error(await detalle(error));
-  return { clave: (data as { clave: string }).clave, nuevo: Boolean((data as { nuevo?: boolean }).nuevo) };
+  const r = data as { clave: string | null; nuevo?: boolean };
+  return { clave: r.clave, nuevo: Boolean(r.nuevo) };
 }
 
 /** Borra el 2FA de alguien que cambió o perdió el teléfono; al entrar lo vuelve a activar. */
@@ -28,7 +45,8 @@ export async function reiniciarDosPasos(email: string): Promise<void> {
   if (error) throw new Error(await detalle(error));
 }
 
-/** Borra el usuario de acceso de un cliente eliminado (la función se niega si el correo es del equipo). */
+/** Borra la cuenta de quien ya no pertenece a ninguna empresa (si le queda otra, o es del equipo, no la toca). */
 export async function quitarAcceso(email: string): Promise<void> {
-  await sb.functions.invoke("crear-acceso", { body: { email, rol: "cliente", accion: "quitar" } });
+  const { error } = await sb.functions.invoke("crear-acceso", { body: { email, rol: "cliente", accion: "quitar" } });
+  if (error) throw new Error(await detalle(error));
 }

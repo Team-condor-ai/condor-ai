@@ -14,6 +14,8 @@ export type Sesion = {
   tieneDosPasos: boolean;
   /** La sesión ya pasó el código de 6 dígitos de este ingreso (aal2). */
   dosPasosOk: boolean;
+  /** No se pudo preguntar el rol (sin conexión, o la base respondió mal). */
+  errorRol: boolean;
 };
 
 const VACIA: Sesion = {
@@ -24,6 +26,7 @@ const VACIA: Sesion = {
   debeCambiarClave: false,
   tieneDosPasos: false,
   dosPasosOk: false,
+  errorRol: false,
 };
 
 /**
@@ -31,15 +34,23 @@ const VACIA: Sesion = {
  *
  * EL ROL SE PREGUNTA A LA BASE, NO SE DEDUCE EN EL NAVEGADOR
  * ---------------------------------------------------------------------------
- * `es_admin()` corre en Postgres con `security definer`, así que un usuario no
- * puede mentir sobre su rol tocando el JavaScript. Ocultar el menú de staff en
- * el front es comodidad visual; lo que de verdad impide que un cliente lea la
- * cartera completa son las políticas RLS (`admin_all_clientes` vs
- * `cliente_ve_lo_suyo`).
+ * `mi_rol()` corre en Postgres con `security definer`, así que un usuario no
+ * puede mentir sobre su rol tocando el JavaScript. Se puede preguntar antes del
+ * 2FA y no entrega ningún dato: solo decide qué portal descargar. Lo que de
+ * verdad impide que un cliente lea la cartera completa son las políticas RLS
+ * (`es_admin()`, que además exige el 2FA) y las funciones `cliente_*`.
  *
  * Dicho de otra forma: si algún día este hook se equivoca y devuelve "staff"
  * para un cliente, la base sigue sin entregarle datos ajenos.
  */
+async function preguntarRol(): Promise<Rol | null> {
+  const { data, error } = await sb.rpc("mi_rol");
+  if (!error) return data === "equipo" ? "staff" : data === "cliente" ? "cliente" : "ninguno";
+  // Si la web se publicó antes que la migración, `mi_rol` todavía no existe: el equipo no puede quedar afuera por eso.
+  const { data: admin } = await sb.rpc("es_admin");
+  return admin === true ? "staff" : null;
+}
+
 function useSesionReal(): Sesion {
   const [s, setS] = useState<Sesion>({ ...VACIA, cargando: true });
 
@@ -55,23 +66,25 @@ function useSesionReal(): Sesion {
       }
       // 2FA: los factores verificados y el nivel de ESTA sesión. Si la lectura falla, se asume lo más
       // estricto (sin 2FA, sin verificar): el portal pide el paso en vez de dejar pasar.
-      const [{ data: admin }, { data: factores }, { data: nivel }] = await Promise.all([
-        sb.rpc("es_admin"),
+      const [rol, { data: factores }, { data: nivel }] = await Promise.all([
+        preguntarRol(),
         sb.auth.mfa.listFactors(),
         sb.auth.mfa.getAuthenticatorAssuranceLevel(),
       ]);
       if (!vivo) return;
-      setS({
+      setS((antes) => ({
         cargando: false,
         email: user.email ?? null,
-        rol: admin ? "staff" : "cliente",
+        // Un corte de red al renovar la sesión no saca a nadie de la pantalla en que está.
+        rol: rol ?? (antes.email === user.email ? antes.rol : "ninguno"),
+        errorRol: rol === null && !(antes.email === user.email && antes.rol !== "ninguno"),
         tieneClave: Boolean(user.user_metadata?.password_set),
         // También quien entró con código y nunca eligió contraseña: sin esto seguía dependiendo del correo
         // (que hoy no sale) y quedaba afuera la vez siguiente (Kalfu y Alejandro, 24-oct-2026).
         debeCambiarClave: Boolean(user.user_metadata?.cambiar_clave) || !user.user_metadata?.password_set,
         tieneDosPasos: (factores?.totp.length ?? 0) > 0,
         dosPasosOk: nivel?.currentLevel === "aal2",
-      });
+      }));
     }
 
     resolver();

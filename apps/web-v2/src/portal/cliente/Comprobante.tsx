@@ -1,9 +1,8 @@
-import { useEffect, useState } from "react";
-import { Document, Page, Text, View, pdf } from "@react-pdf/renderer";
-import { sb, plata, fecha } from "../lib/supabase";
-import { Ico } from "../disenio/iconos";
+import { Document, Page, Text, View } from "@react-pdf/renderer";
+import { fecha } from "../lib/supabase";
 import { Cabecera, EMPRESA, P, Pie, T, hoja, plataPdf } from "../documentos/marca";
-import type { Cliente, Pago } from "../staff/tipos";
+import { conceptoDe, folioDe } from "./pago";
+import type { PagoCliente } from "./tipos";
 
 /**
  * El comprobante que se descarga.
@@ -40,28 +39,13 @@ function Verif({ etiqueta, valor }: { etiqueta: string; valor: string }) {
   );
 }
 
-/** Nombre real de lo que se pagó. `detalle` trae el título del cobro; el
- *  respaldo por tipo es para las filas viejas, de cuando un pago solo podía
- *  ser "setup" o "mensual". Sin esto un pago de "Campaña de lanzamiento"
- *  salía impreso como "Mensualidad". */
-export function conceptoDe(p: Pago) {
-  const d = p.detalle?.trim();
-  if (d) return d;
-  if (p.tipo === "setup") return "Puesta en marcha";
-  if (p.tipo === "mensual") return "Mensualidad";
-  return "Servicios condor.ai";
-}
+/** A nombre de quién sale. El correo es el de quien lo descarga. */
+export type Titular = { negocio: string | null; plan: string | null; email: string };
 
-/** Folio estable: el mismo pago siempre da el mismo folio, se descargue las
- *  veces que se descargue. NO se usa `folio()` de marca.tsx acá, que es
- *  aleatorio — dos descargas del mismo comprobante con folios distintos son
- *  dos documentos distintos para un contador. */
-const folioDe = (p: Pago) => `CO-${p.id.slice(0, 8).toUpperCase()}`;
-
-function Comprobante({ c, p }: { c: Cliente; p: Pago }) {
-  const moneda = c.moneda ?? "CLP";
+export function Comprobante({ c, p }: { c: Titular; p: PagoCliente }) {
+  const moneda = p.moneda;
   const monto = p.monto ?? 0;
-  const reembolso = Number(p.mp_refunded_amount ?? 0);
+  const reembolso = Number(p.reembolsado);
   const anulado = p.estado === "anulado";
   const parcial = reembolso > 0 && reembolso < monto;
   const estado = anulado
@@ -138,7 +122,7 @@ function Comprobante({ c, p }: { c: Cliente; p: Pago }) {
             </View>
             <View style={{ width: "48%" }}>
               <Text style={hoja.etiqueta}>Cliente</Text>
-              <Text style={hoja.dato}>{c.negocio || c.nombre || "—"}</Text>
+              <Text style={hoja.dato}>{c.negocio || "—"}</Text>
               <Text>{c.email}</Text>
             </View>
           </View>
@@ -191,7 +175,7 @@ function Comprobante({ c, p }: { c: Cliente; p: Pago }) {
         <View style={[hoja.caja, { marginBottom: 0 }]}>
           <Verif etiqueta="Folio" valor={folioDe(p)} />
           <Verif etiqueta="Medio de pago" valor={p.metodo || "Mercado Pago"} />
-          {p.mp_id ? <Verif etiqueta="N.° de operación" valor={String(p.mp_id)} /> : null}
+          {p.operacion ? <Verif etiqueta="N.° de operación" valor={p.operacion} /> : null}
           <Verif etiqueta="Fecha de pago" valor={fecha(fechaPago)} />
           <Verif etiqueta="Estado" valor={estado.toUpperCase()} />
         </View>
@@ -206,100 +190,5 @@ function Comprobante({ c, p }: { c: Cliente; p: Pago }) {
         <Pie />
       </Page>
     </Document>
-  );
-}
-
-export function MisBoletas() {
-  const [c, setC] = useState<Cliente | null>(null);
-  const [pagos, setPagos] = useState<Pago[]>([]);
-  const [cargando, setCargando] = useState(true);
-  const [bajando, setBajando] = useState<string | null>(null);
-
-  useEffect(() => {
-    (async () => {
-      const { data } = await sb.from("clientes").select("*").limit(1).maybeSingle();
-      setC(data as Cliente | null);
-      const { data: p } = await sb
-        .from("pagos")
-        .select("*")
-        .order("creado_en", { ascending: false });
-      setPagos((p ?? []) as Pago[]);
-      setCargando(false);
-    })();
-  }, []);
-
-  async function bajar(p: Pago) {
-    if (!c) return;
-    // Generar el PDF descarga e incrusta cinco fuentes: en un teléfono lento
-    // toma un segundo largo. Sin este estado el botón se ve muerto y el
-    // cliente lo aprieta tres veces.
-    setBajando(p.id);
-    try {
-      const blob = await pdf(<Comprobante c={c} p={p} />).toBlob();
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `comprobante-${folioDe(p)}.pdf`;
-      a.click();
-      URL.revokeObjectURL(url);
-    } finally {
-      setBajando(null);
-    }
-  }
-
-  if (cargando)
-    return <div className="cuerpo"><p className="vacio">Cargando…</p></div>;
-
-  const pagados = pagos.filter((p) => p.estado === "pagado");
-
-  return (
-    <>
-      <div className="barra">
-        <h1>Comprobantes</h1>
-      </div>
-      <div className="cuerpo">
-        {pagados.length === 0 ? (
-          <p className="vacio">
-            Todavía no hay pagos confirmados. Cuando se registre uno, acá vas a
-            poder descargar su comprobante.
-          </p>
-        ) : (
-          <div className="tabla-caja">
-            <table>
-              <thead>
-                <tr>
-                  <th>Fecha</th>
-                  <th>Concepto</th>
-                  <th className="num">Monto</th>
-                  <th></th>
-                </tr>
-              </thead>
-              <tbody>
-                {pagados.map((p) => (
-                  <tr key={p.id}>
-                    <td>{fecha(p.fecha ?? p.creado_en)}</td>
-                    <td>
-                      {conceptoDe(p)}
-                      {p.periodo && <span className="conteo"> · {fecha(p.periodo)}</span>}
-                    </td>
-                    <td className="num">{plata(p.monto, c?.moneda)}</td>
-                    <td className="acciones">
-                      <button
-                        className="icono-btn"
-                        title="Descargar comprobante"
-                        disabled={bajando === p.id}
-                        onClick={() => void bajar(p)}
-                      >
-                        {Ico.documentos({ t: 15 })}
-                      </button>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </div>
-    </>
   );
 }

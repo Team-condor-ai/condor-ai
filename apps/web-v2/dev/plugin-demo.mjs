@@ -1,4 +1,5 @@
 import { crearDatos, CORREO_STAFF, CORREO_CLIENTE } from "./demo-datos.mjs";
+import { esDe, prepararClientes, rpcCliente, vePagos } from "./demo-cliente.mjs";
 
 /**
  * Modo demo del portal: un Supabase de mentira servido por el propio Vite.
@@ -183,27 +184,9 @@ function filtrar(filas, params) {
  */
 function comoRLS(tabla, filas, quien, datos) {
   if (!quien || quien.rol !== "cliente") return filas;
-  const mio = datos.clientes.find((c) => (c.email ?? "").toLowerCase() === quien.email.toLowerCase());
-  if (!mio) return [];
-  if (tabla === "clientes") return filas.filter((f) => f.id === mio.id);
-  if (tabla === "cobros" || tabla === "pagos")
-    return filas.filter((f) => f.cliente_id === mio.id);
-
-  /* Bárbara: `cliente_ve_su_barbara` y las políticas hermanas limitan cada
-     tabla a la ficha del cliente dueño de la sesión. Sin esto el cliente
-     demo vería la Bárbara de Cóndor —que existe para que staff entre por
-     /acceso/barbara— y la demo mentiría justo sobre el aislamiento entre
-     marcas, que es el invariante central del producto. */
-  if (tabla === "barbara_clientes")
-    return filas.filter((f) => f.cliente_id === mio.id);
-  if (tabla.startsWith("barbara_")) {
-    const mias = new Set(
-      datos.barbara_clientes.filter((b) => b.cliente_id === mio.id).map((b) => b.id),
-    );
-    return filas.filter((f) =>
-      f.barbara_cliente_id === undefined || mias.has(f.barbara_cliente_id));
-  }
-  return filas;
+  // Lo único que un cliente lee directo es su chat; lo demás va por funciones (`demo-cliente.mjs`).
+  if (tabla === "chat_mensajes" || tabla === "chat_conversaciones") return filas.filter((f) => esDe(quien, datos, f.cliente_id));
+  return [];
 }
 
 async function cuerpoJson(req) {
@@ -215,6 +198,7 @@ async function cuerpoJson(req) {
 
 export function pluginPortalDemo() {
   const datos = crearDatos();
+  prepararClientes(datos);
   // Equipo de la demo: tú (el correo con que entres) y una persona más, para probar sus botones.
   datos.admins ??= [
     { email: CORREO_STAFF, nombre: "Equipo demo" },
@@ -308,6 +292,15 @@ export function pluginPortalDemo() {
           return json(res, quien ? quien.rol === "staff" : false);
         }
 
+        // ── Portal del cliente y chat por conversación (20261225*) ──
+        if (ruta.startsWith("/rest/v1/rpc/") && req.method === "POST") {
+          const nombre = ruta.slice("/rest/v1/rpc/".length);
+          if (!nombre.startsWith("barbara_")) {
+            const r = rpcCliente(nombre, (await cuerpoJson(req)) ?? {}, quien, datos);
+            return r ? json(res, r.cuerpo, r.status) : json(res, []);
+          }
+        }
+
         // ── RPC del calendario de Bárbara ───────────────────────────────
         // En producción estas operaciones son SECURITY DEFINER y verifican
         // propiedad/estado. La demo reproduce la mutación para que crear,
@@ -376,6 +369,10 @@ export function pluginPortalDemo() {
           const filas = datos[tabla];
           const unico = String(req.headers["accept"] || "").includes("vnd.pgrst.object");
 
+          if (req.method === "HEAD") { // conteos
+            res.setHeader("Content-Range", `*/${comoRLS(tabla, filtrar(filas, u.searchParams), quien, datos).length}`);
+            return res.end();
+          }
           if (req.method === "GET") {
             const r = comoRLS(tabla, filtrar(filas, u.searchParams), quien, datos);
             // Un `select` con paréntesis pide una relación anidada. Se devuelve
@@ -389,14 +386,14 @@ export function pluginPortalDemo() {
             return json(res, unico ? (salida[0] ?? null) : salida);
           }
 
-          if (quien?.rol === "cliente" && tabla !== "clientes") {
-            return json(res, { message: "sin permiso" }, 403);
-          }
-
           const b = await cuerpoJson(req);
+          if (quien?.rol === "cliente" && !(tabla === "chat_mensajes" && req.method === "POST" && !b.de_equipo && esDe(quien, datos, b.cliente_id))) {
+            return json(res, { code: "42501", message: "sin permiso" }, 403);
+          }
           if (req.method === "POST") {
             const nuevas = (Array.isArray(b) ? b : [b]).map((f) => ({
               id: uuid(), creado_en: new Date().toISOString(), ...f,
+              ...(tabla === "chat_mensajes" ? { leido_en: null, pedido_estado: null, autor_nombre: datos.cliente_usuarios.find((m) => m.cliente_id === f.cliente_id && m.email === f.autor)?.nombre ?? null } : {}),
             }));
             filas.push(...nuevas);
             return json(res, unico ? nuevas[0] : nuevas, 201);
@@ -437,6 +434,12 @@ export function pluginPortalDemo() {
             }
             if (b.accion === "quitar") return json(res, { ok: true, quitado: true });
             if (b.accion && b.accion !== "crear" && b.accion !== "restablecer") return json(res, { error: "acción no válida" }, 400);
+            if (b.rol === "cliente" && b.accion === "crear") {
+              const ms = datos.cliente_usuarios.filter((m) => m.email === email);
+              if (ms.some((m) => m.cliente_id === b.cliente_id)) return json(res, { error: "Esa persona ya tiene acceso a esta empresa." }, 409);
+              datos.cliente_usuarios.push({ id: uuid(), user_id: uuid(), cliente_id: b.cliente_id, email, nombre: b.nombre || null, cargo: b.cargo || null, activo: true, puede_ver_pagos: b.puede_ver_pagos === true, tiene_2fa: false, ultimo_ingreso: null, creado_en: new Date().toISOString() });
+              if (ms.length) return json(res, { ok: true, clave: null, nuevo: false });
+            }
             if (b.rol !== "cliente" && !datos.admins.some((a) => a.email === email)) datos.admins.push({ email, nombre: b.nombre || null });
             const abc = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789";
             const clave = Array.from({ length: 4 }, () => Array.from({ length: 4 }, () => abc[Math.floor(Math.random() * abc.length)]).join("")).join("-");
@@ -445,7 +448,7 @@ export function pluginPortalDemo() {
           if (fn === "crear-pago") {
             const b = (await cuerpoJson(req)) ?? {};
             const cobro = datos.cobros.find((c) => c.id === b.cobro_id);
-            if (!cobro) return json(res, { error: "cobro no encontrado" }, 404);
+            if (!cobro || (quien?.rol !== "staff" && !vePagos(quien, datos, cobro.cliente_id))) return json(res, { error: "cobro no encontrado" }, 404);
             const paymentId = String(990000000 + Number(cobro.numero));
             const link = `http://localhost:${PUERTO}/acceso/pago/resultado?cobro_id=${cobro.id}` +
               (cobro.tipo === "mensual" ? "" : `&payment_id=${paymentId}`);

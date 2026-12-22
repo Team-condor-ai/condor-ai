@@ -12,8 +12,8 @@ import { traducir } from "./sesion";
  *   2. Si ya tiene 2FA: `VerificarDosPasos` pide el código de 6 dígitos → aal2.
  *   3. Si entró con clave temporal: elige su contraseña (`ForzarCambio`).
  *   4. Si todavía no tiene 2FA: `ActivarDosPasos` (QR + código) → queda activo y la sesión pasa a aal2.
- * No hay botón para saltarlo: sin aal2 el portal no se muestra. Ojo: esto es una puerta de la
- * interfaz; la base todavía no exige aal2 en sus políticas (se decidió no tocarlas el 22-dic-2026).
+ * No hay botón para saltarlo: sin aal2 el portal no se muestra. Y desde el 25-dic-2026 tampoco responde la base:
+ * `es_admin()`, `es_cliente()` y las funciones del portal exigen aal2, así que la contraseña sola no lee nada.
  * Donde sí se exige en el servidor: la función `crear-acceso` (crear, restablecer y reiniciar accesos).
  *
  * CAMBIO DE TELÉFONO

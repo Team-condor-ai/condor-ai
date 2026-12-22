@@ -27,6 +27,8 @@ export type Cliente = {
   link_paypal: string | null;
   web_url: string | null;
   archivado: boolean | null;
+  /** Portal en pausa por pago pendiente: la base deja de entregarle todo. Ver 20261225c. */
+  acceso_pausado?: boolean;
   cobra_setup: boolean | null;
   cobra_mensual: boolean | null;
   creado_en: string | null;
@@ -122,6 +124,8 @@ export type Reunion = {
   fecha_hora: string;
   duracion_min: number | null;
   cliente: string | null;
+  /** Empresa que la VE en su portal. Vacío = interna. */
+  cliente_id?: string | null;
   meet_url: string | null;
   /** Invitado externo: lo llena `agendar-publico` cuando reserva un lead. */
   contacto: string | null;

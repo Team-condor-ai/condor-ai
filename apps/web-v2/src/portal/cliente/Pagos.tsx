@@ -1,14 +1,24 @@
-import { useEffect, useMemo, useState } from "react";
-import { sb, invocar, plata, fecha, enlaceWeb } from "../lib/supabase";
-import { nombreCobro, type Cliente, type Cobro, type Pago } from "../staff/tipos";
+import { useMemo, useState } from "react";
+import { useSesion } from "../auth/sesion";
+import { Ico } from "../disenio/iconos";
+import { invocar, plata, fecha } from "../lib/supabase";
+import { useEmpresa, useLista } from "./empresa";
+import { conceptoDe } from "./pago";
+import { Aviso } from "./piezas";
+import { nombreCobro, type CobroCliente, type PagoCliente } from "./tipos";
+
+/** Estado interno → lo que le dice algo a quien paga. */
+const ESTADO: Record<string, [string, string]> = {
+  pagado: ["Pagado", "ok"], pendiente: ["Sin terminar", "warn"], reembolsado: ["Reembolsado", "gris"],
+  reembolso_parcial: ["Reembolso parcial", "gris"], contracargo: ["En revisión", "warn"], anulado: ["Anulado", "gris"],
+};
+const CON_COMPROBANTE = ["pagado", "reembolsado", "reembolso_parcial"];
 
 /**
- * Lo que el cliente ve de lo que tiene contratado.
+ * Lo que la persona encargada de pagos ve de lo que su empresa tiene contratado, y sus comprobantes.
  *
- * Las consultas NO filtran por email: las políticas RLS (`cliente_ve_lo_suyo`,
- * `cliente_ve_sus_cobros`) ya limitan cada tabla a lo suyo. Filtrar acá además
- * daría una falsa sensación de que el front es lo que protege — y si alguien
- * borra el filtro, la base sigue sin entregar nada ajeno.
+ * Quien no es encargado no llega acá (`PortalCliente` lo devuelve al inicio) y, aunque llegara, `cliente_cobros` y
+ * `cliente_pagos` le responden que no: el permiso vive en la membresía y lo revisa la base.
  *
  * YA NO HAY "UN PLAN" (21-ago-2026)
  * ---------------------------------------------------------------------------
@@ -17,40 +27,34 @@ import { nombreCobro, type Cliente, type Cobro, type Pago } from "../staff/tipos
  * varios cobros — dos trabajos puntuales y una mensualidad, por ejemplo — así
  * que se listan todos, cada uno con lo que pagó de él.
  */
-export function MiPlan() {
-  const [c, setC] = useState<Cliente | null>(null);
-  const [cobros, setCobros] = useState<Cobro[]>([]);
-  const [pagos, setPagos] = useState<Pago[]>([]);
-  const [cargando, setCargando] = useState(true);
+export function Pagos() {
+  const email = useSesion().email ?? "";
+  const { resumen } = useEmpresa();
+  const lc = useLista<CobroCliente>("cliente_cobros");
+  const lp = useLista<PagoCliente>("cliente_pagos");
+  const [bajando, setBajando] = useState<string | null>(null);
   const [pagando, setPagando] = useState<string | null>(null);
   const [errorPago, setErrorPago] = useState("");
 
-  useEffect(() => {
-    (async () => {
-      const { data } = await sb.from("clientes").select("*").limit(1).maybeSingle();
-      setC(data as Cliente | null);
-      if (data) {
-        const [{ data: co }, { data: p }] = await Promise.all([
-          sb.from("cobros").select("*").order("numero"),
-          sb.from("pagos").select("*").order("creado_en", { ascending: false }),
-        ]);
-        setCobros((co ?? []) as Cobro[]);
-        setPagos((p ?? []) as Pago[]);
-      }
-      setCargando(false);
-    })();
-  }, []);
-
   const pagadoDe = useMemo(() => {
     const m = new Map<string, number>();
-    for (const p of pagos) {
+    for (const p of lp.datos ?? []) {
       if (p.estado !== "pagado" || !p.cobro_id) continue;
       m.set(p.cobro_id, (m.get(p.cobro_id) ?? 0) + (p.monto ?? 0));
     }
     return m;
-  }, [pagos]);
+  }, [lp.datos]);
 
-  async function pagar(cobro: Cobro) {
+  async function bajar(p: PagoCliente) {
+    // Generar el PDF descarga e incrusta cinco fuentes: en un teléfono lento toma un segundo largo. Sin este
+    // estado el botón se ve muerto y se aprieta tres veces.
+    setBajando(p.id); setErrorPago("");
+    try { await (await import("./descargarComprobante")).descargarComprobante({ negocio: resumen.negocio, plan: resumen.plan, email }, p); }
+    catch { setErrorPago("No pudimos preparar el comprobante. Inténtalo de nuevo."); }
+    finally { setBajando(null); }
+  }
+
+  async function pagar(cobro: CobroCliente) {
     setPagando(cobro.id);
     setErrorPago("");
     try {
@@ -69,22 +73,13 @@ export function MiPlan() {
     }
   }
 
-  if (cargando) return <div className="cuerpo"><p className="vacio">Cargando…</p></div>;
-
-  if (!c)
-    return (
-      <div className="cuerpo">
-        <p className="vacio">
-          Tu cuenta todavía no tiene un plan asociado. Escríbenos y lo activamos.
-        </p>
-      </div>
-    );
-
   // Lo que sigue vivo arriba; lo cerrado o anulado no le interesa al cliente en
   // esta lista — su rastro queda en el historial de pagos de más abajo.
-  const vigentes = cobros.filter(
+  const vigentes = lc.datos?.filter(
     (x) => x.estado === "pendiente" || x.estado === "activa" || x.estado === "pausada",
-  );
+  ) ?? null;
+  // Los intentos rechazados o reemplazados no son plata que haya entrado: no se listan.
+  const pagos = lp.datos?.filter((p) => p.estado !== "rechazado") ?? null;
 
   return (
     <>
@@ -93,21 +88,6 @@ export function MiPlan() {
       </div>
 
       <div className="cuerpo">
-        <section className="bloque">
-          <h3>Qué incluye</h3>
-          <p className="parrafo">
-            {c.concepto || "Escríbenos y te detallamos tu plan."}
-          </p>
-          {c.web_url && (
-            <p className="parrafo">
-              Tu sitio:{" "}
-              <a href={enlaceWeb(c.web_url)} target="_blank" rel="noreferrer">
-                {c.web_url}
-              </a>
-            </p>
-          )}
-        </section>
-
         <section className="bloque estado-cuenta">
           <div className="estado-cuenta-cab">
             <div>
@@ -118,9 +98,8 @@ export function MiPlan() {
           </div>
 
           {errorPago && <p className="error">{errorPago}</p>}
-          {vigentes.length === 0 ? (
-            <p className="vacio">No tienes cobros abiertos ahora mismo.</p>
-          ) : (
+          <Aviso de={{ ...lc, datos: vigentes }} vacio="No tienes cobros abiertos ahora mismo." />
+          {!!vigentes?.length && (
             <div className="cobros-cliente">
               {vigentes.map((x) => {
                 const pagado = pagadoDe.get(x.id) ?? 0;
@@ -183,9 +162,8 @@ export function MiPlan() {
 
         <section className="bloque">
           <h3>Pagos</h3>
-          {pagos.length === 0 ? (
-            <p className="vacio">Todavía no hay pagos registrados.</p>
-          ) : (
+          <Aviso de={{ ...lp, datos: pagos }} vacio="Todavía no hay pagos registrados." />
+          {!!pagos?.length && (
             <div className="tabla-caja">
               <table>
                 <thead>
@@ -194,25 +172,28 @@ export function MiPlan() {
                     <th>Concepto</th>
                     <th className="num">Monto</th>
                     <th>Estado</th>
+                    <th>Comprobante</th>
                   </tr>
                 </thead>
                 <tbody>
                   {pagos.map((p) => (
                     <tr key={p.id}>
                       <td>{fecha(p.fecha ?? p.creado_en)}</td>
-                      {/* El detalle trae el nombre real del cobro. El respaldo
-                          por tipo es para las filas viejas, de cuando un pago
-                          solo podía ser "setup" o "mensual". */}
                       <td>
-                        {p.detalle ||
-                          (p.tipo === "setup" ? "Puesta en marcha" : "Mensualidad")}
+                        {conceptoDe(p)}
                         {p.periodo && <span className="conteo"> · {fecha(p.periodo)}</span>}
                       </td>
-                      <td className="num">{plata(p.monto, c.moneda)}</td>
+                      <td className="num">{plata(p.monto, p.moneda)}</td>
                       <td>
-                        <span className={"pill " + (p.estado === "pagado" ? "ok" : "warn")}>
-                          {p.estado ?? "—"}
+                        <span className={"pill " + (ESTADO[p.estado]?.[1] ?? "gris")}>
+                          {ESTADO[p.estado]?.[0] ?? "En proceso"}
                         </span>
+                      </td>
+                      <td className="acciones">
+                        {CON_COMPROBANTE.includes(p.estado) && (
+                          <button className="icono-btn" title="Descargar comprobante" aria-label={`Descargar comprobante de ${conceptoDe(p)}`}
+                            disabled={bajando === p.id} onClick={() => void bajar(p)}>{Ico.descargar({ t: 15 })}</button>
+                        )}
                       </td>
                     </tr>
                   ))}
@@ -222,13 +203,6 @@ export function MiPlan() {
           )}
         </section>
 
-        <section className="bloque">
-          <h3>Contacto</h3>
-          <p className="parrafo">
-            ¿Necesitas cambiar algo de tu plan? Escríbenos a{" "}
-            <a href="mailto:contacto@condorai.cl">contacto@condorai.cl</a>.
-          </p>
-        </section>
       </div>
     </>
   );

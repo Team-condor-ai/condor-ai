@@ -40,7 +40,7 @@ export function Equipo() {
     setTrabajando(true); setError("");
     try {
       const r = await darAcceso(correo, "equipo", nombre.trim() || undefined);
-      setEntrega({ email: correo, clave: r.clave, nuevo: r.nuevo });
+      setEntrega({ email: correo, clave: r.clave ?? "", nuevo: r.nuevo });
       setEmail(""); setNombre(""); await cargar();
     } catch (e) { setError("No se pudo dar el acceso: " + (e instanceof Error ? e.message : String(e))); }
     setTrabajando(false);
@@ -49,7 +49,7 @@ export function Equipo() {
   async function restablecer(m: Miembro) {
     if (!(await confirmar(`Restablecer la clave de ${m.nombre || m.email}`, "Se genera una clave temporal nueva (la actual deja de servir) y tendrá que elegir la suya al entrar.", "Restablecer"))) return;
     setError("");
-    try { const r = await darAcceso(m.email, "equipo"); setEntrega({ email: m.email, clave: r.clave, nuevo: false }); }
+    try { const r = await darAcceso(m.email, "equipo"); setEntrega({ email: m.email, clave: r.clave ?? "", nuevo: false }); }
     catch (e) { setError("No se pudo restablecer: " + (e instanceof Error ? e.message : String(e))); }
   }
 
@@ -68,7 +68,7 @@ export function Equipo() {
     if (!(await confirmar(`Quitar a ${m.nombre || m.email}`, "Dejará de entrar a la vista de equipo del portal. Sus datos en la base no se borran.", "Quitar"))) return;
     const { data, error: e } = await sb.from("admins").delete().eq("email", m.email).select("email");
     if (e || !data?.length) { setError(e ? "No se pudo quitar: " + e.message : "No se pudo quitar: la base no lo permitió."); return; }
-    void quitarAcceso(m.email); // borra también su usuario de acceso, para que no pueda seguir entrando
+    void quitarAcceso(m.email).catch((e) => setError("Ya no ve nada del equipo, pero su cuenta no se pudo borrar: " + (e instanceof Error ? e.message : String(e)))); // borra también su usuario de acceso, para que no pueda seguir entrando
     await cargar();
   }
 
