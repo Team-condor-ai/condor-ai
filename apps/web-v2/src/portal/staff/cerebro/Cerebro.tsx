@@ -281,26 +281,38 @@ function Conectar({ onCerrar }: { onCerrar: () => void }) {
     catch (e) { setError(String((e as Error).message)); }
   }
   const comando = `claude mcp add --scope user --transport http cerebro-condor ${FUNCIONES}/mcp-cerebro --header "Authorization: Bearer ${token || "TU_TOKEN"}"`;
+  // El comando principal: conecta el MCP, deja la instrucción en el CLAUDE.md, instala las skills y prueba. Quien ya está conectado lo corre sin token.
+  const unico = (sh: "ps" | "bash", conToken: boolean) => `${sh === "ps" ? "irm" : "curl -s"} ${SITIO}/conectar-cerebro.mjs | node - conectar${conToken && token ? ` ${token}` : ""}`;
   const instSkills = `irm ${SITIO}/instalar-skills.mjs | node - instalar`;
   const instSkillsBash = `curl -s ${SITIO}/instalar-skills.mjs | node - instalar`;
   const copiar = async (t: string, k: string) => { await navigator.clipboard.writeText(t); setCopiado(k); window.setTimeout(() => setCopiado(""), 1800); };
 
   return (
-    <Cajon titulo="Conectar mi Claude al Cerebro" subtitulo="Una línea en tu terminal. No instalas nada." ancho={680} onCerrar={onCerrar}
+    <Cajon titulo="Conectar mi Claude al Cerebro" subtitulo="Un solo comando. Menos de un minuto." ancho={680} onCerrar={onCerrar}
       pie={<button type="button" className="btn solido" onClick={onCerrar}>Listo</button>}>
-      <ol className="cb-pasos">
-        <li>Genera tu token personal (se muestra <strong>una sola vez</strong>; si lo pierdes, generas otro).</li>
-        <li>Pega el comando en tu terminal. Comprueba con <code>claude mcp list</code>: debe decir <em>cerebro-condor ✔ Connected</em>.</li>
-        <li>Si tu Claude usaba el cerebro por Obsidian (MCP <code>obsidian-cerebro</code> o una carpeta clonada de GitHub), <strong>desconéctalo</strong>: <code>claude mcp remove obsidian-cerebro</code> y borra de tu <code>CLAUDE.md</code> las líneas que lo mencionan. Lo personal tuyo puedes seguir guardándolo donde quieras; lo del equipo, solo aquí.</li>
-        <li>Para que tu Claude lo consulte <strong>solo</strong>, antes de cada tarea, pega el texto de abajo en tu archivo <code>CLAUDE.md</code> (el global está en <code>~/.claude/CLAUDE.md</code>).</li>
-      </ol>
-      {estado && <p className="rotulo-mini">{estado.tiene ? `Ya tienes un token (creado ${hace(estado.creado_en!)}${estado.ultimo_uso ? `, último uso ${hace(estado.ultimo_uso)}` : ", sin usar aún"}).` : "Aún no tienes token."}</p>}
-      <button type="button" className="btn solido" onClick={generar}>{estado?.tiene ? "Generar token nuevo" : "Generar mi token"}</button>
-      {token && <>
-        <p className="rotulo-mini" style={{ marginTop: 14 }}>Tu token (cópialo ahora; no volverá a mostrarse). Es personal: no lo pegues en chats ni notas.</p>
-        <pre className="cb-cuerpo">{comando}</pre>
-        <button type="button" className="btn" onClick={() => void copiar(comando, "c")}>{copiado === "c" ? "Copiado" : "Copiar comando"}</button>
-      </>}
+      {estado?.tiene && !token ? (
+        <div className="cb-ya">
+          <p><strong>Ya tienes tu conexión</strong> (creada {hace(estado.creado_en!)}{estado.ultimo_uso ? `, último uso ${hace(estado.ultimo_uso)}` : ", aún sin usar"}). No tienes que hacer nada.</p>
+          <p className="rotulo-mini">Si te falta la instrucción en tu CLAUDE.md o las skills del equipo, corre esto en tu terminal. Usa tu conexión actual: <strong>no cambia tu token</strong> y no toca lo que ya tienes.</p>
+          <pre className="cb-cuerpo">{unico("ps", false)}</pre>
+          <button type="button" className="btn" onClick={() => void copiar(unico("ps", false), "u")}>{copiado === "u" ? "Copiado" : "Copiar (PowerShell)"}</button>{" "}
+          <button type="button" className="btn" onClick={() => void copiar(unico("bash", false), "ub")}>{copiado === "ub" ? "Copiado" : "Copiar (bash / Mac)"}</button>
+        </div>
+      ) : token ? (
+        <>
+          <p>Pega esto en tu terminal. Conecta tu Claude, deja la instrucción en tu <code>CLAUDE.md</code>, instala las skills del equipo y comprueba que el cerebro responde.</p>
+          <pre className="cb-cuerpo">{unico("ps", true)}</pre>
+          <button type="button" className="btn solido" onClick={() => void copiar(unico("ps", true), "u")}>{copiado === "u" ? "Copiado" : "Copiar (PowerShell)"}</button>{" "}
+          <button type="button" className="btn" onClick={() => void copiar(unico("bash", true), "ub")}>{copiado === "ub" ? "Copiado" : "Copiar (bash / Mac)"}</button>
+          <p className="rotulo-mini" style={{ marginTop: 10 }}>El token va dentro del comando y <strong>no volverá a mostrarse</strong>. Es personal: no lo pegues en chats ni notas. Al terminar, abre una sesión nueva de Claude Code.</p>
+        </>
+      ) : (
+        <>
+          <p>Un comando en tu terminal conecta tu Claude, deja la instrucción en tu <code>CLAUDE.md</code> e instala las skills del equipo.</p>
+          <button type="button" className="btn solido" onClick={generar} disabled={!estado}>Preparar mi comando</button>
+        </>
+      )}
+      <p className="rotulo-mini" style={{ marginTop: 10 }}>Necesitas <strong>Claude Code</strong> y <strong>Node</strong> en tu PC. Si te falta Node (Windows): <code>winget install OpenJS.NodeJS.LTS</code>.</p>
       {error && <p className="error" role="alert">{error}</p>}
       {equipo && (() => {
         const listos = equipo.filter((p) => p.ultimo_uso).length;
@@ -318,14 +330,27 @@ function Conectar({ onCerrar }: { onCerrar: () => void }) {
           </div>
         );
       })()}
-      <p className="rotulo-mini" style={{ marginTop: 14 }}><strong>Skills del equipo.</strong> Con tu Claude ya conectado, instala todas las skills en tu PC (necesita Node; toma tu token solo y guarda un respaldo si ya tenías alguna igual):</p>
-      <pre className="cb-cuerpo">{instSkills}</pre>
-      <button type="button" className="btn" onClick={() => void copiar(instSkills, "s")}>{copiado === "s" ? "Copiado" : "Copiar (PowerShell)"}</button>{" "}
-      <button type="button" className="btn" onClick={() => void copiar(instSkillsBash, "sb")}>{copiado === "sb" ? "Copiado" : "Copiar (bash / Mac)"}</button>
-      <p className="rotulo-mini">Para instalar solo algunas, agrega sus nombres al final. Se activan al abrir una sesión nueva de Claude.</p>
-      <p className="rotulo-mini" style={{ marginTop: 14 }}>Instrucción para tu CLAUDE.md (copia y pega):</p>
-      <pre className="cb-cuerpo">{INSTRUCCION}</pre>
-      <button type="button" className="btn" onClick={() => void copiar(INSTRUCCION, "i")}>{copiado === "i" ? "Copiado" : "Copiar instrucción"}</button>
+      {estado?.tiene && (
+        <details className="cb-mano">
+          <summary>Reconectar con un token nuevo</summary>
+          <p className="rotulo-mini">Solo si perdiste el acceso o quieres conectar <strong>otro PC</strong>. Cada persona tiene un token: al generar uno nuevo, el Claude que está conectado ahora <strong>deja de funcionar</strong> hasta que le corras el comando nuevo.</p>
+          <button type="button" className="btn" onClick={generar}>Generar token nuevo</button>
+        </details>
+      )}
+      <details className="cb-mano">
+        <summary>Hacerlo a mano (sin el comando)</summary>
+        <ol className="cb-pasos">
+          <li>Genera tu token (arriba) y pega este comando en tu terminal. Comprueba con <code>claude mcp list</code>: debe decir <em>cerebro-condor ✔ Connected</em>.</li>
+          <li>Para que tu Claude consulte el cerebro <strong>solo</strong>, pega el texto de abajo en tu <code>CLAUDE.md</code> (el global está en <code>~/.claude/CLAUDE.md</code>).</li>
+          <li>Skills: <code>{instSkills}</code> (bash / Mac: <code>{instSkillsBash}</code>).</li>
+          <li>Si usabas el cerebro por Obsidian (MCP <code>obsidian-cerebro</code> o una carpeta clonada de GitHub) para cosas del equipo, ya no hace falta: <code>claude mcp remove obsidian-cerebro</code>. Déjalo solo si lo usas para tus notas personales.</li>
+        </ol>
+        <pre className="cb-cuerpo">{comando}</pre>
+        <button type="button" className="btn" onClick={() => void copiar(comando, "c")}>{copiado === "c" ? "Copiado" : "Copiar comando"}</button>
+        <p className="rotulo-mini" style={{ marginTop: 14 }}>Instrucción para tu CLAUDE.md:</p>
+        <pre className="cb-cuerpo">{INSTRUCCION}</pre>
+        <button type="button" className="btn" onClick={() => void copiar(INSTRUCCION, "i")}>{copiado === "i" ? "Copiado" : "Copiar instrucción"}</button>
+      </details>
       <p className="rotulo-mini" style={{ marginTop: 14 }}>Herramientas: buscar, leer, listar, guardar, editar (parcial), backlinks, skills e historial. No hay forma de borrar desde el MCP.</p>
     </Cajon>
   );

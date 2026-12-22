@@ -82,3 +82,10 @@
 .cb-rec-t small { font-size: 12px; color: var(--texto-3); }
 .cb-rec-col time { flex: none; font-size: 12px; color: var(--texto-3); }
 @media (max-width: 760px) { .cb-recientes { grid-template-columns: 1fr; } }
+
+/* Panel Conectar: un camino principal; lo demás, plegado */
+.cb-ya { padding: 12px 14px; border-radius: var(--cp-r-2, 14px); background: #EAF7F0; border: 1px solid #A9DDC2; color: #0F4D32; }
+.cb-ya p { margin: 0 0 8px; }
+.cb-mano { margin-top: 14px; border-top: 1px solid var(--borde); padding-top: 10px; }
+.cb-mano summary { cursor: pointer; font-weight: 600; font-size: 13.5px; color: var(--texto-2); padding: 4px 0; }
+.cb-mano[open] summary { margin-bottom: 8px; }
