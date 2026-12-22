@@ -3,9 +3,12 @@ import { createPortal } from "react-dom";
 import { Ico } from "../disenio/iconos";
 import { iniciales, tono, type Persona } from "../staff/personas";
 import { cargoDe } from "./cargos";
+import { RAPIDOS } from "./emojis";
 import { enlaceImagen, LISTAS, SISTEMA, type Lista, type MensajeEquipo } from "./datos";
 import { Menu, type Opcion } from "./Menu";
-import { aEditar, aGuardar, pintarTexto, textoPlano, type Etiqueta } from "./texto";
+import { Reacciones } from "./Reacciones";
+import { SelectorEmoji } from "./SelectorEmoji";
+import { aEditar, aGuardar, pintarTexto, quienes, textoPlano, type Etiqueta } from "./texto";
 
 const hora = (iso: string) => new Date(iso).toLocaleTimeString("es-CL", { hour: "2-digit", minute: "2-digit" });
 const completa = (iso: string) => new Date(iso).toLocaleString("es-CL", { dateStyle: "full", timeStyle: "short" });
@@ -108,7 +111,8 @@ function Edicion({ m, equipo, onGuardar, onCancelar }: { m: MensajeEquipo; equip
 export type AccionesMensaje = {
   onResponder?: (m: MensajeEquipo) => void;
   onEditar?: (m: MensajeEquipo, texto: string) => Promise<void>;
-  onEliminar: (m: MensajeEquipo) => void;
+  onEliminar?: (m: MensajeEquipo) => void;
+  onReaccionar?: (m: MensajeEquipo, emoji: string) => void;
   onADocumento?: (m: MensajeEquipo, lista: Lista) => void;
   onAlCerebro: (m: MensajeEquipo) => void;
 };
@@ -133,19 +137,25 @@ export function Mensaje({ m, persona, equipo, yo, vida, acciones, onIrACita, onA
   resaltado: boolean;
 }) {
   const [editando, setEditando] = useState(false);
+  const [eligiendo, setEligiendo] = useState(false);
+  const barra = useRef<HTMLSpanElement>(null);
   if (m.autor_email === SISTEMA) return <p className="eq-sistema" id={`eq-msg-${m.id}`}>{m.texto}<time dateTime={m.creado_en} title={completa(m.creado_en)}>{hora(m.creado_en)}</time></p>;
 
   const mio = m.autor_email === yo;
   const eliminado = m.eliminado_en !== null;
   const meMenciona = m.menciones?.includes(yo) ?? false;
   const citaPersona = m.cita_autor ? equipo.find((p) => p.email === m.cita_autor) : undefined;
-  const { onEditar, onADocumento } = acciones;
+  const { onEditar, onEliminar, onADocumento, onReaccionar } = acciones;
+  const reacciones = m.reacciones ?? [];
 
   const opciones: Opcion[] = [
+    ...(onReaccionar ? [{ emojis: RAPIDOS, elegir: (e: string) => onReaccionar(m, e), mas: () => setEligiendo(true) }] : []),
+    // Sin cursor no hay globo que diga quién reaccionó: se lee acá.
+    ...reacciones.map((r) => ({ rotulo: `${r.emoji} ${quienes(r.personas, equipo, yo)}`, soloTactil: true })),
     ...(onADocumento ? [{ rotulo: "Enviar a documento" }, ...LISTAS.map((l) => ({ texto: l.texto, icono: Ico.plan({ t: 15 }), hacer: () => onADocumento(m, l.id) })), { rotulo: "Mensaje" }] : []),
     { texto: "Registrar en el cerebro", icono: Ico.memoria({ t: 15 }), hacer: () => acciones.onAlCerebro(m) },
     ...(mio && onEditar ? [{ texto: "Editar", icono: Ico.editar({ t: 15 }), hacer: () => setEditando(true) }] : []),
-    ...(mio ? [{ texto: "Eliminar", icono: Ico.eliminar({ t: 15 }), hacer: () => acciones.onEliminar(m), peligro: true }] : []),
+    ...(mio && onEliminar ? [{ texto: "Eliminar", icono: Ico.eliminar({ t: 15 }), hacer: () => onEliminar(m), peligro: true }] : []),
   ];
 
   return (
@@ -183,13 +193,20 @@ export function Mensaje({ m, persona, equipo, yo, vida, acciones, onIrACita, onA
           {editando && onEditar
             ? <Edicion m={m} equipo={equipo} onCancelar={() => setEditando(false)} onGuardar={async (t) => { await onEditar(m, t); setEditando(false); }} />
             : m.texto && <p>{pintarTexto(m.texto, equipo, yo)}</p>}
+          <Reacciones reacciones={reacciones} equipo={equipo} yo={yo} onReaccionar={onReaccionar && !m.pendiente ? (e) => onReaccionar(m, e) : undefined} />
         </>}
       </div>
 
       {!eliminado && !m.pendiente && !editando && (
-        <span className="eq-acciones">
+        <span ref={barra} className={`eq-acciones${eligiendo ? " on" : ""}`}>
+          {onReaccionar && <span className="eq-rapidas">
+            {RAPIDOS.map((e) => <button key={e} type="button" className="eq-boton" title={`Reaccionar con ${e}`} aria-label={`Reaccionar con ${e}`}
+              onClick={(ev) => { if (ev.detail) ev.currentTarget.blur(); onReaccionar(m, e); }}>{e}</button>)}
+            <button type="button" className={`eq-boton${eligiendo ? " on" : ""}`} title="Más emojis" aria-label="Más emojis" aria-haspopup="dialog" aria-expanded={eligiendo} onClick={() => setEligiendo((v) => !v)}>{Ico.mas({ t: 14 })}</button>
+          </span>}
           {acciones.onResponder && <button type="button" className="eq-boton" onClick={() => acciones.onResponder?.(m)} title="Responder" aria-label="Responder">{Ico.volver({ t: 14 })}</button>}
           <Menu opciones={opciones} etiqueta="Más acciones" />
+          {eligiendo && onReaccionar && <SelectorEmoji ancla={barra} onCerrar={() => setEligiendo(false)} onElegir={(e) => { setEligiendo(false); onReaccionar(m, e); }} />}
         </span>
       )}
     </div>

@@ -1,13 +1,15 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { RealtimeChannel } from "@supabase/supabase-js";
 import { sb } from "../lib/supabase";
+import { conEmojis, recortar } from "./emojis";
 
 /**
  * Chat interno del equipo (20-dic-2026). Solo para el equipo: el módulo se carga en diferido desde las rutas
  * de staff, y aunque alguien llegara a llamar estas funciones siendo cliente, la base responde 403.
  *
  * - Todo va por funciones (`equipo_*`): las tablas no tienen privilegios para la API (ver las migraciones
- *   `20261220_chat_equipo.sql` y `20261223_equipo_canales_tareas_documento.sql`).
+ *   `20261220_chat_equipo.sql`, `20261223_equipo_canales_tareas_documento.sql` y
+ *   `20261224_equipo_reacciones_archivado.sql`).
  * - Los mensajes llegan por Broadcast en el tópico privado del canal (`Canal.topico`), que publica un trigger.
  *   En un canal privado ese tópico CAMBIA cuando alguien sale: así deja de recibir en el acto.
  * - `equipo:avisos` solo dice «algo cambió»: sirve para refrescar la lista y la insignia.
@@ -26,13 +28,16 @@ export type Canal = {
   titulo: string | null;
   tarea_id: string | null; es_automatico: boolean; es_base: boolean;
   /** Con fecha = solo lectura. */
-  archivado_en: string | null; archivo_motivo: "hecha" | "eliminada" | null;
+  archivado_en: string | null; archivo_motivo: "hecha" | "eliminada" | "manual" | null;
   topico: string;
   /** Lo creé yo. */
   es_mio: boolean;
   /** Solo en los privados: correos de quienes están. */
   personas: string[] | null;
 };
+
+/** Un emoji y quiénes lo pusieron (correos). */
+export type Reaccion = { emoji: string; personas: string[] };
 
 export type MensajeEquipo = {
   id: string; canal_id: string; autor_email: string; texto: string | null; creado_en: string;
@@ -45,6 +50,8 @@ export type MensajeEquipo = {
   editado_en: string | null;
   /** Eliminado: queda la marca, sin texto ni foto. */
   eliminado_en: string | null;
+  /** No viene al enviar: un mensaje recién hecho no tiene. */
+  reacciones?: Reaccion[];
   /** Solo en pantalla: enviado pero todavía sin confirmar por la base. */
   pendiente?: boolean;
   /** Solo en pantalla: la foto local mientras sube. */
@@ -79,6 +86,8 @@ export const SISTEMA = "sistema";
 export const nombreVisible = (k: Canal) => k.titulo ?? `# ${k.nombre}`;
 /** ¿Lo que se dice acá lo ven solo algunas personas? */
 export const esReservado = (k: Canal) => k.tipo === "directo" || k.visibilidad === "privado";
+/** ¿Es un canal que creé yo a mano? Solo esos se renombran, archivan o eliminan desde el chat. */
+export const esMioAMano = (k: Canal) => k.tipo === "canal" && k.es_mio && !k.es_base && !k.es_automatico;
 /** Todos los canales tienen documento, salvo los de base y los directos. */
 export const tieneDocumento = (k: Canal) => k.tipo === "canal" && !k.es_base;
 
@@ -105,7 +114,7 @@ async function rpc<T = unknown>(fn: string, args?: Record<string, unknown>): Pro
 // pueden mirar el mismo canal a la vez, y dos canales con el mismo tópico se pisan en supabase-js.
 // Además del evento de la base, se emite «listo» cada vez que la conexión queda viva (también al reconectar).
 type Oyente = (evento: string, datos: unknown) => void;
-const EVENTOS = ["aviso", "mensaje", "doc"];
+const EVENTOS = ["aviso", "mensaje", "doc", "reaccion"];
 const topicos = new Map<string, { ch: RealtimeChannel; oyentes: Set<Oyente> }>();
 
 function escuchar(topico: string, f: Oyente) {
@@ -193,6 +202,11 @@ export const crearCanal = (nombre: string, descripcion: string, personas: string
   rpc<string>("equipo_crear_canal", { n: nombre, d: descripcion || null, ...(personas.length ? { vis: "privado", personas } : {}) });
 
 export const renombrarCanal = (id: string, nombre: string) => rpc<string>("equipo_renombrar_canal", { c: id, n: nombre });
+
+export async function archivarCanal(id: string, archivar: boolean) {
+  await rpc("equipo_archivar_canal", { c: id, archivar });
+  avisar();
+}
 
 export async function borrarCanal(id: string) {
   await rpc("equipo_borrar_canal", { c: id });
@@ -291,6 +305,10 @@ export function useConversacionEquipo(canalId: string | null, topico: string | n
     void sb.rpc("equipo_marcar_leido", { c: canalId }).then(({ error: e }) => { if (!e) avisar(); });
   }, [canalId]);
 
+  const ponerReacciones = useCallback((id: string, reacciones: Reaccion[]) => {
+    setMensajes((ms) => ms?.map((m) => (m.id === id ? { ...m, reacciones } : m)) ?? null);
+  }, []);
+
   // Los últimos mensajes. Al reconectar se mezclan con lo que ya había (incluido lo que se está enviando).
   const traer = useCallback(async () => {
     if (!canalId) return;
@@ -321,6 +339,11 @@ export function useConversacionEquipo(canalId: string | null, topico: string | n
     return escuchar(topico, (evento, datos) => {
       // Al quedar viva la conexión se vuelve a pedir: puede haber pasado algo mientras no lo estaba.
       if (evento === "listo") { void traer(); return; }
+      if (evento === "reaccion") {
+        const r = datos as { mensaje_id: string; canal_id: string; reacciones: Reaccion[] };
+        if (r?.canal_id === canalId) ponerReacciones(r.mensaje_id, r.reacciones);
+        return;
+      }
       if (evento !== "mensaje") return;
       const m = datos as MensajeEquipo;
       if (!m?.id || m.canal_id !== canalId) return;
@@ -332,7 +355,7 @@ export function useConversacionEquipo(canalId: string | null, topico: string | n
       });
       if (m.autor_email !== yo) marcarLeido();
     });
-  }, [canalId, topico, yo, traer, marcarLeido]);
+  }, [canalId, topico, yo, traer, marcarLeido, ponerReacciones]);
 
   /** Trae la página anterior. Devuelve los mensajes que llegaron. */
   const anteriores = useCallback(async (limite = PAGINA_MENSAJES) => {
@@ -374,7 +397,7 @@ export function useConversacionEquipo(canalId: string | null, topico: string | n
       id, canal_id: canalId, autor_email: yo, texto: t || null, creado_en: new Date().toISOString(),
       imagen_ruta: null, imagen_nombre: imagen?.name ?? null, imagen_tipo: imagen?.type ?? null, imagen_bytes: imagen?.size ?? null,
       menciones: [], responde_a: respondeA?.id ?? null,
-      cita_autor: respondeA?.autor_email ?? null, cita_texto: respondeA?.texto?.slice(0, 140) ?? null,
+      cita_autor: respondeA?.autor_email ?? null, cita_texto: respondeA?.texto ? recortar(respondeA.texto, 140) : null,
       cita_tiene_imagen: respondeA ? respondeA.imagen_ruta !== null : null,
       editado_en: null, eliminado_en: null, pendiente: true, previaLocal,
     };
@@ -400,19 +423,41 @@ export function useConversacionEquipo(canalId: string | null, topico: string | n
     if (e) { fallar("No se pudo enviar: " + (e.message === "forbidden" ? "ya no tienes acceso a este canal." : e.message)); return; }
     const fila = (Array.isArray(data) ? data[0] : data) as MensajeEquipo | undefined;
     if (previaLocal) URL.revokeObjectURL(previaLocal);
-    if (fila) setMensajes((ms) => ms?.map((m) => (m.id === id ? fila : m)) ?? null);
+    if (fila) setMensajes((ms) => ms?.map((m) => (m.id === id ? { ...fila, reacciones: m.reacciones } : m)) ?? null);
   }
 
-  return { mensajes, hayMas, error, enviar, anteriores, cargarHasta };
+  /** Pone mi reacción, o la quita si ya estaba. Se ve al tiro; si la base la rechaza, vuelve a como estaba. */
+  const turnos = useRef(new Map<string, number>());
+  async function reaccionar(m: MensajeEquipo, emoji: string) {
+    if (!yo) return;
+    const antes = actuales.current?.find((x) => x.id === m.id)?.reacciones ?? [];
+    const r = antes.find((x) => x.emoji === emoji), poner = !r?.personas.includes(yo);
+    const despues = poner
+      ? r ? antes.map((x) => (x === r ? { ...x, personas: [...x.personas, yo] } : x)) : [...antes, { emoji, personas: [yo] }]
+      : antes.map((x) => (x === r ? { ...x, personas: x.personas.filter((p) => p !== yo) } : x)).filter((x) => x.personas.length);
+    const turno = (turnos.current.get(m.id) ?? 0) + 1;
+    turnos.current.set(m.id, turno);
+    ponerReacciones(m.id, despues);
+    try {
+      const quedaron = await rpc<Reaccion[]>("equipo_reaccionar", { m: m.id, e: emoji, poner });
+      // Con varios clics seguidos solo vale la última respuesta.
+      if (turnos.current.get(m.id) === turno) ponerReacciones(m.id, quedaron);
+    } catch (e) {
+      if (turnos.current.get(m.id) === turno) void traer();
+      throw e;
+    }
+  }
+
+  return { mensajes, hayMas, error, enviar, anteriores, cargarHasta, reaccionar };
 }
 
 /** Al editar o eliminar un mensaje, las respuestas que lo citan muestran lo mismo que él. */
 function conCitas(ms: MensajeEquipo[], m: MensajeEquipo) {
   if (!m.editado_en && !m.eliminado_en) return ms;
-  return ms.map((x) => (x.responde_a === m.id ? { ...x, cita_texto: m.texto?.slice(0, 140) ?? null, cita_tiene_imagen: m.imagen_ruta !== null } : x));
+  return ms.map((x) => (x.responde_a === m.id ? { ...x, cita_texto: m.texto ? recortar(m.texto, 140) : null, cita_tiene_imagen: m.imagen_ruta !== null } : x));
 }
 
-export const editarMensaje = (id: string, texto: string) => rpc("equipo_editar_mensaje", { m: id, t: texto });
+export const editarMensaje = async (id: string, texto: string) => rpc("equipo_editar_mensaje", { m: id, t: await conEmojis(texto) });
 export async function eliminarMensaje(id: string) {
   await rpc("equipo_eliminar_mensaje", { m: id });
   void limpiarFotos();
@@ -455,7 +500,7 @@ export function useDocumento(canal: Canal) {
   return {
     doc, error,
     agregar: (lista: Lista, texto: string) => hacer(agregarItem(canal.id, lista, texto)),
-    editar: (i: Item, texto: string) => hacer(rpc("equipo_doc_editar", { i: i.id, t: texto, v: i.version })),
+    editar: (i: Item, texto: string) => hacer(conEmojis(texto).then((t) => rpc("equipo_doc_editar", { i: i.id, t, v: i.version }))),
     marcar: (i: Item, hecho: boolean) => hacer(rpc("equipo_doc_marcar", { i: i.id, h: hecho }), (its) => its.map((x) => (x.id === i.id ? { ...x, hecho } : x))),
     borrar: (i: Item) => hacer(rpc("equipo_doc_borrar", { i: i.id }), (its) => its.filter((x) => x.id !== i.id)),
     /** `antesDe` nulo = al final de la lista. */
@@ -468,8 +513,8 @@ export function useDocumento(canal: Canal) {
   };
 }
 
-export const agregarItem = (canalId: string, lista: Lista, texto: string, mensajeId?: string) =>
-  rpc<string>("equipo_doc_agregar", { c: canalId, l: lista, t: texto, mensaje: mensajeId ?? null });
+export const agregarItem = async (canalId: string, lista: Lista, texto: string, mensajeId?: string) =>
+  rpc<string>("equipo_doc_agregar", { c: canalId, l: lista, t: await conEmojis(texto), mensaje: mensajeId ?? null });
 
 // ── Cerebro ──────────────────────────────────────────────────────────────────────
 export type NotaPrevia = { ruta: string; nombre: string; descripcion: string; tipo: string; etiquetas: string[]; cuerpo: string; version: number };

@@ -5,10 +5,12 @@ import type { Persona } from "../staff/personas";
 import { AlCerebro } from "./AlCerebro";
 import { cargoDe } from "./cargos";
 import {
-  agregarItem, editarMensaje, eliminarMensaje, esReservado, LISTAS, nombreVisible, revisarImagen, tieneDocumento, TIPOS_IMAGEN,
+  agregarItem, archivarCanal, editarMensaje, eliminarMensaje, esMioAMano, esReservado, LISTAS, nombreVisible, revisarImagen, tieneDocumento, TIPOS_IMAGEN,
   useConversacionEquipo, vidaEnlace, type Canal, type MensajeEquipo,
 } from "./datos";
+import { buscar, conEmojis, escribiendoEmoji, recortar, useCatalogo } from "./emojis";
 import { Avatar, Lightbox, Mensaje, type AccionesMensaje } from "./Mensaje";
+import { SelectorEmoji } from "./SelectorEmoji";
 import { aGuardar, textoPlano, type Etiqueta } from "./texto";
 
 function dia(iso: string) {
@@ -49,6 +51,11 @@ export function Conversacion({ canal, yo, equipo, cabecera, irA, alLlegar, enfoc
   // El `@`: qué se está escribiendo tras el arroba y cuál de la lista está marcada.
   const [buscaArroba, setBuscaArroba] = useState<string | null>(null);
   const [marcada, setMarcada] = useState(0);
+  // Lo mismo con `:nombre` de un emoji, y el selector que abre el botón de la carita.
+  const [buscaEmoji, setBuscaEmoji] = useState<string | null>(null);
+  const [eligiendo, setEligiendo] = useState(false);
+  const carita = useRef<HTMLButtonElement>(null);
+  const catalogo = useCatalogo(buscaEmoji !== null);
   // Etiquetas insertadas en este borrador: en el cuadro se lee «@Nombre», y al enviar se cambia por
   // `<@correo>`, que es como la base guarda una mención (ver `texto.tsx`).
   const etiquetas = useRef<Etiqueta[]>([]);
@@ -88,6 +95,8 @@ export function Conversacion({ canal, yo, equipo, cabecera, irA, alLlegar, enfoc
     return mencionables.filter((p) => !q || sinTildes(p.completo).includes(q) || sinTildes(p.apodo ?? "").includes(q)).slice(0, 8);
   }, [buscaArroba, mencionables]);
 
+  const emojis = useMemo(() => (buscaEmoji && catalogo ? buscar(catalogo, buscaEmoji, 8) : []), [buscaEmoji, catalogo]);
+
   function avisarHecho(t: string) {
     setHecho(t);
     window.clearTimeout(quitarHecho.current);
@@ -101,11 +110,12 @@ export function Conversacion({ canal, yo, equipo, cabecera, irA, alLlegar, enfoc
     setAviso(""); setImagen(f);
   }
 
-  /** Mira lo escrito hasta el cursor: si viene un `@palabra`, abre el selector. */
-  function revisarArroba(el: HTMLTextAreaElement) {
+  /** Mira lo escrito hasta el cursor: si viene un `@palabra` o un `:emoji`, abre las sugerencias. */
+  function revisarCursor(el: HTMLTextAreaElement) {
     const hasta = el.value.slice(0, el.selectionStart ?? 0);
     const m = /(?:^|\s)@([^\s@]{0,30})$/.exec(hasta);
     setBuscaArroba(m ? m[1] : null);
+    setBuscaEmoji(escribiendoEmoji(hasta));
     setMarcada(0);
   }
 
@@ -124,6 +134,18 @@ export function Conversacion({ canal, yo, equipo, cabecera, irA, alLlegar, enfoc
       const cursor = antes.length + etiqueta.length + 1;
       el.setSelectionRange(cursor, cursor);
     });
+  }
+
+  /** Pone un emoji donde está el cursor. Con `quita`, reemplaza el `:nombre` a medio escribir. */
+  function ponerEmoji(e: string, quita = false) {
+    const el = caja.current; if (!el) return;
+    const desde = el.selectionStart ?? el.value.length, hasta = quita ? desde : el.selectionEnd ?? desde;
+    const antes = quita ? el.value.slice(0, desde).replace(/:[^\s:]*$/, "") : el.value.slice(0, desde);
+    const puesto = quita ? `${e} ` : e;
+    setTexto(`${antes}${puesto}${el.value.slice(hasta)}`);
+    setBuscaEmoji(null);
+    const cursor = antes.length + puesto.length;
+    requestAnimationFrame(() => { el.focus(); el.setSelectionRange(cursor, cursor); });
   }
 
   async function irAMensaje(id: string) {
@@ -160,10 +182,10 @@ export function Conversacion({ canal, yo, equipo, cabecera, irA, alLlegar, enfoc
     setEnviando(true); alFondo.current = true;
     const t = aGuardar(texto, etiquetas.current);
     const img = imagen, resp = respondiendo;
-    setTexto(""); setImagen(null); setRespondiendo(null); setBuscaArroba(null); setAviso("");
+    setTexto(""); setImagen(null); setRespondiendo(null); setBuscaArroba(null); setBuscaEmoji(null); setAviso("");
     etiquetas.current = [];
     if (caja.current) caja.current.style.height = "auto";
-    await c.enviar(t, img, resp);
+    await c.enviar(await conEmojis(t), img, resp);
     setEnviando(false);
     caja.current?.focus();
   }
@@ -173,7 +195,8 @@ export function Conversacion({ canal, yo, equipo, cabecera, irA, alLlegar, enfoc
   const acciones: AccionesMensaje = {
     onResponder: archivado ? undefined : (m) => { setRespondiendo(m); caja.current?.focus(); },
     onEditar: archivado ? undefined : async (m, t) => { await intentar(() => editarMensaje(m.id, t)); },
-    onEliminar: async (m) => {
+    onReaccionar: archivado ? undefined : (m, e) => { void intentar(() => c.reaccionar(m, e)); },
+    onEliminar: archivado ? undefined : async (m) => {
       if (!await confirmar("¿Eliminar este mensaje?", m.imagen_ruta ? "Se borran el texto y la foto para todos. No se puede deshacer." : "Se borra para todos. No se puede deshacer.", "Eliminar")) return;
       await intentar(() => eliminarMensaje(m.id));
     },
@@ -192,6 +215,7 @@ export function Conversacion({ canal, yo, equipo, cabecera, irA, alLlegar, enfoc
       onDragLeave={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setArrastrando(false); }}
       onDrop={(e) => { if (!e.dataTransfer.types.includes("Files")) return; e.preventDefault(); setArrastrando(false); adjuntar(e.dataTransfer.files?.[0]); }}>
       {cabecera}
+      {archivado && <p className="eq-banda" role="status">{Ico.archivar({ t: 14 })}Chat archivado · Solo lectura</p>}
 
       <div className="chat-lista" ref={lista} onLoadCapture={() => { const l = lista.current; if (l && alFondo.current) l.scrollTop = l.scrollHeight; }} onScroll={(e) => { const l = e.currentTarget; alFondo.current = l.scrollHeight - l.scrollTop - l.clientHeight < 80; }}>
         {c.hayMas && <button type="button" className="eq-anteriores" onClick={() => void verAnteriores()}>Ver mensajes anteriores</button>}
@@ -219,13 +243,15 @@ export function Conversacion({ canal, yo, equipo, cabecera, irA, alLlegar, enfoc
       {archivado ? (
         <p className="eq-archivado">{Ico.archivar({ t: 15 })}<span>{canal.archivo_motivo === "eliminada"
           ? "La tarea se eliminó. Este canal queda como archivo, solo para leer."
-          : "La tarea está hecha: el canal es de solo lectura. Si la reabres, vuelve a funcionar."}</span></p>
+          : canal.archivo_motivo === "hecha" ? "La tarea está hecha: el canal es de solo lectura. Si la reabres, vuelve a funcionar."
+          : esMioAMano(canal) ? "Archivaste este chat. Si lo desarchivas, vuelve a funcionar." : "Este chat se archivó. Quien lo creó puede desarchivarlo."}</span>
+          {canal.archivo_motivo === "manual" && esMioAMano(canal) && <button type="button" className="btn chico" onClick={() => void intentar(() => archivarCanal(canal.id, false))}>Desarchivar</button>}</p>
       ) : <>
         {respondiendo && (
           <div className="eq-respondiendo">
             {Ico.volver({ t: 14 })}
             <span>Respondiendo a <b>{persona(respondiendo.autor_email)?.completo ?? respondiendo.autor_email.split("@")[0]}</b>
-              {respondiendo.texto ? <i>{textoPlano(respondiendo.texto, equipo).slice(0, 60)}</i> : <i>[Imagen]</i>}
+              {respondiendo.texto ? <i>{recortar(textoPlano(respondiendo.texto, equipo), 60)}</i> : <i>[Imagen]</i>}
             </span>
             <button type="button" onClick={() => setRespondiendo(null)} aria-label="Cancelar respuesta">{Ico.cerrar({ t: 13 })}</button>
           </div>
@@ -253,24 +279,42 @@ export function Conversacion({ canal, yo, equipo, cabecera, irA, alLlegar, enfoc
               ))}
             </ul>
           )}
+          {emojis.length > 0 && (
+            <ul className="eq-arrobas" role="listbox" aria-label="Elegir un emoji">
+              {emojis.map(({ emoji, nombre }, i) => (
+                <li key={emoji.e}>
+                  <button type="button" className={i === marcada ? "on" : ""} onMouseEnter={() => setMarcada(i)}
+                    onMouseDown={(e) => { e.preventDefault(); ponerEmoji(emoji.e, true); }} role="option" aria-selected={i === marcada}>
+                    <span className="eq-emoji">{emoji.e}</span><b>:{nombre}:</b>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
           <button type="button" className="chat-clip" onClick={() => archivo.current?.click()} title="Adjuntar una foto" aria-label="Adjuntar una foto">{Ico.subir({ t: 18 })}</button>
           <input ref={archivo} type="file" hidden accept={TIPOS_IMAGEN.join(",")}
             onChange={(e) => { adjuntar(e.target.files?.[0]); e.target.value = ""; }} />
+          <button ref={carita} type="button" className="chat-clip eq-carita" onClick={() => setEligiendo((v) => !v)} title="Emojis" aria-label="Elegir un emoji" aria-haspopup="dialog" aria-expanded={eligiendo}>{Ico.carita({ t: 19 })}</button>
+          {eligiendo && <SelectorEmoji ancla={carita} lado="izq" onCerrar={() => setEligiendo(false)} onElegir={(e) => { setEligiendo(false); ponerEmoji(e); }} />}
           <textarea ref={caja} rows={1} value={texto} maxLength={4000} aria-label="Escribe un mensaje"
             placeholder={canal.tipo === "directo" ? `Escríbele a ${persona(canal.con_email ?? "")?.nombre ?? "tu compañero"}…` : canal.titulo ? "Escribe en este canal…" : `Escribe en #${canal.nombre}…`}
             onChange={(e) => {
               setTexto(e.target.value);
-              revisarArroba(e.currentTarget);
+              revisarCursor(e.currentTarget);
               const t = e.currentTarget; t.style.height = "auto"; t.style.height = Math.min(t.scrollHeight, 160) + "px";
             }}
-            onClick={(e) => revisarArroba(e.currentTarget)}
+            onClick={(e) => revisarCursor(e.currentTarget)}
             onKeyDown={(e) => {
-              const abierto = buscaArroba !== null && candidatos.length > 0;
-              if (abierto) {
-                if (e.key === "ArrowDown") { e.preventDefault(); setMarcada((i) => (i + 1) % candidatos.length); return; }
-                if (e.key === "ArrowUp") { e.preventDefault(); setMarcada((i) => (i - 1 + candidatos.length) % candidatos.length); return; }
-                if (e.key === "Enter" || e.key === "Tab") { e.preventDefault(); elegirMencion(candidatos[marcada]); return; }
-                if (e.key === "Escape") { e.preventDefault(); setBuscaArroba(null); return; }
+              const cuantos = candidatos.length || emojis.length;
+              if (cuantos > 0) {
+                if (e.key === "ArrowDown") { e.preventDefault(); setMarcada((i) => (i + 1) % cuantos); return; }
+                if (e.key === "ArrowUp") { e.preventDefault(); setMarcada((i) => (i - 1 + cuantos) % cuantos); return; }
+                if ((e.key === "Enter" && !e.shiftKey) || e.key === "Tab") {
+                  e.preventDefault();
+                  if (candidatos.length) elegirMencion(candidatos[marcada]); else ponerEmoji(emojis[marcada].emoji.e, true);
+                  return;
+                }
+                if (e.key === "Escape") { e.preventDefault(); setBuscaArroba(null); setBuscaEmoji(null); return; }
               }
               if (e.key === "Escape" && respondiendo) { e.preventDefault(); setRespondiendo(null); return; }
               if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); void mandar(); }

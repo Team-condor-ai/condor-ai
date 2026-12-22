@@ -77,3 +77,10 @@ export function textoPlano(texto: string, equipo: Persona[]) {
 /** Igual, pero respetando los saltos de línea. */
 export const conNombres = (texto: string, equipo: Persona[]) =>
   texto.replace(/<@([^<>\s]+)>/g, (_, c: string) => `@${nombreMencion(c, equipo)}`);
+
+/** «Tú, Ana y Beto». */
+export function quienes(correos: string[], equipo: Persona[], yo: string) {
+  const nombres = [...correos].sort((a, b) => Number(b === yo) - Number(a === yo))
+    .map((c) => (c === yo ? "Tú" : equipo.find((p) => p.email === c)?.completo ?? c.split("@")[0]));
+  return nombres.length < 2 ? nombres.join("") : `${nombres.slice(0, -1).join(", ")} y ${nombres.at(-1)}`;
+}

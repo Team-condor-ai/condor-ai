@@ -4,6 +4,7 @@ import { Modal } from "../disenio/Dialogos";
 import { CARPETAS, revisar, TIPOS, type Tipo } from "../staff/cerebro/tipos";
 import type { Persona } from "../staff/personas";
 import { esReservado, guardarEnCerebro, LISTAS, notaPrevia, type Canal, type Doc, type MensajeEquipo, type NotaPrevia } from "./datos";
+import { recortar } from "./emojis";
 import { conNombres } from "./texto";
 
 /** Se avisa (no se bloquea): a veces el correo es de un proveedor público, pero casi siempre sobra. */
@@ -27,7 +28,7 @@ function resumenDe(doc: Doc | null, titulo: string, equipo: Persona[]) {
 /** Sin los rótulos que quedaron sin llenar. */
 const sinVacios = (t: string) => t.replace(/^\*\*[^\n]+\*\*\n(?:-\s*\n)+\n*/gm, "").trim();
 
-const enTitulo = (t: string) => t.replace(/[\\/:*?"<>|@]/g, " ").replace(/\s+/g, " ").trim().slice(0, 90);
+const enTitulo = (t: string) => recortar(t.replace(/[\\/:*?"<>|@]/g, " ").replace(/\s+/g, " ").trim(), 90);
 
 /**
  * Pasa algo del chat al cerebro, a mano y revisado (23-dic-2026): un mensaje (`mensaje`) o el resumen del canal.
