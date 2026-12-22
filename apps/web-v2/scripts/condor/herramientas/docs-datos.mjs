@@ -13,6 +13,7 @@ export const CONDICIONES = [
 
 export const DOC = {
   sites: {
+    traer: ["La dirección de tu página actual, si existe", "Dos o tres páginas que te gusten, de cualquier rubro", "Los servicios que más te interesa vender", "Tu logo y las fotos que tengas"],
     titulo: "Páginas web para empresas", sub: "Diseño, desarrollo, hosting y soporte en un solo servicio.",
     lead: "Diseñamos la página web de tu empresa, la publicamos en tu dominio y la mantenemos funcionando.",
     parr: ["Una buena página web explica qué hace tu empresa, muestra tu trabajo y facilita que un cliente te escriba. Para lograrlo partimos por la estructura: qué secciones necesitas, qué va primero y qué tiene que encontrar cada visitante. Después viene el diseño.", "Cuando la página está publicada, el hosting, el soporte y los cambios habituales siguen a nuestro cargo. Nos escribes qué hay que cambiar y lo hacemos nosotros."],
@@ -37,7 +38,7 @@ export const DOC = {
     ],
     etapas: [
       ["Reunión inicial", "Revisamos tu empresa, tus servicios y el objetivo de la página.", "Contarnos qué vendes y a quién.", ""],
-      ["Contenidos", "Te enviamos la lista exacta de lo que necesitamos.", "Logo, textos, fotos, datos de contacto y accesos.", "Parte el plazo"],
+      ["Contenidos", "Te enviamos la lista exacta de lo que necesitamos.", "Logo, textos, fotos, datos de contacto y accesos.", "Inicio del plazo"],
       ["Primera versión", "Diseñamos y desarrollamos la página.", "", "15 días hábiles"],
       ["Correcciones", "Aplicamos los cambios que nos pidas.", "Revisar y enviar tus observaciones juntas.", "5 días hábiles"],
       ["Publicación", "La publicamos en tu dominio y comprobamos los formularios.", "Dar el visto bueno.", ""],
@@ -53,6 +54,7 @@ export const DOC = {
   },
 
   content: {
+    traer: ["Las cuentas de tus redes sociales", "Las preguntas que más te hacen tus clientes", "Dos cuentas que te gusten, de cualquier rubro", "Fotos y videos de tu trabajo, aunque sean del celular"],
     titulo: "Contenido para redes sociales", sub: "Reels, carruseles, posts e historias, con un calendario aprobado por ti.",
     lead: "Planificamos, producimos y publicamos el contenido de las redes sociales de tu empresa.",
     parr: ["El contenido parte por conocer el negocio: qué preguntan tus clientes, qué los hace dudar y qué sabe tu equipo que no se está contando. Con eso definimos los temas del mes y el formato que mejor explica cada uno.", "Antes de producir recibes el calendario completo. Lo revisas, pides cambios y lo apruebas. Nada se publica sin tu aprobación."],
@@ -86,6 +88,7 @@ export const DOC = {
   },
 
   ads: {
+    traer: ["Los productos o servicios que quieres vender", "Las campañas anteriores y su resultado, si las hubo", "El monto que piensas invertir al mes", "Quién atiende hoy a las personas que escriben"],
     titulo: "Publicidad en Meta y Google", sub: "Campañas, anuncios, páginas de destino e informe mensual.",
     lead: "Creamos y administramos la publicidad de tu empresa en Instagram, Facebook y Google.",
     parr: ["Nos encargamos de la campaña completa: a quién se dirige, qué se ofrece, los anuncios, la página donde llega la persona y la medición. Así se puede saber qué anuncio trajo cada contacto.", "Una persona de Cóndor revisa las campañas todas las semanas y ajusta públicos, anuncios y presupuesto. A fin de mes recibes un informe con lo invertido y los contactos obtenidos."],
@@ -124,11 +127,12 @@ export const DOC = {
   },
 
   track: {
+    traer: ["Cuántos mensajes reciben en un día normal", "Quiénes responden y en qué horario", "Las preguntas que más se repiten", "El número de WhatsApp que usan y dónde está instalado"],
     titulo: "Atención y seguimiento por WhatsApp", sub: "Un agente de IA que responde, agenda y avisa a tu equipo.",
     lead: "Configuramos un sistema que responde a quienes escriben a tu empresa y ordena el seguimiento de cada persona.",
     parr: ["Cuando alguien escribe, un agente de inteligencia artificial contesta, resuelve las preguntas frecuentes, pide los datos necesarios y agenda la reunión o la visita. También entiende audios e imágenes.", "Cada persona queda registrada con su etapa y su vendedor. Si alguien de tu equipo entra a la conversación, el agente se detiene por 24 horas para no interrumpir."],
     para: ["Empresas que reciben muchas consultas por WhatsApp", "Empresas con varias sucursales o vendedores", "Equipos que pierden mensajes o demoran en contestar"],
-    foto: { img: `${C}/delta-force-2.jpg`, cap: "Tablero de Delta Force, escuela de aviación con cuatro sedes en Colombia." },
+    foto: { solo: true, img: `${C}/delta-force-2.jpg`, cap: "Estudiantes de Delta Force, escuela de aviación con cuatro sedes en Colombia." },
     recibes: [
       ["Agente de IA", "Responde texto, audios e imágenes por WhatsApp.", "A toda hora"],
       ["Respuestas", "Escritas y aprobadas contigo, con la información de tu empresa.", "Antes de activar"],
@@ -160,11 +164,12 @@ export const DOC = {
   },
 
   arm: {
+    traer: ["Cuántas personas venden y cómo se reparten los clientes", "Las etapas de una venta, desde la consulta hasta el pago", "Una cotización real", "Los programas que usan hoy"],
     titulo: "CRM con inteligencia artificial", sub: "Clientes, negocios, agenda y cotizaciones en un mismo lugar.",
     lead: "Cóndor ARM es el sistema donde tu equipo comercial lleva cada cliente, cada negocio y cada cotización.",
     parr: ["Todo parte por el negocio: en qué etapa está, quién lo lleva, qué se cotizó y qué falta por hacer. Al abrirlo aparecen los correos, las reuniones, las llamadas y los documentos de ese cliente.", "Incluye un asistente de inteligencia artificial para el equipo. Busca información, resume conversaciones y prepara cotizaciones. Antes de cambiar un dato, muestra lo que hará y espera la confirmación de una persona."],
     para: ["Equipos con varios vendedores", "Empresas que cotizan y hoy trabajan con planillas", "Vendedores que pasan el día en terreno"],
-    foto: { img: `${A}/ipad-03-pipeline.jpg`, cap: "Negocios por etapa. Las pantallas de esta ficha usan datos de ejemplo.", tab: true },
+    foto: { img: `${A}/ipad-03-pipeline.jpg`, cap: "Negocios por etapa. Las pantallas de este brochure usan datos de ejemplo.", tab: true },
     recibes: [
       ["Tablero de negocios", "Negocios por etapa, con monto y responsable.", "Se actualiza cada minuto"],
       ["Ficha del cliente", "Correos, llamadas, reuniones, minutas y documentos.", "Una por cliente"],
@@ -198,6 +203,7 @@ export const DOC = {
   },
 
   software: {
+    traer: ["El proceso que quieres mejorar, explicado por quien lo hace", "Las planillas o documentos que usan hoy", "Los sistemas con que debería conectarse", "Una fecha importante, si la hay"],
     titulo: "Desarrollo de software a medida", sub: "Cotizadores, plataformas, paneles e integraciones.",
     lead: "Desarrollamos la herramienta que tu empresa necesita cuando ninguna del mercado se ajusta a tu forma de trabajar.",
     parr: ["Un cotizador con tus reglas de precio. Un panel que reúne información de tres sistemas. Una plataforma para una tarea que hoy se hace en planillas. Antes de programar estudiamos cómo se hace ese trabajo y quién lo usa.", "El desarrollo avanza por etapas que puedes probar. Todo queda en las cuentas de tu empresa y, una vez pagado, el código es tuyo."],
@@ -237,9 +243,10 @@ export const DOC = {
   },
 
   one: {
+    traer: ["La dirección de tu página y de tus redes", "Lo que gastas hoy en cada proveedor", "Cómo llega un cliente y quién lo atiende", "La meta comercial de los próximos meses"],
     titulo: "Un sistema, todas tus áreas", sub: "Página web, contenido, publicidad y atención de clientes en un solo servicio.",
     lead: "Cóndor One reúne cuatro servicios en un solo proyecto, con un mismo equipo y a mejor precio que por separado.",
-    parr: ["Una empresa que contrata la página web, las redes, los anuncios y la atención con proveedores distintos termina coordinándolos ella misma. Cuando algo falla, cada uno mira al otro.", "Con One hay una propuesta, un calendario y un informe. Las personas que llegan desde tus redes, tus anuncios o tu página quedan registradas en el mismo sistema, y se sabe de dónde vino cada una."],
+    parr: ["Una empresa que contrata la página web, las redes, los anuncios y la atención con proveedores distintos termina coordinándolos ella misma. Cuando algo falla, cada proveedor responsabiliza a otro.", "Con One hay una propuesta, un calendario y un informe. Las personas que llegan desde tus redes, tus anuncios o tu página quedan registradas en el mismo sistema, y se sabe de dónde vino cada una."],
     para: ["Empresas que trabajan con varios proveedores a la vez", "Empresas que invierten en publicidad y pierden contactos después", "Gerencias que necesitan una sola persona a quien preguntarle"],
     foto: { img: `${S}/neisstech.jpg`, cap: "Neisstech usa página web, anuncios, contenido y CRM hechos por Cóndor.", web: "neisstech.com" },
     recibes: [
@@ -264,7 +271,7 @@ export const DOC = {
       ["Lanzamiento", "Publicamos contenido y activamos campañas.", "Aprobar piezas e inversión.", ""],
       ["Gestión", "Administramos los cuatro servicios.", "Una reunión de revisión.", "Cada mes"],
     ],
-    no: ["Inversión en anuncios", "Tarifas de WhatsApp y de otros terceros", "Software a medida"], noP: "Los límites de cada servicio están en su propia ficha.",
+    no: ["Inversión en anuncios", "Tarifas de WhatsApp y de otros terceros", "Software a medida"], noP: "Los límites de cada servicio están en su propio brochure.",
     faq: [
       ["¿Tengo que contratar los cuatro?", "No. Puedes partir con uno y sumar los demás cuando los necesites."],
       ["¿Qué pasa si ya tengo página web?", "La revisamos. Si sirve, seguimos con ella y concentramos el trabajo en lo que falta."],
@@ -274,6 +281,7 @@ export const DOC = {
   },
 
   servers: {
+    traer: ["Cuántas personas lo usarán", "Los programas que deben funcionar ahí", "Dónde guardan hoy la información", "Una foto del lugar donde se instalaría"],
     titulo: "Servidores para empresas", sub: "Asesoría, armado, configuración e instalación.",
     lead: "Definimos el servidor que necesita tu empresa, lo configuramos y lo dejamos funcionando en tu red.",
     parr: ["Un servidor guarda la información en un lugar central, controla quién puede verla y permite que varias personas trabajen con los mismos archivos o sistemas. También hace posible un respaldo ordenado.", "Primero revisamos cuántas personas lo usarán, qué programas correrán y cuánta información hay que guardar. Con eso definimos el equipo, sin pagar capacidad que no se va a usar."],
@@ -293,6 +301,7 @@ export const DOC = {
   },
 
   computers: {
+    traer: ["Cuántas personas necesitan equipo y su cargo", "Los programas que usa cada una", "La edad y el estado de los equipos actuales", "La fecha en que deben estar listos"],
     titulo: "Computadores para empresas", sub: "Equipos definidos por cargo, configurados y entregados listos para usar.",
     lead: "Definimos, configuramos y entregamos los computadores de tu equipo según el trabajo de cada persona.",
     parr: ["Administración, ventas, diseño e ingeniería no necesitan el mismo computador. Partimos por los programas que usa cada cargo y desde ahí definimos procesador, memoria, almacenamiento y pantalla.", "Cada equipo llega con el sistema, los programas, el correo y los accesos configurados. La persona lo enciende y puede trabajar."],
@@ -312,6 +321,7 @@ export const DOC = {
   },
 
   office: {
+    traer: ["El plano o las medidas de la oficina", "Cuántas personas trabajan ahí", "Dónde falla hoy internet o el WiFi", "La fecha del cambio, si hay mudanza"],
     titulo: "Tecnología para oficinas", sub: "Redes, WiFi, salas de reuniones y puestos de trabajo.",
     lead: "Equipamos tu oficina con la red, las salas y los puestos de trabajo que necesita tu equipo.",
     parr: ["Muchos problemas de una oficina parten por la red: el WiFi que no llega a una sala, la videollamada que se corta, la impresora que desaparece. Por eso primero medimos y revisamos el espacio.", "Después proponemos una solución completa, con los equipos, su ubicación y la instalación. Todo se prueba con tu equipo antes de entregarlo."],

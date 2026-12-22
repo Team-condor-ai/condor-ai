@@ -54,7 +54,7 @@ export const pie = () => `<footer class="pie"><div class="env">
     <div class="pie-marca"><img src="/condor/marca/condor-logo-horizontal-blanco.svg" alt="condor.ai" width="122" height="26"><p>El partner tecnológico de tu empresa. Desde Santiago, para Latinoamérica.</p></div>
     <div><h4>Soluciones digitales</h4><ul><li><a href="/soluciones/one/">Cóndor One</a></li>${SOLUCIONES.map((s) => `<li><a href="${ruta(s.clave)}">Cóndor ${s.nombre}</a></li>`).join("")}</ul></div>
     <div><h4>Soluciones físicas</h4><ul>${FISICAS.map((s) => `<li><a href="${ruta(s.clave)}">Cóndor ${s.nombre}</a></li>`).join("")}</ul><h4 class="h4b">Empresa</h4><ul><li><a href="/equipo/">Equipo</a></li><li><a href="/contacto/">Contacto</a></li><li><a href="/acceso">Acceso clientes</a></li></ul></div>
-    <div><h4>Recursos</h4><ul><li><a href="/recursos/casos/">Casos de éxito</a></li><li><a href="/recursos/fichas/">Fichas y brochures</a></li><li><a href="/blog/">Artículos</a></li></ul></div>
+    <div><h4>Recursos</h4><ul><li><a href="/recursos/casos/">Casos de éxito</a></li><li><a href="/recursos/brochures/">Brochures</a></li><li><a href="/blog/">Artículos</a></li></ul></div>
     <div><h4>Escríbenos</h4><ul><li><a href="mailto:${CORREO}">${CORREO}</a></li><li><a href="https://wa.me/${WSP}" target="_blank" rel="noopener">${WSP_VISIBLE}</a></li><li><a href="/agendar/">Agendar una reunión</a></li></ul></div>
   </div>
   <div class="pie-base">

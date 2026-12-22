@@ -121,7 +121,7 @@ export const barra = (actual = "") => `<div id="cb-progreso" aria-hidden="true">
   ${FISICAS.map((s) => `<a class="cb-fila" href="${ruta(s.clave)}"><img src="${logoProd(s.clave)}" alt="" width="34" height="34">Cóndor ${s.nombre}</a>`).join("")}
   <a class="cb-mono" href="/recursos/">Recursos</a>
   <a class="cb-fila" href="/recursos/casos/">Casos de éxito</a>
-  <a class="cb-fila" href="/recursos/fichas/">Fichas y brochures</a>
+  <a class="cb-fila" href="/recursos/brochures/">Brochures</a>
   <a class="cb-fila" href="/blog/">Artículos</a>
   <span class="cb-mono">Cóndor</span>
   <a class="cb-fila" href="/equipo/">Equipo</a>

@@ -15,11 +15,21 @@ const ld = (l) => ({ "@context": "https://schema.org", "@type": "BreadcrumbList"
 const port = (a) => `${R}/blog/${a.slug}.jpg`;
 const tarjeta = (a, cls = "") => `<a class="ar ${cls} ap" href="/blog/${a.slug}/"><img src="${port(a)}" alt="" width="1600" height="900" loading="lazy"><div><span>${a.categoria}, ${a.min} min</span><h3>${esc(a.titulo)}</h3>${cls ? `<p>${esc(a.extracto)}</p>` : ""}</div></a>`;
 
+/* Un brochure general y uno por línea. Las fichas técnicas quedan para productos puntuales (Max, 22-dic-2026). */
 export const FICHAS = [
-  { k: "brochure", n: "Brochure de Cóndor", d: "Quiénes somos, qué hacemos, cómo trabajamos y qué hemos logrado.", f: "brochure-condor-2026.pdf", p: "21 páginas" },
-  ...[["one", "Los cuatro servicios en un solo sistema."], ["sites", "Qué incluye y cómo se desarrolla."], ["content", "Formatos, parrilla mensual y proceso de aprobación."], ["ads", "Plataformas, creativos, optimización e informe."], ["track", "Canales, agente de IA y seguimiento."], ["arm", "Negocios, cotizaciones, agenda y aplicaciones."], ["software", "Qué construimos, cómo y con qué se conecta."], ["servers", "Equipos, configuración, instalación y soporte."], ["computers", "Equipos, configuración, entrega y mantención."], ["office", "Redes, salas de reuniones y equipamiento."]].map(([k, d]) => ({ k, n: "Ficha " + nom(k), d, f: `ficha-condor-${k}.pdf`, p: "4 páginas" })),
+  { k: "brochure", n: "Brochure de Cóndor", d: "Quiénes somos, qué hacemos, cómo trabajamos y qué hemos logrado.", f: "brochure-condor-2026.pdf", p: "23 páginas" },
+  { k: "one", n: "Brochure " + nom("one"), d: "Por qué conviene unir página, contenido, anuncios y atención.", f: "brochure-condor-one.pdf", p: "14 páginas" },
+  { k: "sites", n: "Brochure " + nom("sites"), d: "Qué hace que una página funcione y cómo la desarrollamos.", f: "brochure-condor-sites.pdf", p: "14 páginas" },
+  { k: "content", n: "Brochure " + nom("content"), d: "Cómo se planifica y se produce el contenido de una marca.", f: "brochure-condor-content.pdf", p: "13 páginas" },
+  { k: "ads", n: "Brochure " + nom("ads"), d: "Cómo se arma, se mide y se corrige una campaña.", f: "brochure-condor-ads.pdf", p: "14 páginas" },
+  { k: "track", n: "Brochure " + nom("track"), d: "Cómo responder a toda hora y no perder el seguimiento.", f: "brochure-condor-track.pdf", p: "14 páginas" },
+  { k: "arm", n: "Brochure " + nom("arm"), d: "Cómo ordenar el trabajo de un equipo comercial.", f: "brochure-condor-arm.pdf", p: "14 páginas" },
+  { k: "software", n: "Brochure " + nom("software"), d: "Cuándo conviene desarrollar un sistema propio.", f: "brochure-condor-software.pdf", p: "14 páginas" },
+  { k: "servers", n: "Brochure " + nom("servers"), d: "Servidor propio, nube o ambos: cómo decidir.", f: "brochure-condor-servers.pdf", p: "11 páginas" },
+  { k: "computers", n: "Brochure " + nom("computers"), d: "Cómo elegir el equipo para cada cargo y cuándo renovar.", f: "brochure-condor-computers.pdf", p: "11 páginas" },
+  { k: "office", n: "Brochure " + nom("office"), d: "Cómo planificar la red y las salas de una oficina.", f: "brochure-condor-office.pdf", p: "11 páginas" },
 ];
-const jpg = (x) => `/condor/pdf/${x.f.replace(".pdf", ".jpg")}`, icoF = (x) => logoProd(x.k === "brochure" ? "one" : x.k), corta = (x) => x.n.replace("Ficha Cóndor ", "").replace(" de Cóndor", "");
+const jpg = (x) => `/condor/pdf/${x.f.replace(".pdf", ".jpg")}`, icoF = (x) => logoProd(x.k === "brochure" ? "one" : x.k), corta = (x) => x.n.replace("Brochure Cóndor ", "").replace(" de Cóndor", "");
 const bajar = (x, cls, txt) => `<a class="${cls}" href="/condor/pdf/${x.f}" data-doc="${esc(x.n)}">${txt}</a>`;
 /* Abanico: todas las portadas superpuestas; la elegida pasa al frente con su descripción. */
 const abanico = (titulo = "") => `<div class="aba lam p-one ap" data-aba><div class="aba-t">${titulo ? `<h2>${titulo}</h2>` : ""}
@@ -29,17 +39,17 @@ const abanico = (titulo = "") => `<div class="aba lam p-one ap" data-aba><div cl
 
 export function recursos() {
   const dest = ARTICULOS.find((a) => a.destacado) || ARTICULOS[0], otros = ARTICULOS.filter((a) => a !== dest).slice(-3).reverse();
-  const cuerpo = `<section class="ix"><div class="env"><h1>Recursos</h1><p class="bajada">Casos de éxito, fichas técnicas y artículos para tomar mejores decisiones.</p></div></section>
+  const cuerpo = `<section class="ix"><div class="env"><h1>Recursos</h1><p class="bajada">Casos de éxito, brochures y artículos para tomar mejores decisiones.</p></div></section>
 <section class="sec pega"><div class="env">${cab2("Casos de éxito")}${panelesCasos()}<div class="fila-fin"><span></span><a class="enlace" href="/recursos/casos/">Ver todos los casos ${flecha}</a></div></div></section>
-<section class="sec pega" id="fichas"><div class="env">${abanico("Fichas y brochures")}<div class="fila-fin"><span></span><a class="enlace" href="/recursos/fichas/">Ver todas las fichas ${flecha}</a></div></div></section>
+<section class="sec pega" id="brochures"><div class="env">${abanico("Brochures")}<div class="fila-fin"><span></span><a class="enlace" href="/recursos/brochures/">Ver todos los brochures ${flecha}</a></div></div></section>
 <section class="sec"><div class="env">${cab2("Artículos", "Guías prácticas sobre web, anuncios, ventas e inteligencia artificial.")}${tarjeta(dest, "g")}<div class="ars">${otros.map((a) => tarjeta(a)).join("")}</div><div class="fila-fin"><span></span><a class="enlace" href="/blog/">Ver todos los artículos ${flecha}</a></div></div></section>
 ${fin()}`;
-  return doc({ titulo: "Recursos: casos de éxito, fichas y artículos | Cóndor AI", desc: "Casos de éxito con resultados, fichas técnicas y brochure de cada servicio en PDF, y guías prácticas sobre páginas web, anuncios, CRM e inteligencia artificial.", ruta: "/recursos/", cuerpo, actual: "recursos" });
+  return doc({ titulo: "Recursos: casos de éxito, brochures y artículos | Cóndor AI", desc: "Casos de éxito con resultados, brochure de cada servicio en PDF, y guías prácticas sobre páginas web, anuncios, CRM e inteligencia artificial.", ruta: "/recursos/", cuerpo, actual: "recursos" });
 }
 export function fichas() {
-  const cuerpo = `<section class="ix"><div class="env"><h1>Fichas y brochures</h1><p class="bajada">Información de cada servicio en PDF, para revisar y compartir.</p></div></section>
+  const cuerpo = `<section class="ix"><div class="env"><h1>Brochures</h1><p class="bajada">Un documento por cada línea de Cóndor, para revisar y compartir con tu equipo.</p></div></section>
 <section class="sec pega"><div class="env">${abanico()}<ul class="fl-l">${FICHAS.map((x) => `<li>${bajar(x, "", `<img src="${icoF(x)}" alt="" width="42" height="42"><span><b>${x.n}</b>${x.d}</span><small>${x.p}</small>${svg("descarga")}`)}</li>`).join("")}</ul></div></section>${fin()}`;
-  return doc({ titulo: "Fichas técnicas y brochure de servicios en PDF | Cóndor AI", desc: "Descarga el brochure de Cóndor y la ficha técnica de cada servicio: Sites, Content, Ads, Track, Software y Cóndor One. Qué incluye, cómo se trabaja y qué recibes.", ruta: "/recursos/fichas/", cuerpo, actual: "recursos" });
+  return doc({ titulo: "Brochures de servicios en PDF | Cóndor AI", desc: "Descarga el brochure de Cóndor y el de cada línea: One, Sites, Content, Ads, Track, ARM, Software, Servers, Computers y Office.", ruta: "/recursos/brochures/", cuerpo, actual: "recursos" });
 }
 
 /* ── Casos ── */

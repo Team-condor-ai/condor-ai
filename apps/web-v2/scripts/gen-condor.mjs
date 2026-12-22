@@ -37,7 +37,7 @@ const paginas = [
   ...LINEAS.map((s) => [`soluciones/${s.clave}/index.html`, solucion(s.clave)]),
   ["equipo/index.html", equipo()],
   ["recursos/index.html", recursos()],
-  ["recursos/fichas/index.html", fichas()],
+  ["recursos/brochures/index.html", fichas()],
   ["recursos/casos/index.html", casos()],
   ...CASOS.map((c) => [`recursos/casos/${c.slug}/index.html`, caso(c)]),
   ["contacto/index.html", contacto()],
@@ -69,7 +69,7 @@ const retiradas = {
 Object.entries(retiradas).forEach(([ruta, destino]) => escribir(ruta, redireccion(destino)));
 
 /* ── SEO ── */
-const urls = ["/", ...RUTAS_SOLUCIONES, "/recursos/", "/recursos/casos/", ...CASOS.map((c) => `/recursos/casos/${c.slug}/`), "/recursos/fichas/", "/equipo/", "/blog/", "/contacto/", "/agendar/",
+const urls = ["/", ...RUTAS_SOLUCIONES, "/recursos/", "/recursos/casos/", ...CASOS.map((c) => `/recursos/casos/${c.slug}/`), "/recursos/brochures/", "/equipo/", "/blog/", "/contacto/", "/agendar/",
   ...ARTICULOS.map((a) => `/blog/${a.slug}/`), "/legal/privacidad/", "/legal/terminos/", "/legal/cancelacion/"];
 escribir("sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `  <url><loc>${SITIO}${u}</loc></url>`).join("\n")}\n</urlset>\n`);
 escribir("robots.txt", `User-agent: *\nAllow: /\nDisallow: /acceso\n\nSitemap: ${SITIO}/sitemap.xml\n`);

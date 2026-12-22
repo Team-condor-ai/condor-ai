@@ -15,7 +15,7 @@ const hero = (k, { h1, bajada, cta2 }) => `<section class="ph lam p-${k}"><div c
   <div class="ph-v">${visual[k]()}</div>
 </div></section>`;
 const lista = (k, titulo, texto, items) => `<section class="sec p-${k}" id="incluye"><div class="env lista">
-  <div class="lista-f"><h2 class="ap">${titulo}</h2><p class="bajada ap">${texto}</p><div class="acciones ap"><a class="btn suave" href="/condor/pdf/ficha-condor-${k}.pdf" data-doc="Ficha técnica Cóndor ${S(k).nombre}">${svg("descarga")}Descargar ficha técnica</a></div></div>
+  <div class="lista-f"><h2 class="ap">${titulo}</h2><p class="bajada ap">${texto}</p><div class="acciones ap"><a class="btn suave" href="/condor/pdf/brochure-condor-${k}.pdf" data-doc="Brochure Cóndor ${S(k).nombre}">${svg("descarga")}Descargar brochure</a></div></div>
   <ul class="li">${items.map(([i, t, d]) => `<li class="ap"><span class="li-i">${svg(i)}</span><div><b>${t}</b><p>${d}</p></div></li>`).join("")}</ul>
 </div></section>`;
 export const casoAncho = (slug) => { const c = CASOS.find((x) => x.slug === slug); return `<section class="sec pega"><div class="env"><a class="cw ap" href="/recursos/casos/${c.slug}/"><img src="${c.foto}" alt="" loading="lazy"><div class="cw-t"><span>Caso de éxito · ${esc(c.cliente)}</span><h2>${c.titulo}</h2><div class="cw-m">${c.metricas.map(([n, t]) => `<div><b>${n}</b><span>${t}</span></div>`).join("")}</div><span class="btn blanco">Ver el caso ${flecha}</span></div></a></div></section>`; };
