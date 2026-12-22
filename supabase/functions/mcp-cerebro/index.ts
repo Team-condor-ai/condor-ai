@@ -89,6 +89,14 @@ function validar(n: Nota): { errores: string[]; avisos: string[] } {
   return { errores, avisos };
 }
 
+const nombreDe = (s: unknown) => String(s ?? "").replace(/\s*<.*>/, "").trim();
+/** «subida por X» o «importada del vault (autor original sin registrar)»; «editada por Y» solo si es otra persona. */
+const autoria = (n: Record<string, unknown>) => {
+  const creador = nombreDe(n.creado_por), editor = nombreDe(n.actualizado_por);
+  const base = n.origen === "importada" ? "importada del vault (autor original sin registrar)" : `subida por ${creador || "—"}`;
+  return base + (editor && editor !== creador ? `, editada por ${editor}` : "");
+};
+
 const q = (s: string) => JSON.stringify(s);
 const conEncabezado = (n: Record<string, unknown>) =>
   `---\nname: ${n.nombre}\ndescription: ${q(String(n.descripcion))}\ntype: ${n.tipo}\ndate: ${n.fecha}\nfuente: ${q(String(n.fuente))}\n` +
@@ -250,14 +258,14 @@ async function herramienta(sb: any, quien: string, nombre: string, a: any) {
     if (error) return txt("Error al leer: " + error.message, true);
     const por = new Map((data ?? []).map((n: any) => [n.ruta, n]));
     return txt(rutas.map((r) => { const n: any = por.get(r);
-      return n ? `=== ${n.ruta} · versión ${n.version} · editada ${String(n.actualizado_en).slice(0, 10)} por ${n.actualizado_por ?? "—"}\n${conEncabezado(n)}` : `=== ${r}\n(no existe)`; }).join("\n\n"));
+      return n ? `=== ${n.ruta} · versión ${n.version} · ${autoria(n)} · última edición ${String(n.actualizado_en).slice(0, 10)} por ${nombreDe(n.actualizado_por) || "—"}\n${conEncabezado(n)}` : `=== ${r}\n(no existe)`; }).join("\n\n"));
   }
   if (nombre === "cerebro_listar") {
-    let c = sb.from("cerebro_notas").select("ruta,descripcion,tipo,fecha,estado").order("ruta").limit(a.limite ?? 200);
+    let c = sb.from("cerebro_notas").select("ruta,descripcion,tipo,fecha,estado,creado_por,actualizado_por,origen").order("ruta").limit(a.limite ?? 200);
     if (a.carpeta) c = c.like("ruta", String(a.carpeta).replace(/[%_]/g, "") + "%");
     const { data, error } = await c;
     if (error) return txt("Error al listar: " + error.message, true);
-    return txt(`${data.length} notas\n` + data.map((n: any) => `- ${n.ruta} — ${n.descripcion} [${n.tipo}, ${n.fecha}${n.estado === "historial" ? ", historial" : ""}]`).join("\n"));
+    return txt(`${data.length} notas\n` + data.map((n: any) => `- ${n.ruta} — ${n.descripcion} [${n.tipo}, ${n.fecha}${n.estado === "historial" ? ", historial" : ""}] · ${autoria(n)}`).join("\n"));
   }
   if (nombre === "cerebro_historial") {
     const { data, error } = await sb.from("cerebro_historial").select("version,accion,por,en,nota").eq("ruta", a.ruta).order("version", { ascending: false }).limit(a.limite ?? 10);
@@ -371,7 +379,7 @@ Deno.serve(async (req) => {
       // El importador manda el texto en base64 para que el firewall no bloquee notas con código (.exec(, <script, etc.).
       if (n.cuerpo_b64) { n.cuerpo = new TextDecoder().decode(Uint8Array.from(atob(n.cuerpo_b64), (c) => c.charCodeAt(0))); delete n.cuerpo_b64; }
       const stem = String(n.ruta ?? "").split("/").pop()?.replace(/\.md$/, "") ?? "";
-      const fila = { ...n, nombre: stem, fecha: n.fecha ?? new Date().toISOString().slice(0, 10), fuente: n.fuente ?? "no registrada", estado: n.estado ?? "vigente", etiquetas: n.etiquetas ?? [] };
+      const fila = { ...n, nombre: stem, fecha: n.fecha ?? new Date().toISOString().slice(0, 10), fuente: n.fuente ?? "no registrada", estado: n.estado ?? "vigente", etiquetas: n.etiquetas ?? [], origen: "importada" };
       const v = validar(fila);
       const duros = v.errores.filter((e) => e.startsWith("Contiene un secreto") || e.startsWith("Ruta") || e.startsWith("La nota va"));
       if (duros.length) malas.push(`${n.ruta}: ${duros.join("; ")}`); else buenas.push({ ...fila, actualizado_por: quien, creado_por: quien });
@@ -387,7 +395,7 @@ Deno.serve(async (req) => {
   const { id, method, params } = cuerpo;
   if (id === undefined) return new Response(null, { status: 202, headers: cors }); // notificación
   if (method === "initialize")
-    return responder(id, { protocolVersion: params?.protocolVersion ?? "2025-03-26", capabilities: { tools: {} }, serverInfo: { name: "cerebro-condor", version: "1.3.0" }, instructions: INSTRUCCIONES });
+    return responder(id, { protocolVersion: params?.protocolVersion ?? "2025-03-26", capabilities: { tools: {} }, serverInfo: { name: "cerebro-condor", version: "1.4.0" }, instructions: INSTRUCCIONES });
   if (method === "ping") return responder(id, {});
   if (method === "tools/list") return responder(id, { tools: HERRAMIENTAS });
   if (method === "tools/call") {

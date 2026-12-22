@@ -1,12 +1,13 @@
 export type NotaFila = {
   ruta: string; nombre: string; descripcion: string; tipo: Tipo; fecha: string; estado: "vigente" | "historial";
   version: number; actualizado_por: string | null; actualizado_en: string;
+  creado_por: string | null; creado_en: string; origen: "importada" | null;
 };
 export type NotaCompleta = NotaFila & { fuente: string; etiquetas: string[]; cuerpo: string };
 export type Tipo = "feedback" | "project" | "reference" | "user";
 export type Resultado = { ruta: string; nombre: string; descripcion: string; tipo: Tipo; fecha: string; estado: string; fragmento: string };
 
-export const COLS = "ruta,nombre,descripcion,tipo,fecha,estado,version,actualizado_por,actualizado_en";
+export const COLS = "ruta,nombre,descripcion,tipo,fecha,estado,version,actualizado_por,actualizado_en,creado_por,creado_en,origen";
 export const TIPOS: { id: Tipo; texto: string; ayuda: string }[] = [
   { id: "feedback", texto: "Regla o error", ayuda: "Algo que aprendimos a la mala o una regla de trabajo" },
   { id: "project", texto: "Cliente o proyecto", ayuda: "Estado vivo de un cliente o proyecto, con fecha" },
@@ -76,3 +77,26 @@ export const REGIONES: Record<string, Region> = {
 const OTRA: Region = { corto: "Otras", color: "#9AA6C4", x: 0, y: 345 };
 export const regionDe = (ruta: string): string => ruta.split("/")[0];
 export const infoRegion = (id: string): Region => REGIONES[id] ?? OTRA;
+
+const sinCorreo = (s: string | null | undefined) => (s ?? "").replace(/\s*<.*>/, "").trim();
+
+/**
+ * Quién subió la nota. Las 661 del 20-dic llegaron por la importación del vault: su autor original no quedó registrado
+ * (el git tenía una sola cuenta), así que se dicen «importadas» y no se le atribuyen a quien las importó.
+ */
+export function autoria(n: Pick<NotaFila, "creado_por" | "actualizado_por" | "origen">) {
+  const creador = sinCorreo(n.creado_por), editor = sinCorreo(n.actualizado_por);
+  return {
+    importada: n.origen === "importada",
+    /** Quien creó la nota (null si es una importada). */
+    creador: n.origen === "importada" ? null : creador || null,
+    /** Quien editó por última vez, solo si es otra persona distinta del creador. */
+    editor: editor && editor !== creador ? editor : null,
+  };
+}
+
+/** Texto corto para listas y fichas: «subida por Max · editada por Iván» / «importada del vault». */
+export function textoAutoria(n: Pick<NotaFila, "creado_por" | "actualizado_por" | "origen">) {
+  const a = autoria(n);
+  return [a.importada ? "importada del vault" : a.creador ? `subida por ${a.creador}` : null, a.editor ? `editada por ${a.editor}` : null].filter(Boolean).join(" · ");
+}

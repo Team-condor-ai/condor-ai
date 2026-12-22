@@ -6,7 +6,7 @@ import { Cajon } from "../../disenio/Dialogos";
 import { useConfirmacion } from "../../disenio/Confirmacion";
 import { Mapa } from "./Mapa";
 import { pedirEstadoCerebro } from "./estadoCerebro";
-import { type Borrador, type NotaCompleta, type NotaFila, type Resultado, CARPETAS, COLS, TIPOS, revisar } from "./tipos";
+import { type Borrador, type NotaCompleta, type NotaFila, type Resultado, CARPETAS, COLS, TIPOS, autoria, revisar, textoAutoria } from "./tipos";
 
 const hace = (f: string) => new Date(f).toLocaleDateString("es-CL", { day: "numeric", month: "short", year: "numeric" });
 
@@ -27,6 +27,8 @@ export function Cerebro() {
   const [params, setParams] = useSearchParams();
   const [conectar, setConectar] = useState(() => params.get("conectar") === "1");
   const [aviso, setAviso] = useState("");
+  /** Filtro de la lista por quién subió: "" = todas, "__importadas" = las del vault, o el nombre de una persona. */
+  const [quien, setQuien] = useState("");
   const [enlaces, setEnlaces] = useState<[string, string][]>([]);
   const [vista, setVista] = useState<"mapa" | "lista">(() => (localStorage.getItem("cerebro:vista") === "lista" ? "lista" : "mapa"));
   const [destello, setDestello] = useState<{ ruta: string; n: number } | null>(null);
@@ -75,12 +77,20 @@ export function Cerebro() {
     setAbierta(data as NotaCompleta);
   }
 
+  const personas = useMemo(() => {
+    const c = new Map<string, number>();
+    for (const n of notas) { const a = autoria(n); if (a.creador) c.set(a.creador, (c.get(a.creador) ?? 0) + 1); }
+    return [...c.entries()].sort((a, b) => b[1] - a[1]);
+  }, [notas]);
+  const importadas = useMemo(() => notas.filter((n) => n.origen === "importada").length, [notas]);
+
   const porCarpeta = useMemo(() => {
     const m = new Map<string, NotaFila[]>();
-    for (const n of notas) { const c = n.ruta.split("/")[0]; m.set(c, [...(m.get(c) ?? []), n]); }
+    for (const n of notas) {
+      if (quien === "__importadas" ? n.origen !== "importada" : quien ? autoria(n).creador !== quien : false) continue; const c = n.ruta.split("/")[0]; m.set(c, [...(m.get(c) ?? []), n]); }
     return CARPETAS.filter((c) => m.has(c.id)).map((c) => ({ ...c, notas: m.get(c.id)! }))
       .concat([...m.keys()].filter((k) => !CARPETAS.some((c) => c.id === k)).map((k) => ({ id: k, texto: k, notas: m.get(k)! })));
-  }, [notas]);
+  }, [notas, quien]);
 
   async function borrar(n: NotaCompleta) {
     if (!(await confirmar(`Borrar «${n.nombre}»`, "La nota sale del cerebro de todo el equipo. Su última versión queda en el historial.", "Borrar"))) return;
@@ -99,6 +109,15 @@ export function Cerebro() {
           <button type="button" aria-pressed={vista === "mapa"} onClick={() => cambiarVista("mapa")}>Mapa</button>
           <button type="button" aria-pressed={vista === "lista"} onClick={() => cambiarVista("lista")}>Lista</button>
         </div>
+        {vista === "lista" && (personas.length > 0 || importadas > 0) && (
+          <label className="cb-filtro">Subida por{" "}
+            <select value={quien} onChange={(e) => setQuien(e.target.value)}>
+              <option value="">Todas</option>
+              {importadas > 0 && <option value="__importadas">Importadas del vault ({importadas})</option>}
+              {personas.map(([p, n]) => <option key={p} value={p}>{p} ({n})</option>)}
+            </select>
+          </label>
+        )}
         <span style={{ flex: 1 }} />
         <button type="button" className="btn" onClick={() => setConectar(true)}>Conectar mi Claude</button>
         <button type="button" className="btn solido" onClick={() => setEditando("nueva")}>Nueva nota</button>
@@ -129,7 +148,7 @@ export function Cerebro() {
               {c.notas.map((n) => (
                 <button key={n.ruta} type="button" className="cb-fila" onClick={() => void abrir(n.ruta)}>
                   <strong>{n.nombre}{n.estado === "historial" ? " · historial" : ""}</strong><span>{n.descripcion}</span>
-                  <small>{n.tipo} · {hace(n.actualizado_en)}{n.actualizado_por ? ` · ${n.actualizado_por.replace(/\s*<.*>/, "")}` : ""}</small>
+                  <small>{n.tipo} · {hace(n.actualizado_en)} · {textoAutoria(n)}</small>
                 </button>
               ))}
             </div>
@@ -138,9 +157,15 @@ export function Cerebro() {
       )}
 
       {abierta && !editando && (
-        <Cajon titulo={abierta.nombre} subtitulo={`${abierta.ruta} · versión ${abierta.version} · ${abierta.actualizado_por?.replace(/\s*<.*>/, "") ?? "—"}, ${hace(abierta.actualizado_en)}`} ancho={760} onCerrar={() => setAbierta(null)}
+        <Cajon titulo={abierta.nombre} subtitulo={`${abierta.ruta} · versión ${abierta.version}`} ancho={760} onCerrar={() => setAbierta(null)}
           pie={<><button type="button" className="btn izq" onClick={() => void borrar(abierta)}>Borrar</button><button type="button" className="btn solido" onClick={() => setEditando(abierta)}>Editar</button></>}>
           <p className="cb-desc">{abierta.descripcion}</p>
+          <p className="cb-autoria">
+            {autoria(abierta).importada
+              ? <>Importada del vault el {hace(abierta.creado_en)} (el autor original no quedó registrado).</>
+              : <>Subida por <strong>{autoria(abierta).creador ?? "—"}</strong> el {hace(abierta.creado_en)}.</>}
+            {autoria(abierta).editor && <> Última edición: <strong>{autoria(abierta).editor}</strong>, {hace(abierta.actualizado_en)}.</>}
+          </p>
           <p className="rotulo-mini">{abierta.tipo} · fuente: {abierta.fuente} · verificado {abierta.fecha}</p>
           <pre className="cb-cuerpo">{abierta.cuerpo}</pre>
         </Cajon>

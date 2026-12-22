@@ -1,4 +1,4 @@
-import { type NotaFila, infoRegion, regionDe } from "./tipos";
+import { type NotaFila, infoRegion, regionDe, textoAutoria } from "./tipos";
 
 /** Motor del mapa de neuronas: simulación de fuerzas + dibujo en canvas. Sin React ni librerías. */
 export type Nodo = { i: number; ruta: string; nombre: string; descripcion: string; region: string; fecha: string; autor: string | null; x: number; y: number; vx: number; vy: number; r: number; grado: number };
@@ -120,7 +120,7 @@ export class Motor {
     const idx = new Map<string, number>();
     this.nodos = vis.map((n, i) => {
       idx.set(n.ruta, i); const p = previas.get(n.ruta); const rg = infoRegion(regionDe(n.ruta));
-      return { i, ruta: n.ruta, nombre: n.nombre, descripcion: n.descripcion, region: regionDe(n.ruta), fecha: n.fecha, autor: n.actualizado_por?.replace(/\s*<.*>/, "") ?? null,
+      return { i, ruta: n.ruta, nombre: n.nombre, descripcion: n.descripcion, region: regionDe(n.ruta), fecha: n.fecha, autor: textoAutoria(n) || null,
         x: p ? p.x : rg.x + rand(-60, 60), y: p ? p.y : rg.y + rand(-60, 60), vx: 0, vy: 0, r: 3, grado: 0 };
     });
     this.aristas = [];
