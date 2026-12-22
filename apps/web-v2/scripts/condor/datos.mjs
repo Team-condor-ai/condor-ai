@@ -104,17 +104,15 @@ export const EQUIPO = [
 export const MARCAS = [
   { n: "Delta Force", logo: "/condor/clientes/delta-force.png", alto: 46 },
   { n: "Ebi Foods", logo: "/condor/clientes/ebi-foods.png", alto: 44 },
-  { n: "Eternity Homes" },
+  { n: "Eternity Homes", logo: "/condor/clientes/eternity-homes.png", alto: 42 },
   { n: "Howden", logo: "/condor/clientes/howden.png", alto: 24 },
   { n: "Neisstech", logo: "/condor/clientes/neisstech.png", alto: 30 },
   { n: "Optimizo", logo: "/condor/clientes/optimizo.svg", alto: 34 },
   { n: "Tecnobox", logo: "/condor/clientes/tecnobox.png", alto: 32 },
   { n: "Urpa Logístico", logo: "/condor/clientes/urpa-logistico.png", alto: 34 },
-  { n: "Veci", logo: "/condor/clientes/veci.png", alto: 34, texto: true },
   { n: "Vitalen" },
   { n: "Medula", logo: "/condor/clientes/medula.svg", alto: 30, texto: true },
   { n: "Lumina", logo: "/condor/clientes/lumina.svg", alto: 46 },
-  { n: "Shirushi", logo: "/condor/clientes/shirushi.svg", alto: 38 },
 ];
 
 /* Sitios reales y en línea (capturas del 23-oct-2026) */

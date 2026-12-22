@@ -87,7 +87,7 @@
 
   if (!conGsap) {
     $$(".ap").forEach((e) => { e.style.opacity = 1; e.style.transform = "none"; });
-    $$("#frase span").forEach((s) => (s.style.color = "#fff"));
+    $$("#frase span").forEach((s) => (s.style.color = fr.classList.contains("enciende") ? "#151517" : "#fff"));
     $$(".paso").forEach((p) => p.classList.add("on"));
     return;
   }
@@ -102,7 +102,8 @@
     gsap.from(".s-vis > *", { opacity: 0, y: 50, scale: 0.96, duration: 1.3, ease: "expo.out", stagger: 0.12, delay: 0.2 });
   }
   $$(".ap").forEach((el) => gsap.to(el, { opacity: 1, y: 0, duration: 1, ease: "expo.out", scrollTrigger: { trigger: el, start: "top 90%" } }));
-  if (fr) gsap.to("#frase span", { color: "#fff", stagger: 0.14, ease: "none", scrollTrigger: { trigger: ".pregunta", start: "top 55%", end: "center 40%", scrub: true } });
+  if (fr && fr.classList.contains("enciende")) gsap.to("#frase span", { color: "#151517", stagger: 0.14, ease: "none", scrollTrigger: { trigger: fr, start: "top 80%", end: "bottom 45%", scrub: true } });
+  else if (fr) gsap.to("#frase span", { color: "#fff", stagger: 0.14, ease: "none", scrollTrigger: { trigger: ".pregunta", start: "top 55%", end: "center 40%", scrub: true } });
   if ($("#islas")) ScrollTrigger.create({ trigger: "#islas", start: "top 70%", once: true, onEnter: () => {
     gsap.from(".corte", { scale: 0, duration: 0.6, ease: "back.out(2.4)", stagger: 0.2, delay: 0.7 });
     gsap.fromTo(".isla", { x: 0 }, { x: 5, duration: 0.07, repeat: 5, yoyo: true, delay: 1.3, stagger: 0.12 });

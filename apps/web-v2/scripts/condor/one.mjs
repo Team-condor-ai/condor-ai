@@ -4,7 +4,8 @@
    Textos: los del one-pager y los ya publicados en el sitio; nada de cifras sin confirmar. */
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
-import { SITIO, CORREO, WSP, WSP_VISIBLE, REDES, PAISES, PRECIOS, dinero, wsp, MARCAS } from "./datos.mjs";
+import { SITIO, CORREO, WSP, WSP_VISIBLE, REDES, PAISES, PRECIOS, dinero, wsp, MARCAS, EQUIPO } from "./datos.mjs";
+import { ARTICULOS } from "./blog.mjs";
 import { esc } from "./plantilla.mjs";
 
 const publico = (f) => new URL("../../public/" + f, import.meta.url);
@@ -50,8 +51,8 @@ const webImg = (w, largo = true) => `${R}/sites/${w.img}${largo && w.largo ? "-l
 const pie = () => `<footer class="pie"><div class="env">
   <div class="pie-grid">
     <div class="pie-marca"><img src="/condor/marca/condor-logo-horizontal-blanco.svg" alt="condor.ai" width="122" height="26"><p>Web, contenido, anuncios y seguimiento comercial en un solo sistema. Desde Santiago, para Latinoamérica.</p></div>
-    <div><h4>Soluciones</h4><ul><li><a href="/">Cóndor One</a></li>${SOLUCIONES.map((s) => `<li><a href="${ruta(s.clave)}">Cóndor ${s.nombre}</a></li>`).join("")}</ul></div>
-    <div><h4>Empresa</h4><ul><li><a href="/equipo/">Equipo</a></li><li><a href="/#trabajo">Trabajos</a></li><li><a href="/blog/">Blog</a></li><li><a href="/contacto/">Contacto</a></li><li><a href="/acceso">Acceso clientes</a></li></ul></div>
+    <div><h4>Soluciones</h4><ul><li><a href="/soluciones/one/">Cóndor One</a></li>${SOLUCIONES.map((s) => `<li><a href="${ruta(s.clave)}">Cóndor ${s.nombre}</a></li>`).join("")}</ul></div>
+    <div><h4>Empresa</h4><ul><li><a href="/equipo/">Equipo</a></li><li><a href="/#trabajo">Trabajos</a></li><li><a href="/blog/">Recursos</a></li><li><a href="/contacto/">Contacto</a></li><li><a href="/acceso">Acceso clientes</a></li></ul></div>
     <div><h4>Escríbenos</h4><ul><li><a href="mailto:${CORREO}">${CORREO}</a></li><li><a href="https://wa.me/${WSP}" target="_blank" rel="noopener">${WSP_VISIBLE}</a></li><li><a href="/agendar/">Agendar una reunión</a></li></ul></div>
   </div>
   <div class="pie-base">
@@ -118,9 +119,10 @@ const cintaWebs = (lista) => `<div class="cinta c">${lista.map((w) => `<a class=
 const chipMarca = (m) => !m.logo ? "" : m.texto
   ? `<span class="mc"><img src="${m.logo}" alt="" style="height:${Math.round(m.alto * 0.8)}px" loading="lazy"><b>${esc(m.n)}</b></span>`
   : `<img src="${m.logo}" alt="${esc(m.n)}" style="height:${Math.round(m.alto * 0.8)}px" loading="lazy">`;
-const franjaMarcas = () => {
-  const fila = MARCAS.filter((m) => m.logo).map(chipMarca).join("");
-  return `<div class="marcas" aria-label="Marcas que trabajan con nosotros"><span class="t">Trabajan con nosotros</span><div class="mask"><div class="fila">${fila}<span aria-hidden="true" style="display:contents">${fila.replace(/alt="[^"]*"/g, 'alt=""')}</span></div></div></div>`;
+const franjaMarcas = (titulo = "Trabajan con nosotros") => {
+  const grupo = MARCAS.filter((m) => m.logo).map(chipMarca).join("");
+  // Dos grupos idénticos con el mismo espacio al final: al mover -50 % el segundo cae justo donde estaba el primero (sin salto).
+  return `<div class="marcas" aria-label="Marcas que trabajan con nosotros"><span class="t">${titulo}</span><div class="mask"><div class="fila"><div class="grupo">${grupo}</div><div class="grupo" aria-hidden="true">${grupo.replace(/alt="[^"]*"/g, 'alt=""')}</div></div></div></div>`;
 };
 const cierre = ({ titulo = 'Despeguemos<br><span class="az">juntos.</span>', texto = "Partimos con una reunión de diagnóstico de tu web, tus redes, tus campañas y tu proceso comercial. Treinta minutos, sin compromiso.", msg = "Hola, quiero conversar sobre Cóndor One." } = {}) => `<section class="cierre" id="cierre">
   <img class="ico-fondo" src="/condor/marca/condor-isotipo.svg" alt="">
@@ -140,7 +142,7 @@ const tarjetaSol = (s, i) => `<a class="sol${i < 2 ? " ancha" : ""}${s.clave ===
 const gridSoluciones = (excepto = "") => `<div class="sol-grid">${SOLUCIONES.filter((s) => s.clave !== excepto).map((s, i, a) => tarjetaSol(s, a.length === 5 ? i : 0)).join("")}</div>`;
 
 /* ══════════════════════════ PORTADA: CÓNDOR ONE ══════════════════════════ */
-export function inicioOne() {
+export function paginaOne() {
   const fases = [
     { n: "01", v: "Atraer", s: SOLUCIONES[0], verbo: "Que te encuentren.", pts: ["Diseño propio para tu negocio", "Hosting, soporte y ajustes cada semana", "Hecha para que te escriban"] },
     { n: "02", v: "Enamorar", s: SOLUCIONES[1], verbo: "Que quieran seguirte.", pts: ["Reels, carruseles, posts e historias", "La parrilla completa del mes", "Producida con la voz de tu marca"] },
@@ -151,6 +153,7 @@ export function inicioOne() {
   const cuerpo = `
 <section class="hero" id="inicio">
   <div class="env">
+    <div class="migas"><a href="/">Inicio</a><span>/</span><a href="/soluciones/">Soluciones</a><span>/</span><span>Cóndor One</span></div>
     <div class="lockup"><img src="/condor/marca/condor-isotipo.svg" alt=""><div><span>CÓNDOR</span><b>ONE</b></div></div>
     <h1><span class="l"><span>Un sistema,</span></span><span class="l"><span>todas tus <span class="az">áreas.</span></span></span></h1>
     <p class="bajada">Tu web, tu contenido, tus anuncios y tu seguimiento comercial con un mismo equipo. Deja de coordinar proveedores sueltos.</p>
@@ -288,8 +291,7 @@ ${cierre()}`;
   return doc({
     titulo: "Cóndor One — Web, contenido, anuncios y ventas en un solo sistema | Cóndor AI",
     desc: "Cóndor One une tu web, tu contenido, tus anuncios y tu seguimiento comercial con un mismo equipo. Cada interesado, seguido hasta la venta.",
-    ruta: "/", cuerpo, actual: "one",
-    jsonld: JSON.stringify({ "@context": "https://schema.org", "@type": "Organization", name: "Cóndor AI", url: SITIO, logo: SITIO + "/condor/marca/condor-isotipo.svg", email: CORREO, telephone: WSP_VISIBLE, sameAs: REDES.map((r) => r[1]) }),
+    ruta: "/soluciones/one/", cuerpo,
   });
 }
 
@@ -303,7 +305,7 @@ export function solucionesIndice() {
 </div></section>
 <section class="solus" style="background:#fff;padding-top:20px"><div class="env">${gridSoluciones()}</div></section>
 <section class="parte-one"><div class="env"><div class="caja ap">
-  <div><div class="eti">Cóndor One</div><h2>¿Los quieres todos?<br><span class="az">Son un solo sistema.</span></h2><p>Web, contenido, anuncios y seguimiento con un mismo equipo, conectados en el ARM.</p><div class="acciones"><a class="btn pri" href="/">Conocer Cóndor One</a></div></div>
+  <div><div class="eti">Cóndor One</div><h2>¿Los quieres todos?<br><span class="az">Son un solo sistema.</span></h2><p>Web, contenido, anuncios y seguimiento con un mismo equipo, conectados en el ARM.</p><div class="acciones"><a class="btn pri" href="/soluciones/one/">Conocer Cóndor One</a></div></div>
   <div class="mods">${SOLUCIONES.slice(0, 4).map((s) => `<a href="${ruta(s.clave)}">${svg(s.icono)}${s.nombre}</a>`).join("")}</div>
 </div></div></section>
 ${cierre({ titulo: '¿Por dónde<br><span class="az">partimos?</span>', texto: "Cuéntanos qué te está costando clientes y te decimos qué pieza resolvería más. Treinta minutos, sin compromiso.", msg: "Hola, quiero conversar sobre las soluciones de Cóndor." })}`;
@@ -314,7 +316,7 @@ ${cierre({ titulo: '¿Por dónde<br><span class="az">partimos?</span>', texto: "
 const incluye = (lista) => `<div class="inc">${lista.map(([i, t, d]) => `<article class="ap">${ic(i)}<h3>${t}</h3><p>${d}</p></article>`).join("")}</div>`;
 const pasosHtml = (lista) => `<div class="pasos" id="pasos"><div class="linea-c"><i id="linea-c"></i></div>${lista.map(([t, d], i) => `<div class="paso"><div class="pn">${i + 1}</div><h3>${t}</h3><p>${d}</p></div>`).join("")}</div>`;
 const parteOne = (clave) => `<section class="parte-one"><div class="env"><div class="caja ap">
-  <div><div class="eti">Parte de Cóndor One</div><h2>Funciona solo.<br><span class="az">Rinde más conectado.</span></h2><p>Cóndor ${SOLUCIONES.find((s) => s.clave === clave).nombre} es una de las cuatro piezas de Cóndor One: web, contenido, anuncios y seguimiento con un mismo equipo.</p><div class="acciones"><a class="btn pri" href="/">Ver Cóndor One</a></div></div>
+  <div><div class="eti">Parte de Cóndor One</div><h2>Funciona solo.<br><span class="az">Rinde más conectado.</span></h2><p>Cóndor ${SOLUCIONES.find((s) => s.clave === clave).nombre} es una de las cuatro piezas de Cóndor One: web, contenido, anuncios y seguimiento con un mismo equipo.</p><div class="acciones"><a class="btn pri" href="/soluciones/one/">Ver Cóndor One</a></div></div>
   <div class="mods">${SOLUCIONES.slice(0, 4).map((s) => `<a href="${ruta(s.clave)}"${s.clave === clave ? ' class="aqui" aria-current="page"' : ""}>${svg(s.icono)}${s.nombre}</a>`).join("")}</div>
 </div></div></section>`;
 const heroSol = (s, { h1, bajada, vals, vis, cta2 = ["#incluye", "Qué incluye"] }) => `<section class="s-hero"><div class="env">
@@ -509,4 +511,162 @@ export function solucion(clave) {
   const cuerpo = p.cuerpo + "\n" + cierre({ titulo: clave === "software" ? '¿Qué necesitas<br><span class="az">construir?</span>' : 'Hablemos de<br><span class="az">tu negocio.</span>', texto: "Treinta minutos para entender qué te está costando clientes. Sin compromiso.", msg });
   return doc({ titulo: p.titulo, desc: p.desc, ruta: ruta(clave), cuerpo });
 }
-export const RUTAS_SOLUCIONES = ["/soluciones/", ...SOLUCIONES.map((s) => ruta(s.clave))];
+export const RUTAS_SOLUCIONES = ["/soluciones/", "/soluciones/one/", ...SOLUCIONES.map((s) => ruta(s.clave))];
+
+/* ══════════════════════════ PORTADA: CÓNDOR (la empresa) ══════════════════════════
+   Estructura de la portada de Neisstech 3.0 (la mejor que tenemos, según Max): banner a sangre con franja de
+   cifras, marcas, por qué, desafío, soluciones con foto, cómo trabajamos en tarjetas que se apilan, trabajo
+   real, equipo, cómo trabajamos de frente, ideas del blog y cierre. Cóndor One vive en /soluciones/one/. */
+const CIFRAS = [["+2 años", "construyendo para negocios de la región"], ["+50 millones", "generados a nuestros clientes"], ["+15 personas", "en el equipo detrás de cada proyecto"], ["5 países", "Chile, Perú, Colombia, México y Argentina"]];
+const franjaCifras = () => `<div class="cifras-franja"><div class="env">${CIFRAS.map(([b, t]) => `<div><b>${b}</b><span>${t}</span></div>`).join("")}</div></div>`;
+const fotoSol = (s, cls = "") => `<a class="fsol ${cls}" href="${ruta(s.clave)}"><img src="${s.foto || s.img}" alt="" loading="lazy"><div class="fsol-txt"><span class="mono">${s.fase}</span><h3>Cóndor ${s.nombre}</h3><p>${s.corto}</p></div><span class="fsol-ir">${svg("flecha")}</span></a>`;
+const DE_FRENTE = [
+  ["documento", "Precio y plazo por escrito", "Antes de empezar recibes una propuesta con alcance, plazo y valor. Nada se cobra sin que lo hayas aceptado."],
+  ["mundo", "Tu dominio es tuyo", "El dominio y sus accesos quedan a nombre de tu empresa. Nosotros lo conectamos, no te lo quedamos."],
+  ["capas", "Si dejas de pagar", "Te entregamos la carpeta del proyecto y las credenciales de todo lo que usamos, para que lo vuelvas a publicar con quien quieras."],
+  ["etiqueta", "Lo que se cotiza aparte", "Los ajustes menores van incluidos. Funciones nuevas e integraciones se cotizan antes de trabajar, nunca después."],
+];
+const PASOS_EMPRESA = [
+  { t: "Conversamos", d: "Treinta minutos, por videollamada o en nuestra oficina en Santiago. Nos cuentas qué te está costando tiempo o clientes.", img: "/assets/oficina/equipo.webp", alt: "El equipo de Cóndor trabajando" },
+  { t: "Propuesta por escrito", d: "Alcance, plazo y valor, sin letra chica. Si no somos la empresa indicada, te lo decimos en esa misma reunión.", img: `${R}/img/arm/ipad-05-cotizacion.jpg`, alt: "Una cotización en el ARM" },
+  { t: "Construimos y publicamos", d: "Web, contenido, anuncios o sistema: ves un borrador antes de que salga al aire.", img: `${R}/sites/neisstech.jpg`, alt: "Sitio de Neisstech" },
+  { t: "Medimos y mejoramos", d: "Cada interesado se sigue hasta la venta. Lo que funciona crece; lo que no, se cambia.", img: `${R}/img/arm/ipad-03-pipeline.jpg`, alt: "Pipeline del ARM" },
+];
+
+export function inicioCondor() {
+  const sols = SOLUCIONES.map((s) => ({ ...s, foto: { sites: `${R}/sites/urpa.jpg`, content: `${R}/img/lumina/c1-01.jpg`, ads: `${R}/img/ads/tecnobox-E1-v2.jpg`, track: `${R}/img/arm/ipad-04-negocio.jpg`, software: `${R}/soft/gv-3d.jpg` }[s.clave] }));
+  const ideas = ARTICULOS.filter((a) => !/[«»]/.test(a.titulo)).slice(0, 3);
+  const cuerpo = `
+<section class="banner">
+  <picture class="banner-fondo" aria-hidden="true"><source media="(max-width: 760px)" srcset="/assets/hero/hero-office-mobile.webp"><img src="/assets/hero/hero-office-panorama.webp" alt="" width="1983" height="793" fetchpriority="high"></picture>
+  <div class="env banner-txt">
+    <div class="eti">Cóndor AI · Santiago, Chile</div>
+    <h1>Marketing, ventas y software para empresas que quieren <span class="az">crecer.</span></h1>
+    <p class="bajada">Hacemos tu web, tu contenido, tus anuncios y el sistema que sigue a cada cliente hasta la venta. Y si lo que necesitas no existe, lo construimos.</p>
+    <div class="acciones"><a class="btn blanco" href="/agendar/">Agendar una reunión</a><a class="btn vidrio" href="#soluciones">Ver soluciones ${svg("flecha")}</a></div>
+  </div>
+  ${franjaCifras()}
+</section>
+
+${franjaMarcas("Confían en Cóndor")}
+
+<section class="porque"><div class="env">
+  <div>
+    <div class="eti ap">Por qué Cóndor</div>
+    <h2 class="enciende" id="frase">Primero entendemos cómo vendes. Después construimos lo que falta.</h2>
+  </div>
+  <div class="ap">
+    <p>Partimos de tu negocio real: cómo te encuentran, cómo te escriben y cómo cierras. Con eso armamos solo lo que hace falta, con un mismo equipo y por escrito antes de empezar.</p>
+    <a class="btn tin" href="/equipo/">Conocer al equipo ${svg("flecha")}</a>
+  </div>
+</div></section>
+
+<section class="desafio"><div class="env">
+  <div class="cab-centro">${cab("El desafío", "Cuando cada proveedor hace lo suyo, nadie ve el recorrido.", "La web con uno, las redes con otro, los anuncios con un tercero y los clientes en un WhatsApp. Cada parte trabaja, pero ninguna sabe qué hacen las otras.")}</div>
+  <div class="islas" id="islas">
+    <div class="isla ap"><div class="ics"><span>${svg("sites")}</span></div><span class="num">Sitio web</span><h3>Queda igual</h3><p>Se publica una vez y no cambia, aunque tu negocio sí.</p><span class="tag">No ve quién llega</span></div>
+    <div class="isla ap"><div class="ics"><span><img src="${R}/img/iconos/si-instagram.svg" alt=""></span></div><span class="num">Redes sociales</span><h3>Publica a ciegas</h3><p>Hay contenido, pero nadie sabe si trae clientes.</p><span class="tag">No ve las ventas</span></div>
+    <div class="isla ap"><div class="ics"><span><img src="${R}/img/iconos/si-meta.svg" alt=""></span></div><span class="num">Anuncios</span><h3>Trae contactos</h3><p>Llegan mensajes, pero no se sabe cuáles terminan comprando.</p><span class="tag">No ve el cierre</span></div>
+    <div class="isla ap"><div class="ics"><span><img src="${R}/img/iconos/si-whatsapp.svg" alt=""></span></div><span class="num">Ventas</span><h3>Se pierden</h3><p>Se responde por WhatsApp y planillas, sin saber de dónde vino cada uno.</p><span class="tag">No ve el origen</span></div>
+    <div class="corte c1">${X}</div><div class="corte c2">${X}</div><div class="corte c3">${X}</div>
+  </div>
+</div></section>
+
+<section class="s-sec" id="soluciones"><div class="env">
+  <div class="cab-centro">${cab("Soluciones", "Todo lo que necesitas para vender, con un mismo equipo.", "Cada solución funciona sola. Juntas, son Cóndor One.")}</div>
+  <a class="one-banda ap" href="/soluciones/one/">
+    <div class="one-txt"><div class="lockup"><img src="/condor/marca/condor-isotipo-blanco.svg" alt=""><div><span>CÓNDOR</span><b>ONE</b></div></div><h3>Un sistema, todas tus áreas.</h3><p>Sites, Content, Ads y Track conectados en el ARM, con un solo equipo.</p><span class="btn blanco">Conocer Cóndor One ${svg("flecha")}</span></div>
+    <div class="one-vis"><img class="a" src="${R}/sites/neisstech.jpg" alt="" loading="lazy"><img class="b" src="${R}/img/ads/neisstech-hovmand-e2-grua_9x16.jpg" alt="" loading="lazy"><img class="c" src="${R}/img/arm/ipad-03-pipeline.jpg" alt="" loading="lazy"></div>
+  </a>
+  <div class="fsol-grid">${sols.slice(0, 4).map((s) => fotoSol(s)).join("")}${fotoSol(sols[4], "ancha")}</div>
+</div></section>
+
+<section class="apila-sec"><div class="env">
+  <div class="cab-centro">${cab("Cómo trabajamos", "De la primera conversación a la mejora continua.")}</div>
+  <div class="apila">${PASOS_EMPRESA.map((p, i) => `<article class="apila-card" style="--i:${i}"><div class="apila-img"><img src="${p.img}" alt="${esc(p.alt)}" loading="lazy"></div><div class="apila-txt"><span class="mono">0${i + 1} / 0${PASOS_EMPRESA.length}</span><h3>${p.t}</h3><p>${p.d}</p></div></article>`).join("")}</div>
+</div></section>
+
+<section class="prueba" id="trabajo">
+  <div class="env"><div class="cab-centro">${cab("Trabajo real", "Esto es lo que ya producimos.", "Sitios, reels, anuncios y carruseles para Neisstech, Tecnobox, Howden, Lumina, Urpa, Jakemate y Delta Force.")}</div></div>
+  <div class="rot">Sitios en línea · toca para visitarlos</div>
+  ${cintaWebs(WEBS)}
+  <div class="rot">Reels y anuncios</div>
+  ${cinta("a", VERTICALES, "p9")}
+</section>
+
+<section class="s-sec gris"><div class="env eq-inicio">
+  <div>
+    ${cab("El equipo", 'Personas con nombre y cargo.<br><span class="az">Más de quince detrás.</span>', "Cada proyecto lo responde alguien con nombre. Y detrás, un equipo completo de diseño, construcción, contenido y soporte.")}
+    <a class="btn tin ap" href="/equipo/">Conocer al equipo ${svg("flecha")}</a>
+  </div>
+  <div class="eq-fotos ap">${EQUIPO.map((p) => `<figure><img src="${p.foto}" alt="${esc(p.nombre)}" loading="lazy"><figcaption><b>${esc(p.nombre.split(" ")[0])}</b><span>${esc(p.rol)}</span></figcaption></figure>`).join("")}</div>
+</div></section>
+
+<section class="s-sec"><div class="env">
+  <div class="cab-centro">${cab("De frente", "Lo que normalmente se esconde, aquí está a la vista.")}</div>
+  <div class="inc cuatro">${DE_FRENTE.map(([i, t, d]) => `<article class="ap">${ic(i)}<h3>${t}</h3><p>${d}</p></article>`).join("")}</div>
+</div></section>
+
+<section class="s-sec gris"><div class="env">
+  <div class="cab-centro">${cab("Ideas", "Criterio para vender mejor.", "Qué mirar, qué evitar y cuándo conviene cada herramienta.")}</div>
+  <div class="ideas">${ideas.map((a) => `<a class="idea ap" href="/blog/${a.slug}/"><span class="mono">${esc(a.territorio)} · ${a.min} min</span><h3>${esc(a.titulo)}</h3><p>${esc(a.extracto)}</p><span class="enlace">Leer ${svg("flecha")}</span></a>`).join("")}</div>
+  <div class="centro-btn ap"><a class="btn suave" href="/blog/">Ver todas las ideas</a></div>
+</div></section>
+
+<section class="cta-final"><div class="env"><div class="cta-caja ap">
+  <div class="cta-txt"><div class="eti">Conversemos</div><h2>¿Qué necesita tu negocio para vender más?</h2><p>Cuéntanos qué te está costando clientes. En treinta minutos te decimos qué haríamos y, si no somos los indicados, también.</p><div class="acciones"><a class="btn pri" href="/agendar/">Agendar una reunión</a><a class="btn suave" href="${wsp("Hola, quiero conversar sobre mi negocio con Cóndor.")}" target="_blank" rel="noopener">WhatsApp</a></div></div>
+  <div class="cta-img"><img src="/assets/oficina/oficina.webp" alt="Oficina de Cóndor en Santiago" loading="lazy"></div>
+</div></div></section>`;
+  return doc({
+    titulo: "Cóndor AI — Marketing, ventas y software para empresas que quieren crecer",
+    desc: "Hacemos tu web, tu contenido, tus anuncios y el sistema que sigue a cada cliente hasta la venta. Y si lo que necesitas no existe, lo construimos. Desde Santiago, para Latinoamérica.",
+    ruta: "/", cuerpo,
+    jsonld: JSON.stringify({ "@context": "https://schema.org", "@type": "Organization", name: "Cóndor AI", url: SITIO, logo: SITIO + "/condor/marca/condor-isotipo.svg", email: CORREO, telephone: WSP_VISIBLE, sameAs: REDES.map((r) => r[1]) }),
+  });
+}
+
+/* ══════════════════════════ EQUIPO (estructura de Nosotros de Neisstech) ══════════════════════════ */
+export function equipoCondor() {
+  const herramientas = [["si-meta", "Meta"], ["si-googleads", "Google Ads"], ["si-instagram", "Instagram"], ["si-facebook", "Facebook"], ["si-tiktok", "TikTok"], ["si-whatsapp", "WhatsApp"], ["si-linkedin", "LinkedIn"], ["si-youtube", "YouTube"]];
+  const persona = (p, grande) => `<article class="per${grande ? " grande" : ""} ap"><div class="per-foto"><img src="${p.foto}" alt="${esc(p.nombre)}" loading="lazy"></div><div class="per-txt"><h3>${esc(p.nombre)}</h3><span class="per-rol">${esc(p.rol)}</span><p>${p.texto}</p></div></article>`;
+  const cuerpo = `
+<section class="banner corto">
+  <picture class="banner-fondo" aria-hidden="true"><img src="/assets/hero/banner-team.webp" alt="" width="1920" height="640" fetchpriority="high"></picture>
+  <div class="env banner-txt">
+    <div class="migas claro"><a href="/">Inicio</a><span>/</span><span>Equipo</span></div>
+    <div class="eti">El equipo</div>
+    <h1>Las personas detrás de <span class="az">cada proyecto.</span></h1>
+    <p class="bajada">Cuando trabajas con Cóndor sabes quién responde por cada parte. Y detrás, un equipo de más de quince personas.</p>
+  </div>
+</section>
+
+<section class="s-sec"><div class="env">
+  <div class="cifras-cajas">${CIFRAS.map(([b, t]) => `<div class="ap"><b>${b}</b><span>${t}</span></div>`).join("")}</div>
+</div></section>
+
+<section class="s-sec gris"><div class="env">
+  <div class="cab-centro">${cab("Liderazgo", "Quién responde por qué.")}</div>
+  <div class="pers">${EQUIPO.map((p, i) => persona(p, i < 2)).join("")}</div>
+</div></section>
+
+<section class="s-sec"><div class="env split-foto">
+  <div class="ap"><img src="/assets/oficina/equipo.webp" alt="Parte del equipo de Cóndor en la oficina" loading="lazy"></div>
+  <div>${cab("Detrás", 'Más de quince personas<br><span class="az">haciendo el trabajo.</span>', "Diseño, construcción, contenido, campañas y soporte. Desde nuestra oficina en Santiago, para clientes de Chile, Perú, Colombia, México y Argentina.")}
+    <ul class="vals ap" style="justify-content:flex-start;display:grid;gap:12px;margin-top:26px"><li>Un responsable con nombre en cada proyecto</li><li>Respuesta por WhatsApp, correo o el portal</li><li>Reunión de seguimiento con cada cliente</li></ul></div>
+</div></section>
+
+<section class="s-sec gris"><div class="env">
+  <div class="cab-centro">${cab("Cómo trabajamos", "Lo que prometemos a cada cliente.")}</div>
+  <div class="inc cuatro">${DE_FRENTE.map(([i, t, d]) => `<article class="ap">${ic(i)}<h3>${t}</h3><p>${d}</p></article>`).join("")}</div>
+</div></section>
+
+<section class="s-sec"><div class="env">
+  <div class="cab-centro">${cab("Herramientas", "Las plataformas con las que trabajamos todos los días.")}</div>
+  <div class="herr ap">${herramientas.map(([f, n]) => `<span><img src="${R}/img/iconos/${f}.svg" alt="">${n}</span>`).join("")}</div>
+</div></section>
+
+${franjaMarcas("Confían en Cóndor")}
+
+${cierre({ titulo: 'Conversemos<br><span class="az">con el equipo.</span>', texto: "Cuéntanos de tu negocio y te presentamos a quien trabajaría contigo.", msg: "Hola, quiero conversar con el equipo de Cóndor." })}`;
+  return doc({ titulo: "Equipo — Cóndor AI", desc: "Conoce a quienes lideran Cóndor AI: dirección, operación, sistemas, marca, implementación y campañas. Más de 15 personas detrás de cada proyecto.", ruta: "/equipo/", cuerpo, actual: "equipo" });
+}

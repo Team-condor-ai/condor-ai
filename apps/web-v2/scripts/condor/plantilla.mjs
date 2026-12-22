@@ -19,7 +19,7 @@ export const pie = () => `<footer class="pie">
         <p>Web, contenido, anuncios y seguimiento comercial en un solo sistema. Desde Santiago, para Latinoamérica.</p>
       </div>
       <div><h4>Servicios</h4><ul>
-        <li><a href="/">Cóndor One</a></li>
+        <li><a href="/soluciones/one/">Cóndor One</a></li>
         <li><a href="/soluciones/sites/">Cóndor Sites</a></li>
         <li><a href="/soluciones/content/">Cóndor Content</a></li>
         <li><a href="/soluciones/ads/">Cóndor Ads</a></li>
@@ -28,7 +28,7 @@ export const pie = () => `<footer class="pie">
       <div><h4>Empresa</h4><ul>
         <li><a href="/equipo/">Equipo</a></li>
         <li><a href="/#trabajo">Trabajos</a></li>
-        <li><a href="/blog/">Blog</a></li>
+        <li><a href="/blog/">Recursos</a></li>
         <li><a href="/contacto/">Contacto</a></li>
         <li><a href="/acceso">Acceso clientes</a></li></ul></div>
       <div><h4>Escríbenos</h4><ul>
@@ -76,7 +76,7 @@ ${noindex ? '<meta name="robots" content="noindex,follow">\n' : ""}<link rel="ca
 ${jsonld ? `<script type="application/ld+json">${jsonld}</script>\n` : ""}</head>
 <body>
 <a class="salto" href="#contenido">Saltar al contenido</a>
-${barra(ruta.startsWith("/equipo") ? "equipo" : ruta.startsWith("/blog") ? "blog" : "")}
+${barra(ruta.startsWith("/equipo") ? "equipo" : ruta.startsWith("/blog") ? "blog" : ruta.startsWith("/contacto") ? "contacto" : "")}
 <main id="contenido">
 ${cuerpo}
 </main>

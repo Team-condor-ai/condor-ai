@@ -54,7 +54,7 @@ export const ruta = (c) => `/soluciones/${c}/`;
 
 /* ── Barra única (todas las páginas) ── */
 const menuSol = () => `<div class="cb-menu" role="menu">
-  <a class="one" href="/" role="menuitem">${ic("one")}<span><b>Cóndor One</b><small>Los cuatro servicios en un solo sistema, con un solo equipo.</small></span></a>
+  <a class="one" href="/soluciones/one/" role="menuitem">${ic("one")}<span><b>Cóndor One</b><small>Los cuatro servicios en un solo sistema, con un solo equipo.</small></span></a>
   ${SOLUCIONES.map((s) => `<a href="${ruta(s.clave)}" role="menuitem">${ic(s.icono)}<span><b>Cóndor ${s.nombre}</b><small>${s.corto}</small></span></a>`).join("")}
   <a href="/soluciones/" role="menuitem">${ic("capas")}<span><b>Ver todas</b><small>Las soluciones, una al lado de la otra.</small></span></a>
 </div>`;
@@ -63,11 +63,11 @@ export const barra = (actual = "") => `<div id="cb-progreso" aria-hidden="true">
 <header class="cb-barra">
   <a class="lg" href="/" aria-label="Cóndor AI, inicio"><img src="/condor/marca/condor-logo-horizontal.svg" alt="condor.ai" width="98" height="21"></a>
   <nav aria-label="Principal">
-    <a href="/"${actual === "one" ? ' aria-current="page"' : ""}>Cóndor One</a>
     <div class="cb-desp"><button type="button" aria-expanded="false" aria-haspopup="true">Soluciones<svg viewBox="0 0 12 12"><path d="m2 4 4 4 4-4"/></svg></button>${menuSol()}</div>
     <a href="/#trabajo">Trabajos</a>
     <a href="/equipo/"${actual === "equipo" ? ' aria-current="page"' : ""}>Equipo</a>
-    <a href="/blog/"${actual === "blog" ? ' aria-current="page"' : ""}>Blog</a>
+    <a href="/blog/"${actual === "blog" ? ' aria-current="page"' : ""}>Recursos</a>
+    <a href="/contacto/"${actual === "contacto" ? ' aria-current="page"' : ""}>Contacto</a>
   </nav>
   <div class="der">
     <a class="acc" href="/acceso">Clientes</a>
@@ -76,12 +76,14 @@ export const barra = (actual = "") => `<div id="cb-progreso" aria-hidden="true">
   </div>
 </header>
 <nav class="cb-cajon" id="cb-cajon" aria-label="Menú">
-  <a href="/">Cóndor One</a>
+  <a href="/">Inicio</a>
   <a href="/soluciones/">Soluciones</a>
+  <a class="sub" href="/soluciones/one/">Cóndor One</a>
   ${SOLUCIONES.map((s) => `<a class="sub" href="${ruta(s.clave)}">Cóndor ${s.nombre}</a>`).join("")}
   <a href="/#trabajo">Trabajos</a>
   <a href="/equipo/">Equipo</a>
-  <a href="/blog/">Blog</a>
+  <a href="/blog/">Recursos</a>
+  <a href="/contacto/">Contacto</a>
   <a href="/acceso">Acceso clientes</a>
   <a class="cb-btn" href="/agendar/">Agendar una reunión</a>
 </nav>`;

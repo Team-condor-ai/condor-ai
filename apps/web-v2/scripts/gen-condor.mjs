@@ -16,8 +16,8 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { SITIO } from "./condor/datos.mjs";
 import { redireccion } from "./condor/plantilla.mjs";
-import { equipo, contacto, agendar } from "./condor/paginas.mjs";
-import { inicioOne, solucionesIndice, solucion, SOLUCIONES, RUTAS_SOLUCIONES } from "./condor/one.mjs";
+import { contacto, agendar } from "./condor/paginas.mjs";
+import { inicioCondor, paginaOne, equipoCondor, solucionesIndice, solucion, SOLUCIONES, RUTAS_SOLUCIONES } from "./condor/one.mjs";
 import { ARTICULOS, blogIndice, blogArticulo } from "./condor/blog.mjs";
 import { cancelacion, privacidad, terminos } from "./condor/legal.mjs";
 
@@ -30,10 +30,11 @@ const escribir = (ruta, contenido) => {
 
 /* ── Páginas vigentes ── */
 const paginas = [
-  ["rediseno/inicio.html", inicioOne()],
+  ["rediseno/inicio.html", inicioCondor()],
+  ["soluciones/one/index.html", paginaOne()],
   ["soluciones/index.html", solucionesIndice()],
   ...SOLUCIONES.map((s) => [`soluciones/${s.clave}/index.html`, solucion(s.clave)]),
-  ["equipo/index.html", equipo()],
+  ["equipo/index.html", equipoCondor()],
   ["contacto/index.html", contacto()],
   ["agendar/index.html", agendar()],
   ["legal/privacidad/index.html", privacidad()],
