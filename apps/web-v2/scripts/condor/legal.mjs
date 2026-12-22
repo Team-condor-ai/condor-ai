@@ -78,23 +78,26 @@ export const cancelacion = () => marco({
 });
 
 export const privacidad = () => marco({
-  titulo: "Política de privacidad", ruta: "/legal/privacidad/",
+  titulo: "Política de privacidad", ruta: "/legal/privacidad/", fecha: "22 de diciembre de 2026",
   desc: "Qué datos recoge Cóndor AI, para qué los usa, con quién los comparte y cómo puedes ejercer tus derechos.",
   bajada: "Qué datos recogemos, para qué los usamos y qué puedes hacer con ellos. En palabras simples.",
   html: `
 <h2>1. Quiénes somos</h2>
-<p>${EMPRESA.razonSocial} ("Cóndor"), RUT ${EMPRESA.rut}, con domicilio en ${EMPRESA.domicilio}, crea sitios web, tiendas online y sistemas de seguimiento de clientes para negocios de Chile, Perú, Colombia, México y Argentina. Para cualquier tema de esta política, escríbenos a <a href="mailto:${CORREO}">${CORREO}</a>.</p>
+<p>${EMPRESA.razonSocial} ("Cóndor"), RUT ${EMPRESA.rut}, con domicilio en ${EMPRESA.domicilio}, entrega soluciones tecnológicas a empresas: páginas web, contenido, publicidad, atención de clientes, software, servidores, computadores y equipamiento de oficinas. Para cualquier tema de esta política, escríbenos a <a href="mailto:${CORREO}">${CORREO}</a>.</p>
 
 <h2>2. Qué datos recogemos</h2>
 <ul>
-<li><strong>Si agendas una reunión o nos escribes:</strong> tu nombre, WhatsApp, correo, el día y la hora que elegiste y el mensaje que quieras dejarnos.</li>
+<li><strong>Si agendas una reunión o completas el formulario:</strong> tu nombre, cargo, empresa y su tamaño, correo, WhatsApp, los servicios que te interesan, el plazo, el mensaje que nos escribes y, si agendas, el día y la hora.</li>
+<li><strong>Si descargas un brochure:</strong> tu correo y qué documento descargaste.</li>
+<li><strong>En ambos casos:</strong> la dirección IP desde la que envías, para evitar envíos automáticos, y la campaña desde la que llegaste, si corresponde.</li>
 <li><strong>Si eres cliente:</strong> los datos necesarios para prestarte el servicio, facturarte y cobrarte (por ejemplo, datos de tu empresa y de contacto), y el registro de tu aceptación de los términos (fecha, hora, versión, dirección IP y navegador).</li>
-<li><strong>En este sitio:</strong> guardamos en tu navegador solo tu elección de país, para mostrarte los precios correctos. En tu portal guardamos tu sesión. No usamos cookies de publicidad ni de seguimiento.</li>
+<li><strong>En este sitio:</strong> si descargas un brochure, tu navegador recuerda tu correo para no pedírtelo de nuevo. En tu portal guardamos tu sesión. No usamos cookies de publicidad ni de seguimiento.</li>
 </ul>
 
 <h2>3. Para qué los usamos</h2>
 <ul>
 <li>Responderte, confirmar tu reunión y enviarte una propuesta.</li>
+<li>Contactarte sobre el documento que descargaste. Si no quieres que te escribamos, avísanos y dejamos de hacerlo.</li>
 <li>Prestar, cobrar y dar soporte a los servicios que contratas.</li>
 <li>Cumplir obligaciones legales y tributarias, y probar lo que se acordó.</li>
 </ul>
