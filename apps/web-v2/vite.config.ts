@@ -18,8 +18,45 @@ export default defineConfig(({ command, mode }) => {
   const env = loadEnv(mode, process.cwd(), '')
   const demo = command === 'serve' && env.VITE_PORTAL_DEMO === '1'
 
+  // CSP DEL PORTAL (22-dic-2026) — solo en el build.
+  // GitHub Pages no deja poner cabeceras, así que va como <meta> en la cáscara del SPA (index.html,
+  // 404.html y acceso/index.html salen de ella). En `vite dev` NO se agrega: Vite inyecta scripts en
+  // línea para recargar en caliente y la CSP los bloquearía.
+  // Por qué cada excepción:
+  //   connect-src https:  → el inicio del cliente comprueba si SU sitio responde (cualquier dominio).
+  //   img-src https:      → fotos y logos guardados como URL de otros sitios.
+  //   media-src/worker blob: → hls.js arma el video de los cursos con MediaSource y un worker.
+  //   frame-src           → videos de cursos en YouTube, Vimeo o Loom.
+  //   style-src 'unsafe-inline' → React usa atributos style en muchas pantallas.
+  const supabase = new URL(env.VITE_SUPABASE_URL?.trim() || 'https://rqpmtczyzjlpecurlekb.supabase.co')
+  const cspPortal = [
+    "default-src 'self'",
+    "script-src 'self'",
+    "style-src 'self' 'unsafe-inline' https://api.fontshare.com https://fonts.googleapis.com",
+    "font-src 'self' data: https://cdn.fontshare.com https://fonts.gstatic.com",
+    "img-src 'self' data: blob: https:",
+    `media-src 'self' blob: ${supabase.origin}`,
+    `connect-src 'self' https: wss://${supabase.host}`,
+    'frame-src https://www.youtube.com https://www.youtube-nocookie.com https://player.vimeo.com https://www.loom.com',
+    "worker-src 'self' blob:",
+    "object-src 'none'",
+    "base-uri 'self'",
+    "form-action 'self'",
+    'upgrade-insecure-requests',
+  ].join('; ')
+
   return {
     plugins: [react(), {
+      name: 'csp-portal',
+      apply: 'build',
+      transformIndexHtml: {
+        order: 'pre',
+        handler: () => [
+          { tag: 'meta', attrs: { 'http-equiv': 'Content-Security-Policy', content: cspPortal }, injectTo: 'head-prepend' },
+          { tag: 'meta', attrs: { name: 'referrer', content: 'strict-origin-when-cross-origin' }, injectTo: 'head-prepend' },
+        ],
+      },
+    }, {
       name: 'corporate-static-routes',
       configureServer(server) {
         server.middlewares.use((req, _res, next) => {

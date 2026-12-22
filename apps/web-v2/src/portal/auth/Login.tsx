@@ -106,7 +106,7 @@ export function Login() {
     paso === "verificar" ? (
       <>
         Si <b>{email}</b> tiene acceso, le enviamos un código. Escríbelo acá abajo para entrar. Si no llega en un
-        par de minutos (revisa spam), pídele al equipo la clave inicial y entra con contraseña.
+        par de minutos (revisa spam), pídele al equipo una clave temporal y entra con contraseña.
       </>
     ) : (
       "Tus planes, tus pagos y tus documentos, todo en un solo lugar."
@@ -125,7 +125,7 @@ export function Login() {
             <img className="acceso-isotipo" src="/condor/marca/condor-logo-horizontal-blanco.svg" alt="condor.ai" width="132" height="28" />
           </div>
           <div className="acceso-marca-pie">
-            <p className="chico">Portal de clientes</p>
+            <p className="chico">Acceso a Cóndor</p>
             <h2>Tu proyecto con Cóndor, a la vista.</h2>
           </div>
         </aside>

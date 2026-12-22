@@ -8,8 +8,22 @@ export type Sesion = {
   email: string | null;
   rol: Rol;
   tieneClave: boolean;
-  /** Entró con la clave inicial: el portal le pide elegir la suya antes de seguir. */
+  /** Entró con una clave temporal: el portal le pide elegir la suya antes de seguir. */
   debeCambiarClave: boolean;
+  /** Tiene un 2FA (TOTP) activado y verificado. Sin él, el portal le pide activarlo. */
+  tieneDosPasos: boolean;
+  /** La sesión ya pasó el código de 6 dígitos de este ingreso (aal2). */
+  dosPasosOk: boolean;
+};
+
+const VACIA: Sesion = {
+  cargando: false,
+  email: null,
+  rol: "ninguno",
+  tieneClave: false,
+  debeCambiarClave: false,
+  tieneDosPasos: false,
+  dosPasosOk: false,
 };
 
 /**
@@ -27,13 +41,7 @@ export type Sesion = {
  * para un cliente, la base sigue sin entregarle datos ajenos.
  */
 function useSesionReal(): Sesion {
-  const [s, setS] = useState<Sesion>({
-    cargando: true,
-    email: null,
-    rol: "ninguno",
-    tieneClave: false,
-    debeCambiarClave: false,
-  });
+  const [s, setS] = useState<Sesion>({ ...VACIA, cargando: true });
 
   useEffect(() => {
     let vivo = true;
@@ -42,11 +50,16 @@ function useSesionReal(): Sesion {
       const { data } = await sb.auth.getUser();
       const user = data.user;
       if (!user) {
-        if (vivo)
-          setS({ cargando: false, email: null, rol: "ninguno", tieneClave: false, debeCambiarClave: false });
+        if (vivo) setS(VACIA);
         return;
       }
-      const { data: admin } = await sb.rpc("es_admin");
+      // 2FA: los factores verificados y el nivel de ESTA sesión. Si la lectura falla, se asume lo más
+      // estricto (sin 2FA, sin verificar): el portal pide el paso en vez de dejar pasar.
+      const [{ data: admin }, { data: factores }, { data: nivel }] = await Promise.all([
+        sb.rpc("es_admin"),
+        sb.auth.mfa.listFactors(),
+        sb.auth.mfa.getAuthenticatorAssuranceLevel(),
+      ]);
       if (!vivo) return;
       setS({
         cargando: false,
@@ -56,6 +69,8 @@ function useSesionReal(): Sesion {
         // También quien entró con código y nunca eligió contraseña: sin esto seguía dependiendo del correo
         // (que hoy no sale) y quedaba afuera la vez siguiente (Kalfu y Alejandro, 24-oct-2026).
         debeCambiarClave: Boolean(user.user_metadata?.cambiar_clave) || !user.user_metadata?.password_set,
+        tieneDosPasos: (factores?.totp.length ?? 0) > 0,
+        dosPasosOk: nivel?.currentLevel === "aal2",
       });
     }
 
@@ -136,7 +151,9 @@ export async function fijarClave(clave: string) {
 /** Supabase responde en inglés; acá se dice qué pasó y qué hacer. */
 export function traducir(m: string): string {
   if (/invalid login credentials/i.test(m))
-    return "El correo o la contraseña no coinciden. Si es tu primera vez, entra con la clave inicial que te dio el equipo.";
+    return "El correo o la contraseña no coinciden. Si es tu primera vez, entra con la clave temporal que te dio el equipo.";
+  if (/invalid totp|invalid.*code|mfa.*verif/i.test(m)) return "Ese código no coincide. Revisa que sea el de Cóndor en tu app y que la hora del teléfono esté al día.";
+  if (/insufficient_aal|aal2/i.test(m)) return "Primero confirma tu código de 2 pasos.";
   if (/expired|invalid.*(otp|token)/i.test(m)) return "El código no es válido o ya venció. Pide uno nuevo.";
   if (/email not confirmed/i.test(m)) return "Tu correo todavía no está confirmado. Pídele al equipo que te restablezca el acceso.";
   if (/rate limit|too many/i.test(m)) return "Demasiados intentos seguidos. Espera un minuto y vuelve a probar.";

@@ -44,18 +44,36 @@ const uuid = () =>
     Math.floor(Math.random() * 16).toString(16),
   );
 
-/** El rol viaja dentro del propio token: no hay estado de sesión que mantener. */
-const tokenDe = (email) =>
-  `demo.${email.toLowerCase().startsWith("cliente") ? "cliente" : "staff"}.${encodeURIComponent(email)}`;
+/**
+ * El rol (y el nivel de 2FA) viajan dentro del propio token: no hay estado de sesión que mantener.
+ *
+ * Tiene forma de JWT (cabecera.carga.firma) SIN firma real: supabase-js lee el `aal` del token para
+ * saber si la sesión ya pasó el 2FA, y con el formato viejo («demo.staff.correo») esa lectura fallaba.
+ */
+const b64url = (o) => Buffer.from(JSON.stringify(o)).toString("base64url");
+const tokenDe = (email, aal = "aal1") =>
+  `${b64url({ alg: "none", typ: "JWT" })}.${b64url({
+    demo: true,
+    rol: email.toLowerCase().startsWith("cliente") ? "cliente" : "staff",
+    email,
+    role: "authenticated",
+    aal,
+    amr: [{ method: aal === "aal2" ? "totp" : "password", timestamp: Math.floor(Date.now() / 1000) }],
+    exp: Math.floor(Date.now() / 1000) + 3600 * 24,
+  })}.demo`;
 
-function sesionDe(email) {
+/** 2FA de mentira: un factor por correo, en memoria. Cualquier código de 6 dígitos sirve, salvo 000000. */
+const factores = new Map();
+
+function sesionDe(email, aal = "aal1") {
   const esCliente = email.toLowerCase().startsWith("cliente");
+  const f = factores.get(email.toLowerCase());
   return {
-    access_token: tokenDe(email),
+    access_token: tokenDe(email, aal),
     token_type: "bearer",
     expires_in: 3600 * 24,
     expires_at: Math.floor(Date.now() / 1000) + 3600 * 24,
-    refresh_token: tokenDe(email),
+    refresh_token: tokenDe(email, aal),
     user: {
       id: "00000000-0000-4000-8000-000000000900",
       aud: "authenticated",
@@ -65,6 +83,7 @@ function sesionDe(email) {
       user_metadata: { password_set: true },
       app_metadata: { provider: "email" },
       created_at: new Date().toISOString(),
+      factors: f ? [{ id: f.id, factor_type: "totp", friendly_name: f.nombre, status: f.verificado ? "verified" : "unverified", created_at: f.creado, updated_at: f.creado }] : [],
     },
     __cliente: esCliente,
   };
@@ -74,14 +93,16 @@ function quienEs(req) {
   const auth = req.headers["authorization"] || "";
   const t = auth.replace(/^Bearer\s+/i, "");
   const partes = t.split(".");
-  if (partes[0] !== "demo") return null;
-  // `slice(2).join(".")` y no `partes[2]`: el correo TIENE puntos, así que
-  // "demo.cliente.cliente%40demo.cl" se parte en cuatro y quedarse con el
-  // tercer trozo devolvía "cliente@demo" — que no calza con ningún cliente y
-  // dejaba la pantalla vacía sin decir por qué.
-  if (partes.length < 3) return null;
-  return { rol: partes[1], email: decodeURIComponent(partes.slice(2).join(".")) };
+  if (partes.length !== 3 || partes[2] !== "demo") return null;
+  try {
+    const p = JSON.parse(Buffer.from(partes[1], "base64url").toString("utf8"));
+    if (!p.demo || !p.email) return null;
+    return { rol: p.rol, email: p.email, aal: p.aal };
+  } catch { return null; }
 }
+
+/** QR de mentira (un cuadro con texto): en la demo no hay app que escanee. */
+const QR_DEMO = `<svg xmlns="http://www.w3.org/2000/svg" width="180" height="180" viewBox="0 0 180 180"><rect width="180" height="180" fill="white"/><rect x="10" y="10" width="160" height="160" fill="none" stroke="black" stroke-width="6"/><text x="90" y="86" font-family="sans-serif" font-size="14" text-anchor="middle">QR de demo</text><text x="90" y="106" font-family="sans-serif" font-size="11" text-anchor="middle">cualquier código</text></svg>`;
 
 /**
  * Lee `clientes.negocio` sobre una fila con relación incrustada.
@@ -194,6 +215,11 @@ async function cuerpoJson(req) {
 
 export function pluginPortalDemo() {
   const datos = crearDatos();
+  // Equipo de la demo: tú (el correo con que entres) y una persona más, para probar sus botones.
+  datos.admins ??= [
+    { email: CORREO_STAFF, nombre: "Equipo demo" },
+    { email: "persona@condorai.cl", nombre: "Persona de prueba" },
+  ];
 
   return {
     name: "portal-demo",
@@ -236,11 +262,44 @@ export function pluginPortalDemo() {
           if (ruta.includes("/logout")) { res.statusCode = 204; return res.end(); }
           if (ruta.includes("/user") && req.method === "GET") {
             if (!quien) return json(res, { message: "no autenticado" }, 401);
-            return json(res, sesionDe(quien.email).user);
+            return json(res, sesionDe(quien.email, quien.aal).user);
+          }
+
+          // ── 2FA (TOTP) de mentira: inscribir, desafiar, verificar, borrar ──
+          const mf = /^\/auth\/v1\/factors(?:\/([^/]+))?(?:\/(challenge|verify))?$/.exec(ruta);
+          if (mf) {
+            if (!quien) return json(res, { message: "no autenticado" }, 401);
+            const clave = quien.email.toLowerCase();
+            const [, idFactor, accion] = mf;
+            if (!idFactor && req.method === "POST") {
+              const nuevo = { id: uuid(), nombre: "Portal Cóndor", verificado: false, creado: new Date().toISOString() };
+              factores.set(clave, nuevo);
+              return json(res, { id: nuevo.id, type: "totp", friendly_name: nuevo.nombre, totp: { qr_code: QR_DEMO, secret: "DEMODEMODEMODEMO", uri: "otpauth://totp/demo" } });
+            }
+            const f = factores.get(clave);
+            if (!f || f.id !== idFactor) return json(res, { code: "mfa_factor_not_found", message: "factor no encontrado" }, 404);
+            if (req.method === "DELETE") { factores.delete(clave); return json(res, { id: idFactor }); }
+            if (accion === "challenge") return json(res, { id: uuid(), type: "totp", expires_at: Math.floor(Date.now() / 1000) + 300 });
+            if (accion === "verify") {
+              const b = (await cuerpoJson(req)) ?? {};
+              if (!/^\d{6}$/.test(String(b.code || "")) || b.code === "000000")
+                return json(res, { code: "mfa_verification_failed", message: "Invalid TOTP code entered" }, 422);
+              f.verificado = true;
+              return json(res, sesionDe(quien.email, "aal2"));
+            }
+            return json(res, { message: "no soportado en la demo" }, 400);
           }
           const b = (await cuerpoJson(req)) ?? {};
+          // Refrescar la sesión conserva correo y nivel de 2FA (va dentro del refresh_token).
+          if (b.refresh_token) {
+            const r = quienEs({ headers: { authorization: `Bearer ${b.refresh_token}` } });
+            if (r) return json(res, sesionDe(r.email, r.aal));
+          }
           const email = (b.email || quien?.email || CORREO_STAFF).trim();
           if (ruta.includes("/otp")) return json(res, {});   // "te mandamos el código"
+          // Quien entra como equipo aparece en Equipo, para poder probar sus botones sobre sí mismo.
+          if (!email.toLowerCase().startsWith("cliente") && !datos.admins.some((a) => a.email.toLowerCase() === email.toLowerCase()))
+            datos.admins.unshift({ email: email.toLowerCase(), nombre: "Tú (demo)" });
           return json(res, sesionDe(email));                  // token / verify / user PUT
         }
 
@@ -364,6 +423,25 @@ export function pluginPortalDemo() {
         // ── Edge Functions ──
         if (ruta.startsWith("/functions/v1/")) {
           const fn = ruta.slice("/functions/v1/".length);
+          // Imita supabase/functions/crear-acceso: solo equipo con 2FA pasado (aal2).
+          if (fn === "crear-acceso") {
+            if (!quien) return json(res, { error: "no autenticado" }, 401);
+            // En la demo «del equipo» es el rol staff, igual que es_admin() más arriba.
+            if (quien.rol !== "staff") return json(res, { error: "solo el equipo puede dar accesos" }, 403);
+            if (quien.aal !== "aal2") return json(res, { error: "Verifica tu código de 2 pasos antes de gestionar accesos." }, 403);
+            const b = (await cuerpoJson(req)) ?? {};
+            const email = String(b.email || "").trim().toLowerCase();
+            if (b.accion === "reiniciar_2fa") {
+              const habia = factores.delete(email);
+              return json(res, { ok: true, borrados: habia ? 1 : 0 });
+            }
+            if (b.accion === "quitar") return json(res, { ok: true, quitado: true });
+            if (b.accion && b.accion !== "crear" && b.accion !== "restablecer") return json(res, { error: "acción no válida" }, 400);
+            if (b.rol !== "cliente" && !datos.admins.some((a) => a.email === email)) datos.admins.push({ email, nombre: b.nombre || null });
+            const abc = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789";
+            const clave = Array.from({ length: 4 }, () => Array.from({ length: 4 }, () => abc[Math.floor(Math.random() * abc.length)]).join("")).join("-");
+            return json(res, { ok: true, clave, nuevo: true });
+          }
           if (fn === "crear-pago") {
             const b = (await cuerpoJson(req)) ?? {};
             const cobro = datos.cobros.find((c) => c.id === b.cobro_id);

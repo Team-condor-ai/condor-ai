@@ -108,7 +108,7 @@ export const barra = (actual = "") => `<div id="cb-progreso" aria-hidden="true">
       <a href="/contacto/"${yo(actual, "contacto")}>Contacto</a>
     </nav>
     <div class="der">
-      <a class="cb-icono" href="/acceso" aria-label="Acceso clientes" title="Acceso clientes">${persona}</a>
+      <a class="cb-icono" href="/acceso/" aria-label="Acceso" title="Acceso">${persona}</a>
       <a class="cta" href="/agendar/">Agendar reunión</a>
       <button class="cb-burger" type="button" aria-label="Abrir menú" aria-expanded="false" aria-controls="cb-cajon"><span></span></button>
     </div>
@@ -126,6 +126,6 @@ export const barra = (actual = "") => `<div id="cb-progreso" aria-hidden="true">
   <span class="cb-mono">Cóndor</span>
   <a class="cb-fila" href="/equipo/">Equipo</a>
   <a class="cb-fila" href="/contacto/">Contacto</a>
-  <a class="cb-fila" href="/acceso">${persona}Acceso clientes</a>
+  <a class="cb-fila" href="/acceso/">${persona}Acceso</a>
   <a class="cb-btn" href="/agendar/">Agendar reunión</a>
 </nav>`;

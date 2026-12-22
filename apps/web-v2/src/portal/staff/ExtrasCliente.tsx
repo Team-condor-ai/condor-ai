@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { sb } from "../lib/supabase";
 import { Ico } from "../disenio/iconos";
-import { darAcceso } from "../lib/accesos";
+import { darAcceso, reiniciarDosPasos } from "../lib/accesos";
 
 type T = { id: string; titulo: string; estado: string; vence: string | null };
 type K = { id: string; titulo: string; tipo: string };
@@ -21,6 +21,7 @@ export function ExtrasCliente({ id, negocio, vista }: { id: string; negocio: str
   const [correo, setCorreo] = useState<string | null>(null);
   const [entrega, setEntrega] = useState<string>("");
   const [errorAcceso, setErrorAcceso] = useState("");
+  const [aviso, setAviso] = useState("");
 
   useEffect(() => {
     void sb.from("clientes").select("email").eq("id", id).maybeSingle().then(({ data }) => setCorreo(data?.email ?? null));
@@ -35,6 +36,13 @@ export function ExtrasCliente({ id, negocio, vista }: { id: string; negocio: str
     try { const r = await darAcceso(correo, "cliente"); setEntrega(r.clave); } catch (e) { setErrorAcceso(e instanceof Error ? e.message : String(e)); }
   }
 
+  async function reiniciar2fa() {
+    if (!correo) return;
+    setErrorAcceso(""); setAviso("");
+    try { await reiniciarDosPasos(correo); setAviso("2FA reiniciado: lo activará la próxima vez que entre."); }
+    catch (e) { setErrorAcceso(e instanceof Error ? e.message : String(e)); }
+  }
+
   return (
     <div className="extras-cliente">
       {vista === "acceso" && <section>
@@ -42,8 +50,10 @@ export function ExtrasCliente({ id, negocio, vista }: { id: string; negocio: str
         {!correo ? <p>Pon el correo del cliente en su ficha para darle acceso.</p> : (
           <>
             <p>{correo}</p>
-            <button className="btn chico" style={{ marginTop: 8 }} onClick={acceso}>Crear o restablecer acceso</button>
-            {entrega && <p className="extras-clave">Clave inicial: <code>{entrega}</code> · entra en condorai.cl/acceso y elige la suya.</p>}
+            <button className="btn chico" style={{ marginTop: 8 }} onClick={acceso}>Crear o restablecer acceso</button>{" "}
+            <button className="btn chico" style={{ marginTop: 8 }} onClick={reiniciar2fa}>Reiniciar 2FA</button>
+            {entrega && <p className="extras-clave">Clave temporal (se muestra una sola vez): <code>{entrega}</code> · entra en condorai.cl/acceso, elige la suya y activa su 2FA.</p>}
+            {aviso && <p>{aviso}</p>}
             {errorAcceso && <p className="aviso-error">{errorAcceso}</p>}
           </>
         )}

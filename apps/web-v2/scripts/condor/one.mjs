@@ -5,7 +5,7 @@
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import { SITIO, CORREO, WSP, WSP_VISIBLE, REDES, PAISES, PRECIOS, dinero, wsp, MARCAS, EQUIPO } from "./datos.mjs";
-import { esc } from "./plantilla.mjs";
+import { esc, conCSP, MARCA_CSP } from "./plantilla.mjs";
 
 const publico = (f) => new URL("../../public/" + f, import.meta.url);
 const ver = (f) => createHash("sha1").update(readFileSync(publico(f))).digest("hex").slice(0, 8);
@@ -54,7 +54,7 @@ export const pie = () => `<footer class="pie"><div class="env">
   <div class="pie-grid">
     <div class="pie-marca"><img src="/condor/marca/condor-logo-horizontal-blanco.svg" alt="condor.ai" width="122" height="26"><p>El partner tecnológico de tu empresa. Desde Santiago, para Latinoamérica.</p></div>
     <div><h4>Soluciones digitales</h4><ul><li><a href="/soluciones/one/">Cóndor One</a></li>${SOLUCIONES.map((s) => `<li><a href="${ruta(s.clave)}">Cóndor ${s.nombre}</a></li>`).join("")}</ul></div>
-    <div><h4>Soluciones físicas</h4><ul>${FISICAS.map((s) => `<li><a href="${ruta(s.clave)}">Cóndor ${s.nombre}</a></li>`).join("")}</ul><h4 class="h4b">Empresa</h4><ul><li><a href="/equipo/">Equipo</a></li><li><a href="/contacto/">Contacto</a></li><li><a href="/acceso">Acceso clientes</a></li></ul></div>
+    <div><h4>Soluciones físicas</h4><ul>${FISICAS.map((s) => `<li><a href="${ruta(s.clave)}">Cóndor ${s.nombre}</a></li>`).join("")}</ul><h4 class="h4b">Empresa</h4><ul><li><a href="/equipo/">Equipo</a></li><li><a href="/contacto/">Contacto</a></li><li><a href="/acceso/">Acceso</a></li></ul></div>
     <div><h4>Recursos</h4><ul><li><a href="/recursos/casos/">Casos de éxito</a></li><li><a href="/recursos/brochures/">Brochures</a></li><li><a href="/blog/">Artículos</a></li></ul></div>
     <div><h4>Escríbenos</h4><ul><li><a href="mailto:${CORREO}">${CORREO}</a></li><li><a href="https://wa.me/${WSP}" target="_blank" rel="noopener">${WSP_VISIBLE}</a></li><li><a href="/agendar/">Agendar una reunión</a></li></ul></div>
   </div>
@@ -83,10 +83,11 @@ const grafo = (jsonld, { titulo, desc, r, og }) => {
 
 export function doc({ titulo, desc, ruta: r, cuerpo, actual = "", jsonld = "", clara = false, og = "/condor/og.jpg", tipo = "website", scripts = "", clase = "" }) {
   const url = SITIO + r;
-  return `<!DOCTYPE html>
+  return conCSP(`<!DOCTYPE html>
 <html lang="es-CL">
 <head>
 <meta charset="UTF-8">
+${MARCA_CSP}
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(titulo)}</title>
 <meta name="description" content="${esc(desc)}">
@@ -127,7 +128,7 @@ ${/data-doc=/.test(cuerpo) ? DESCARGA : ""}
 <script src="${R}/v3.js?v=${V.v3js}" defer></script>${scripts}
 </body>
 </html>
-`;
+`);
 }
 
 /* Descarga de documentos: pide el correo (v3.js) */
