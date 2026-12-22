@@ -1,25 +1,20 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { Ico } from "../disenio/iconos";
-import { Modal } from "../disenio/Dialogos";
 import { useSesion } from "../auth/sesion";
 import { useEquipo, type Persona } from "../staff/personas";
-import {
-  abrirDirecto, crearCanal, nombreCanal, revisarImagen, TIPOS_IMAGEN,
-  useCanales, useConversacionEquipo, type Canal, type MensajeEquipo,
-} from "./datos";
+import { CabeceraCanal, type Vista } from "./CabeceraCanal";
+import { CrearCanal, EliminarCanal, RenombrarCanal } from "./CanalDialogos";
 import { cargoDe } from "./cargos";
-import { Avatar, Lightbox, Mensaje } from "./Mensaje";
+import { Conversacion } from "./Conversacion";
+import { abrirDirecto, limpiarFotos, nombreVisible, SISTEMA, tieneDocumento, useCanales, type Canal } from "./datos";
+import { Documento } from "./Documento";
+import { cerrarFlotanteDe, ponerFlotante, useAngosta } from "./flotante";
+import { Avatar } from "./Mensaje";
 import { textoPlano } from "./texto";
 import "./chat-equipo.css";
 
 const hora = (iso: string) => new Date(iso).toLocaleTimeString("es-CL", { hour: "2-digit", minute: "2-digit" });
-function dia(iso: string) {
-  const d = new Date(iso), hoy = new Date(), ayer = new Date(); ayer.setDate(hoy.getDate() - 1);
-  if (d.toDateString() === hoy.toDateString()) return "Hoy";
-  if (d.toDateString() === ayer.toDateString()) return "Ayer";
-  return d.toLocaleDateString("es-CL", { weekday: "long", day: "numeric", month: "long" });
-}
 function cuando(iso: string | null) {
   if (!iso) return "";
   const d = new Date(iso), hoy = new Date();
@@ -28,10 +23,15 @@ function cuando(iso: string | null) {
   return dias < 7 ? d.toLocaleDateString("es-CL", { weekday: "short" }) : d.toLocaleDateString("es-CL", { day: "numeric", month: "short" });
 }
 
+const LLAVE_ANCHO = "eq-ancho-chat";
+const anchoGuardado = () => { try { return Math.min(70, Math.max(25, Number(localStorage.getItem(LLAVE_ANCHO)) || 42)); } catch { return 42; } };
+
 /**
- * Chat interno del equipo (20-dic-2026): #general, canales por área o tema y mensajes directos. Solo vive en
+ * Chat interno del equipo (20-dic-2026): #general, canales por área, tema o tarea y mensajes directos. Solo vive en
  * las rutas de staff y se carga en diferido; la seguridad real está en la base (ver `datos.ts`).
- * A la izquierda los canales y las personas; a la derecha la conversación. En celular, una cosa a la vez.
+ *
+ * A la izquierda los canales y las personas; a la derecha el canal, que se ve de tres maneras (`?vista=`): el chat,
+ * su documento, o los dos lado a lado. En celular, una cosa a la vez.
  */
 export default function ChatEquipo() {
   const yo = useSesion().email?.toLowerCase() ?? null;
@@ -39,25 +39,67 @@ export default function ChatEquipo() {
   const { canales, error, recargar } = useCanales();
   const [params, setParams] = useSearchParams();
   const pedido = params.get("c");
-  const [creando, setCreando] = useState(false);
+  const angosta = useAngosta();
+  const [dialogo, setDialogo] = useState<"crear" | "renombrar" | "eliminar" | null>(null);
   const [aviso, setAviso] = useState("");
-  // Estable: el Modal reenfoca su primer campo cada vez que cambia `onCerrar`, y esta página se vuelve a
+  const [irA, setIrA] = useState<string | null>(params.get("m"));
+  // Estables: el Modal reenfoca su primer campo cada vez que cambia `onCerrar`, y esta página se vuelve a
   // pintar con cada aviso de Realtime.
-  const cerrarCrear = useCallback(() => setCreando(false), []);
+  const cerrarDialogo = useCallback(() => setDialogo(null), []);
+  const llego = useCallback(() => setIrA(null), []);
+
+  // Fotos que quedaron a medio borrar la última vez (se cerró la pestaña, se cortó internet).
+  useEffect(() => { void limpiarFotos(); }, []);
 
   const persona = (email: string | null) => (email ? equipo.find((p) => p.email === email) : undefined);
-  const publicos = (canales ?? []).filter((k) => k.tipo === "canal");
+  const grupos = useMemo(() => {
+    const de = (f: (k: Canal) => boolean) => (canales ?? []).filter((k) => k.tipo === "canal" && f(k));
+    return {
+      equipo: de((k) => k.visibilidad === "equipo"),
+      privados: de((k) => k.visibilidad === "privado" && !k.archivado_en),
+      archivados: de((k) => !!k.archivado_en),
+    };
+  }, [canales]);
   const directos = useMemo(() => new Map((canales ?? []).filter((k) => k.tipo === "directo").map((k) => [k.con_email, k])), [canales]);
   const companeros = equipo.filter((p) => p.email !== yo).sort((a, b) => a.completo.localeCompare(b.completo, "es"));
   // Sin canal elegido, en escritorio se abre #general.
-  const general = publicos.find((k) => k.nombre === "general") ?? null;
+  const general = grupos.equipo.find((k) => k.es_base) ?? null;
   const actual = (canales ?? []).find((k) => k.id === pedido) ?? (pedido ? null : general);
 
-  const abrir = (id: string | null) => {
-    const p = new URLSearchParams(params);
-    if (id) p.set("c", id); else p.delete("c");
-    setParams(p, { replace: true });
-  };
+  const pedida = params.get("vista");
+  let vista: Vista = actual && tieneDocumento(actual) && (pedida === "documento" || pedida === "dividido") ? pedida : "chat";
+  if (angosta && vista === "dividido") vista = "documento";
+
+  const abrir = useCallback((id: string | null, v: Vista = "chat") => {
+    setParams((antes) => {
+      const p = new URLSearchParams(antes);
+      p.delete("m");
+      if (id) p.set("c", id); else p.delete("c");
+      if (v === "chat") p.delete("vista"); else p.set("vista", v);
+      return p;
+    }, { replace: true });
+  }, [setParams]);
+
+  // El canal abierto ya no está en mi lista: lo eliminaron, o dejé de participar en la tarea.
+  const perdido = canales !== null && pedido !== null && !canales.some((k) => k.id === pedido);
+  const vistos = useRef(new Set<string>());
+  useEffect(() => { canales?.forEach((k) => vistos.current.add(k.id)); }, [canales]);
+  useEffect(() => {
+    if (!perdido) return;
+    setAviso(vistos.current.has(pedido!) ? "Ese canal ya no está disponible para ti. Te llevamos a #general." : "No tienes acceso a ese canal, o ya no existe.");
+    setDialogo(null);
+    abrir(null);
+  }, [perdido, pedido, abrir]);
+  useEffect(() => {
+    if (!aviso) return;
+    const t = window.setTimeout(() => setAviso(""), 7000);
+    return () => window.clearTimeout(t);
+  }, [aviso]);
+
+  // Si el chat vuelve a verse en la página, el panel flotante del mismo canal sobra. Depende solo de lo que se ve
+  // acá: al desprender, el panel se abre un instante antes de que cambie la vista.
+  const aLaVista = actual && vista !== "documento" && tieneDocumento(actual) ? actual.id : null;
+  useEffect(() => { if (aLaVista) cerrarFlotanteDe(aLaVista); }, [aLaVista]);
 
   async function abrirCon(p: Persona) {
     const ya = directos.get(p.email);
@@ -72,303 +114,142 @@ export default function ChatEquipo() {
     }
   }
 
-  const titulo = (k: Canal) => (k.tipo === "canal" ? `# ${k.nombre}` : persona(k.con_email)?.completo ?? k.con_email ?? "Directo");
-  const subtitulo = (k: Canal) => (k.tipo === "canal" ? k.descripcion ?? "Canal del equipo" : `${cargoDe(persona(k.con_email)?.completo)} · Mensaje directo`);
+  const titulo = (k: Canal) => (k.tipo === "canal" ? nombreVisible(k) : persona(k.con_email)?.completo ?? k.con_email ?? "Directo");
+  const subtitulo = (k: Canal) => {
+    if (k.tipo === "directo") return `${cargoDe(persona(k.con_email)?.completo)} · Mensaje directo`;
+    if (k.visibilidad === "equipo") return k.descripcion ?? "Canal del equipo";
+    const quienes = `Privado · ${k.personas?.length ?? 0} ${k.personas?.length === 1 ? "persona" : "personas"}`;
+    return `${k.es_automatico ? "Tarea · " : ""}${quienes}${k.archivado_en ? " · Solo lectura" : k.descripcion ? ` · ${k.descripcion}` : ""}`;
+  };
   const previa = (k: Canal) => {
     if (!k.ultimo_texto) return <i>Sin mensajes</i>;
+    if (k.ultimo_autor === SISTEMA) return k.ultimo_texto;
     const quien = k.ultimo_autor === yo ? "Tú" : persona(k.ultimo_autor)?.nombre ?? k.ultimo_autor?.split("@")[0];
     return <>{k.tipo === "canal" || k.ultimo_autor === yo ? `${quien}: ` : ""}{textoPlano(k.ultimo_texto, equipo)}</>;
   };
+  const icono = (k: Canal) => (k.es_automatico ? Ico.plan({ t: 17 }) : k.visibilidad === "privado" ? Ico.candado({ t: 16 }) : "#");
+  const meta = (k: Canal | undefined) => (
+    <span className="chat-conv-meta"><small>{cuando(k?.ultimo_en ?? null)}</small>
+      {k && k.sin_leer > 0 && <em className={k.menciones > 0 ? "mencion" : ""} title={k.menciones > 0 ? `${k.menciones} te mencionan` : `${k.sin_leer} sin leer`}>{k.menciones > 0 ? "@" : ""}{k.sin_leer > 99 ? "99+" : k.sin_leer}</em>}</span>
+  );
+  const fila = (k: Canal) => (
+    <li key={k.id}>
+      <button className={`chat-conv${k.id === actual?.id ? " on" : ""}${k.sin_leer ? " nuevo" : ""}`} onClick={() => abrir(k.id)} aria-current={k.id === actual?.id || undefined}>
+        <span className="chat-av eq-av-canal" aria-hidden="true">{icono(k)}</span>
+        <span className="chat-conv-txt"><b title={k.titulo ?? undefined}>{k.titulo ?? k.nombre}</b><small>{previa(k)}</small></span>
+        {meta(k)}
+      </button>
+    </li>
+  );
+
+  /** Saltar a un mensaje desde el documento: si el chat no está a la vista, se abre al lado (o encima, en celular). */
+  function irAMensaje(id: string) {
+    if (vista === "documento") { abrir(actual!.id, angosta ? "chat" : "dividido"); }
+    setIrA(id);
+  }
+
+  const avatar = actual?.tipo === "directo" && actual.con_email
+    ? <Avatar email={actual.con_email} persona={persona(actual.con_email)} />
+    : actual && <span className="chat-av eq-av-canal" aria-hidden="true">{icono(actual)}</span>;
+  const conDocumento = vista !== "chat";
+  const cabecera = actual && (
+    <CabeceraCanal canal={actual} titulo={titulo(actual)} subtitulo={subtitulo(actual)} avatar={avatar} vista={vista} onVista={(v) => abrir(actual.id, v)}
+      onDesprender={() => { ponerFlotante(actual.id); if (tieneDocumento(actual)) abrir(actual.id, "documento"); }}
+      onRenombrar={() => setDialogo("renombrar")} onEliminar={() => setDialogo("eliminar")}
+      volver={<button type="button" className={`btn chico${conDocumento ? "" : " solo-movil"}`} onClick={() => abrir(conDocumento && !angosta ? actual.id : null)}>← Canales</button>} />
+  );
 
   return (
     <>
       <div className="barra"><h1>Chat del equipo</h1></div>
-      <div className={`cuerpo chat-bandeja eq-chat${pedido ? " con-chat" : ""}`}>
-        <div className="chat-lado" role="navigation" aria-label="Canales del equipo">
-          <div className="chat-convs">
-            <p className="eq-seccion">
-              <span>Canales</span>
-              <button type="button" className="eq-nuevo" onClick={() => setCreando(true)} title="Crear canal" aria-label="Crear canal">{Ico.mas({ t: 14 })}</button>
-            </p>
-            <ul>
-              {canales === null ? <li className="chat-vacio-lado">Cargando…</li> : publicos.map((k) => (
-                <li key={k.id}>
-                  <button className={`chat-conv${k.id === actual?.id ? " on" : ""}${k.sin_leer ? " nuevo" : ""}`} onClick={() => abrir(k.id)}>
-                    <span className="chat-av eq-av-canal" aria-hidden="true">#</span>
-                    <span className="chat-conv-txt"><b>{k.nombre}</b><small>{previa(k)}</small></span>
-                    <span className="chat-conv-meta"><small>{cuando(k.ultimo_en)}</small>{k.sin_leer > 0 && <em className={k.menciones > 0 ? "mencion" : ""} title={k.menciones > 0 ? `${k.menciones} te mencionan` : undefined}>{k.menciones > 0 ? "@" : ""}{k.sin_leer > 99 ? "99+" : k.sin_leer}</em>}</span>
-                  </button>
-                </li>
-              ))}
-            </ul>
+      {aviso && <p className="eq-aviso" role="status">{aviso}<button type="button" onClick={() => setAviso("")} aria-label="Cerrar aviso">{Ico.cerrar({ t: 12 })}</button></p>}
+      <div className={`cuerpo chat-bandeja eq-chat${pedido ? " con-chat" : ""}${conDocumento ? " con-doc" : ""}`}>
+        {!conDocumento && (
+          <div className="chat-lado" role="navigation" aria-label="Canales del equipo">
+            <div className="chat-convs">
+              <p className="eq-seccion">
+                <span>Canales</span>
+                <button type="button" className="eq-nuevo" onClick={() => setDialogo("crear")} title="Crear canal" aria-label="Crear canal">{Ico.mas({ t: 14 })}</button>
+              </p>
+              <ul>{canales === null ? <li className="chat-vacio-lado">Cargando…</li> : grupos.equipo.map(fila)}</ul>
 
-            <p className="eq-seccion"><span>Mensajes directos</span></p>
-            <ul>
-              {companeros.length === 0 ? <li className="chat-vacio-lado">Cargando…</li> : companeros.map((p) => {
-                const k = directos.get(p.email);
-                return (
-                  <li key={p.email}>
-                    <button className={`chat-conv${k && k.id === actual?.id ? " on" : ""}${k?.sin_leer ? " nuevo" : ""}`} onClick={() => void abrirCon(p)}>
-                      <Avatar email={p.email} persona={p} />
-                      <span className="chat-conv-txt"><b>{p.completo}</b><small>{k ? previa(k) : cargoDe(p.completo)}</small></span>
-                      <span className="chat-conv-meta"><small>{cuando(k?.ultimo_en ?? null)}</small>{k && k.sin_leer > 0 && <em className={k.menciones > 0 ? "mencion" : ""} title={k.menciones > 0 ? `${k.menciones} te mencionan` : undefined}>{k.menciones > 0 ? "@" : ""}{k.sin_leer > 99 ? "99+" : k.sin_leer}</em>}</span>
-                    </button>
-                  </li>
-                );
-              })}
-            </ul>
+              {grupos.privados.length > 0 && <>
+                <p className="eq-seccion"><span>Tareas y privados</span></p>
+                <ul>{grupos.privados.map(fila)}</ul>
+              </>}
+
+              <p className="eq-seccion"><span>Mensajes directos</span></p>
+              <ul>
+                {companeros.length === 0 ? <li className="chat-vacio-lado">Cargando…</li> : companeros.map((p) => {
+                  const k = directos.get(p.email);
+                  return (
+                    <li key={p.email}>
+                      <button className={`chat-conv${k && k.id === actual?.id ? " on" : ""}${k?.sin_leer ? " nuevo" : ""}`} onClick={() => void abrirCon(p)}>
+                        <Avatar email={p.email} persona={p} />
+                        <span className="chat-conv-txt"><b>{p.completo}</b><small>{k ? previa(k) : cargoDe(p.completo)}</small></span>
+                        {meta(k)}
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+
+              {grupos.archivados.length > 0 && (
+                <details className="eq-archivo" open={actual?.archivado_en ? true : undefined}>
+                  <summary className="eq-seccion"><span>Archivados ({grupos.archivados.length})</span></summary>
+                  <ul>{grupos.archivados.map(fila)}</ul>
+                </details>
+              )}
+            </div>
+            {error && <p className="aviso-error eq-error">{error}</p>}
           </div>
-          {(error || aviso) && <p className="aviso-error eq-error">{error || aviso}</p>}
-        </div>
+        )}
 
-        <section className="chat-zona">
-          {actual && yo ? (
-            <Conversacion key={actual.id} canal={actual} yo={yo} equipo={equipo} titulo={titulo(actual)} subtitulo={subtitulo(actual)}
-              avatar={actual.tipo === "directo" && actual.con_email ? <Avatar email={actual.con_email} persona={persona(actual.con_email)} /> : <span className="chat-av eq-av-canal" aria-hidden="true">#</span>}
-              volver={<button className="btn chico solo-movil" onClick={() => abrir(null)}>← Canales</button>} />
-          ) : (
-            <div className="chat-elige">{Ico.chat({ t: 30 })}<b>Elige un canal o una persona</b><small>Solo el equipo ve este chat. Los clientes no tienen acceso.</small></div>
-          )}
-        </section>
+        {actual && yo ? (
+          conDocumento
+            ? <Dividido chat={vista === "dividido"}
+                documento={<Documento key={`doc-${actual.id}`} canal={actual} yo={yo} equipo={equipo} cabecera={cabecera} onIrAMensaje={irAMensaje} />}
+                conversacion={vista === "dividido" && <Conversacion key={`chat-${actual.id}`} canal={actual} yo={yo} equipo={equipo} irA={irA} alLlegar={llego} enfocar={false} cabecera={
+                  <header className="chat-cab eq-cab-chat"><div><b>Chat del canal</b></div>
+                    <span className="chat-cab-acc">
+                      <button type="button" className="eq-boton" onClick={() => { ponerFlotante(actual.id); abrir(actual.id, "documento"); }} title="Desprender el chat" aria-label="Desprender el chat">{Ico.expandir({ t: 15 })}</button>
+                      <button type="button" className="eq-boton" onClick={() => abrir(actual.id, "documento")} title="Ocultar el chat" aria-label="Ocultar el chat">{Ico.cerrar({ t: 14 })}</button>
+                    </span>
+                  </header>} />} />
+            : <section className="chat-zona"><Conversacion key={actual.id} canal={actual} yo={yo} equipo={equipo} irA={irA} alLlegar={llego} cabecera={cabecera} /></section>
+        ) : (
+          <section className="chat-zona"><div className="chat-elige">{Ico.chat({ t: 30 })}<b>{canales === null ? "Cargando…" : "Elige un canal o una persona"}</b><small>Solo el equipo ve este chat. Los clientes no tienen acceso.</small></div></section>
+        )}
       </div>
 
-      {creando && <CrearCanal onCerrar={cerrarCrear} onCreado={async (id) => { setCreando(false); await recargar(); abrir(id); }} />}
+      {dialogo === "crear" && yo && <CrearCanal equipo={equipo} yo={yo} onCerrar={cerrarDialogo} onCreado={async (id) => { setDialogo(null); await recargar(); abrir(id); }} />}
+      {dialogo === "renombrar" && actual && <RenombrarCanal canal={actual} onCerrar={cerrarDialogo} onListo={() => { setDialogo(null); void recargar(); }} />}
+      {dialogo === "eliminar" && actual && <EliminarCanal canal={actual} onCerrar={cerrarDialogo} onListo={() => { setAviso(`Se eliminó #${actual.nombre}.`); setDialogo(null); abrir(null); void recargar(); }} />}
     </>
   );
 }
 
-/** Normaliza para buscar en el selector de `@`: sin tildes y en minúscula. */
-const sinTildes = (t: string) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
-
-function Conversacion({ canal, yo, equipo, titulo, subtitulo, avatar, volver }: {
-  canal: Canal; yo: string; equipo: Persona[]; titulo: string; subtitulo: string; avatar: React.ReactNode; volver: React.ReactNode;
-}) {
-  const c = useConversacionEquipo(canal.id, yo);
-  const [texto, setTexto] = useState("");
-  const [imagen, setImagen] = useState<File | null>(null);
-  const [respondiendo, setRespondiendo] = useState<MensajeEquipo | null>(null);
-  const [arrastrando, setArrastrando] = useState(false);
-  const [enviando, setEnviando] = useState(false);
-  const [resaltado, setResaltado] = useState<string | null>(null);
-  const [visor, setVisor] = useState<string | null>(null);
-  const [aviso, setAviso] = useState("");
-  // El `@`: qué se está escribiendo tras el arroba y cuál de la lista está marcada.
-  const [buscaArroba, setBuscaArroba] = useState<string | null>(null);
-  const [marcada, setMarcada] = useState(0);
-  // Etiquetas insertadas en este borrador: en el cuadro se lee «@Nombre», y al enviar se cambia por
-  // `<@correo>`, que es como la base guarda una mención (ver `texto.tsx`).
-  const etiquetas = useRef<{ etiqueta: string; email: string }[]>([]);
-  const lista = useRef<HTMLDivElement>(null);
-  const caja = useRef<HTMLTextAreaElement>(null);
-  const archivo = useRef<HTMLInputElement>(null);
-  const alFondo = useRef(true);
-  const quitarResaltado = useRef<number | undefined>(undefined);
-
-  useLayoutEffect(() => {
-    const l = lista.current; if (!l) return;
-    if (alFondo.current) l.scrollTop = l.scrollHeight;
-  }, [c.mensajes]);
-  useEffect(() => { caja.current?.focus(); }, []);
-  // La vista previa del adjunto es un objeto en memoria: se deriva del archivo y se suelta al cambiarlo.
-  const previa = useMemo(() => (imagen ? URL.createObjectURL(imagen) : null), [imagen]);
-  useEffect(() => () => { if (previa) URL.revokeObjectURL(previa); }, [previa]);
-  useEffect(() => () => window.clearTimeout(quitarResaltado.current), []);
-
-  const candidatos = useMemo(() => {
-    if (buscaArroba === null) return [];
-    const q = sinTildes(buscaArroba);
-    return equipo.filter((p) => !q || sinTildes(p.completo).includes(q) || sinTildes(p.apodo ?? "").includes(q)).slice(0, 6);
-  }, [buscaArroba, equipo]);
-
-  function adjuntar(f: File | null | undefined) {
-    if (!f) return;
-    const mal = revisarImagen(f);
-    if (mal) { setAviso(mal); return; }
-    setAviso(""); setImagen(f);
-  }
-
-  /** Mira lo escrito hasta el cursor: si viene un `@palabra`, abre el selector. */
-  function revisarArroba(el: HTMLTextAreaElement) {
-    const hasta = el.value.slice(0, el.selectionStart ?? 0);
-    const m = /(?:^|\s)@([^\s@]{0,30})$/.exec(hasta);
-    setBuscaArroba(m ? m[1] : null);
-    setMarcada(0);
-  }
-
-  function elegirMencion(p: Persona) {
-    const el = caja.current; if (!el) return;
-    const pos = el.selectionStart ?? el.value.length;
-    const antes = el.value.slice(0, pos).replace(/@[^\s@]{0,30}$/, "");
-    const etiqueta = `@${p.completo}`;
-    const nuevo = `${antes}${etiqueta} ${el.value.slice(pos)}`;
-    if (!etiquetas.current.some((e) => e.email === p.email)) etiquetas.current.push({ etiqueta, email: p.email });
-    setTexto(nuevo);
-    setBuscaArroba(null);
-    requestAnimationFrame(() => {
-      el.focus();
-      const cursor = antes.length + etiqueta.length + 1;
-      el.setSelectionRange(cursor, cursor);
-    });
-  }
-
-  function irACita(id: string) {
-    const el = document.getElementById(`eq-msg-${id}`);
-    if (!el) { setAviso("Ese mensaje no está cargado en esta parte del historial."); return; }
-    alFondo.current = false;
-    el.scrollIntoView({ block: "center", behavior: "smooth" });
-    setResaltado(id);
-    window.clearTimeout(quitarResaltado.current);
-    quitarResaltado.current = window.setTimeout(() => setResaltado(null), 1600);
-  }
-
-  async function mandar() {
-    if (enviando || (!texto.trim() && !imagen)) return;
-    setEnviando(true); alFondo.current = true;
-    // Las menciones se guardan como `<@correo>`; las más largas primero, para que «@Ana María» no la
-    // parta en dos una etiqueta «@Ana».
-    let t = texto;
-    for (const e of [...etiquetas.current].sort((a, b) => b.etiqueta.length - a.etiqueta.length)) {
-      t = t.split(e.etiqueta).join(`<@${e.email}>`);
-    }
-    const img = imagen, resp = respondiendo;
-    setTexto(""); setImagen(null); setRespondiendo(null); setBuscaArroba(null); setAviso("");
-    etiquetas.current = [];
-    if (caja.current) caja.current.style.height = "auto";
-    await c.enviar(t, img, resp);
-    setEnviando(false);
-    caja.current?.focus();
-  }
-
-  const persona = (email: string) => equipo.find((p) => p.email === email);
-  const ms = c.mensajes ?? [];
-  let diaPrevio = "";
+/** Documento a la izquierda y chat a la derecha, con una barra para repartir el ancho (también con las flechas). */
+function Dividido({ chat, documento, conversacion }: { chat: boolean; documento: React.ReactNode; conversacion: React.ReactNode }) {
+  const caja = useRef<HTMLElement>(null);
+  const moviendo = useRef(false);
+  const [ancho, setAncho] = useState(anchoGuardado);
+  const fijar = (n: number) => {
+    const v = Math.round(Math.min(70, Math.max(25, n)));
+    setAncho(v);
+    try { localStorage.setItem(LLAVE_ANCHO, String(v)); } catch { /* no importa */ }
+  };
   return (
-    <div className={`chat eq-conversacion${arrastrando ? " soltar" : ""}`}
-      onDragOver={(e) => { if (e.dataTransfer.types.includes("Files")) { e.preventDefault(); setArrastrando(true); } }}
-      onDragLeave={(e) => { if (e.currentTarget === e.target) setArrastrando(false); }}
-      onDrop={(e) => { e.preventDefault(); setArrastrando(false); adjuntar(e.dataTransfer.files?.[0]); }}>
-      <header className="chat-cab">
-        {avatar}
-        <div><b>{titulo}</b><small>{subtitulo}</small></div>
-        <span className="chat-cab-acc">{volver}</span>
-      </header>
-
-      <div className="chat-lista" ref={lista} onScroll={(e) => { const l = e.currentTarget; alFondo.current = l.scrollHeight - l.scrollTop - l.clientHeight < 80; }}>
-        {c.mensajes === null ? <p className="chat-vacio">Cargando…</p> : ms.length === 0 ? (
-          <div className="chat-vacio">
-            <span>{Ico.chat({ t: 26 })}</span>
-            <b>{canal.tipo === "canal" ? `Todavía no hay mensajes en #${canal.nombre}` : "Todavía no se han escrito"}</b>
-            <small>Escribe el primero. Enter envía; Shift + Enter baja de línea.</small>
-          </div>
-        ) : ms.map((m) => {
-          const d = dia(m.creado_en); const sep = d !== diaPrevio; diaPrevio = d;
-          return (
-            <div key={m.id} className="chat-bloque">
-              {sep && <p className="chat-dia"><span>{d}</span></p>}
-              <Mensaje m={m} persona={persona(m.autor_email)} equipo={equipo} yo={yo}
-                onResponder={(x) => { setRespondiendo(x); caja.current?.focus(); }}
-                onIrACita={irACita} onAmpliar={setVisor} resaltado={resaltado === m.id} />
-            </div>
-          );
-        })}
-      </div>
-
-      {(c.error || aviso) && <p className="aviso-error chat-error">{c.error || aviso}</p>}
-
-      {respondiendo && (
-        <div className="eq-respondiendo">
-          {Ico.volver({ t: 14 })}
-          <span>Respondiendo a <b>{persona(respondiendo.autor_email)?.completo ?? respondiendo.autor_email.split("@")[0]}</b>
-            {respondiendo.texto ? <i>{textoPlano(respondiendo.texto, equipo).slice(0, 60)}</i> : <i>[Imagen]</i>}
-          </span>
-          <button type="button" onClick={() => setRespondiendo(null)} aria-label="Cancelar respuesta">{Ico.cerrar({ t: 13 })}</button>
-        </div>
+    <section ref={caja} className={`eq-dividido${chat ? " con-lado" : ""}`} style={chat ? { gridTemplateColumns: `minmax(0, ${100 - ancho}fr) 14px minmax(0, ${ancho}fr)` } : undefined}>
+      {documento}
+      {chat && (
+        <div className="eq-barra" role="separator" aria-orientation="vertical" aria-label="Ancho del chat" aria-valuenow={ancho} aria-valuemin={25} aria-valuemax={70} tabIndex={0}
+          onPointerDown={(e) => { e.preventDefault(); e.currentTarget.setPointerCapture(e.pointerId); moviendo.current = true; }}
+          onPointerMove={(e) => { const r = caja.current?.getBoundingClientRect(); if (moviendo.current && r) fijar(((r.right - e.clientX) / r.width) * 100); }}
+          onPointerUp={() => { moviendo.current = false; }} onPointerCancel={() => { moviendo.current = false; }}
+          onKeyDown={(e) => { if (e.key === "ArrowLeft") fijar(ancho + 3); if (e.key === "ArrowRight") fijar(ancho - 3); }} />
       )}
-
-      {previa && (
-        <div className="eq-previa-foto">
-          <img src={previa} alt="" />
-          <span>{imagen?.name}</span>
-          <button type="button" onClick={() => setImagen(null)} aria-label="Quitar la foto">{Ico.cerrar({ t: 13 })}</button>
-        </div>
-      )}
-
-      <form className="chat-escribir eq-escribir" onSubmit={(e) => { e.preventDefault(); void mandar(); }}>
-        {buscaArroba !== null && candidatos.length > 0 && (
-          <ul className="eq-arrobas" role="listbox" aria-label="Mencionar a alguien del equipo">
-            {candidatos.map((p, i) => (
-              <li key={p.email}>
-                <button type="button" className={i === marcada ? "on" : ""} onMouseEnter={() => setMarcada(i)}
-                  onMouseDown={(e) => { e.preventDefault(); elegirMencion(p); }} role="option" aria-selected={i === marcada}>
-                  <Avatar email={p.email} persona={p} mini />
-                  <b>{p.completo}</b><small>{cargoDe(p.completo)}</small>
-                </button>
-              </li>
-            ))}
-          </ul>
-        )}
-        <button type="button" className="chat-clip" onClick={() => archivo.current?.click()} title="Adjuntar una foto" aria-label="Adjuntar una foto">{Ico.subir({ t: 18 })}</button>
-        <input ref={archivo} type="file" hidden accept={TIPOS_IMAGEN.join(",")}
-          onChange={(e) => { adjuntar(e.target.files?.[0]); e.target.value = ""; }} />
-        <textarea ref={caja} rows={1} value={texto} maxLength={4000}
-          placeholder={canal.tipo === "canal" ? `Escribe en #${canal.nombre}…` : `Escríbele a ${titulo.split(" ")[0]}…`}
-          onChange={(e) => {
-            setTexto(e.target.value);
-            revisarArroba(e.currentTarget);
-            const t = e.currentTarget; t.style.height = "auto"; t.style.height = Math.min(t.scrollHeight, 160) + "px";
-          }}
-          onClick={(e) => revisarArroba(e.currentTarget)}
-          onKeyDown={(e) => {
-            const abierto = buscaArroba !== null && candidatos.length > 0;
-            if (abierto) {
-              if (e.key === "ArrowDown") { e.preventDefault(); setMarcada((i) => (i + 1) % candidatos.length); return; }
-              if (e.key === "ArrowUp") { e.preventDefault(); setMarcada((i) => (i - 1 + candidatos.length) % candidatos.length); return; }
-              if (e.key === "Enter" || e.key === "Tab") { e.preventDefault(); elegirMencion(candidatos[marcada]); return; }
-              if (e.key === "Escape") { e.preventDefault(); setBuscaArroba(null); return; }
-            }
-            if (e.key === "Escape" && respondiendo) { e.preventDefault(); setRespondiendo(null); return; }
-            if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); void mandar(); }
-          }}
-          onPaste={(e) => { const f = [...e.clipboardData.files][0]; if (f) { e.preventDefault(); adjuntar(f); } }} />
-        <button className="chat-enviar" disabled={enviando || (!texto.trim() && !imagen)} aria-label="Enviar">{Ico.enviar({ t: 18 })}</button>
-      </form>
-
-      {arrastrando && <div className="chat-soltar">Suelta la foto para adjuntarla</div>}
-      {visor && <Lightbox url={visor} onCerrar={() => setVisor(null)} />}
-    </div>
-  );
-}
-
-function CrearCanal({ onCerrar, onCreado }: { onCerrar: () => void; onCreado: (id: string) => void }) {
-  const [nombre, setNombre] = useState("");
-  const [descripcion, setDescripcion] = useState("");
-  const [error, setError] = useState("");
-  const [trabajando, setTrabajando] = useState(false);
-  const limpio = nombreCanal(nombre);
-
-  async function guardar() {
-    if (!limpio || trabajando) return;
-    setTrabajando(true); setError("");
-    try { onCreado(await crearCanal(limpio, descripcion.trim().slice(0, 200))); }
-    catch (e) { setError((e as Error).message); setTrabajando(false); }
-  }
-
-  return (
-    <Modal tamano="sm" titulo="Nuevo canal" subtitulo="Para un área o un tema de trabajo. Lo ve todo el equipo." onCerrar={onCerrar}
-      pie={<>
-        <button type="button" className="btn" onClick={onCerrar}>Cancelar</button>
-        <button type="submit" form="eq-crear-canal" className="btn solido" disabled={!limpio || trabajando}>{trabajando ? "Creando…" : "Crear canal"}</button>
-      </>}>
-      <form id="eq-crear-canal" onSubmit={(e) => { e.preventDefault(); void guardar(); }}>
-        <label className="dlg-campo"><span>Nombre</span>
-          <input autoFocus value={nombre} onChange={(e) => setNombre(e.target.value)} placeholder="ventas, soporte-sites, diseño…" maxLength={60} />
-        </label>
-        {nombre && <p className="eq-previa">Quedará como <b>#{limpio || "…"}</b></p>}
-        <label className="dlg-campo"><span>Descripción (opcional)</span>
-          <input value={descripcion} onChange={(e) => setDescripcion(e.target.value)} placeholder="De qué se habla acá" maxLength={200} />
-        </label>
-        {error && <p className="aviso-error">{error}</p>}
-      </form>
-    </Modal>
+      {conversacion}
+    </section>
   );
 }

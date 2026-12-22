@@ -77,6 +77,7 @@ const ServiciosCotizador = lazy(() => import("./cotizador/Servicios").then((m) =
 // este código. Igual la barrera real está en la base: sus funciones responden 403 a quien no es del equipo.
 const ChatEquipo = lazy(() => import("./equipo-chat/ChatEquipo"));
 const ContadorEquipo = lazy(() => import("./equipo-chat/Contador"));
+const ChatFlotante = lazy(() => import("./equipo-chat/ChatFlotante"));
 
 const cargando = <div className="cuerpo"><p className="vacio">Cargando…</p></div>;
 const dif = (n: React.ReactNode) => <Suspense fallback={cargando}>{n}</Suspense>;
@@ -207,6 +208,8 @@ function Marco({
       </main>
       {buscador && <BuscadorGlobal grupos={menu} />}
       {buscador && <Suspense fallback={null}><ContadorEquipo onCambio={setEquipoChat} /></Suspense>}
+      {/* Chat desprendido: vive acá, y no en su página, para seguir abierto al navegar. Nunca se monta para un cliente. */}
+      {buscador && <Suspense fallback={null}><ChatFlotante /></Suspense>}
     </div>
   );
 }

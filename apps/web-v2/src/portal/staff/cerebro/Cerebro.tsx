@@ -5,6 +5,7 @@ import { Ico } from "../../disenio/iconos";
 import { Cajon } from "../../disenio/Dialogos";
 import { useConfirmacion } from "../../disenio/Confirmacion";
 import { Mapa } from "./Mapa";
+import { OrigenNota } from "../../equipo-chat/OrigenNota";
 import { Recientes } from "./Recientes";
 import { pedirEstadoCerebro } from "./estadoCerebro";
 import { type Borrador, type NotaCompleta, type NotaFila, type Resultado, CARPETAS, COLS, TIPOS, autoria, revisar, textoAutoria } from "./tipos";
@@ -77,6 +78,15 @@ export function Cerebro() {
     if (e || !data) { setError(e?.message ?? "Esa nota ya no existe."); return; }
     setAbierta(data as NotaCompleta);
   }
+
+  // Enlace directo a una nota (`?nota=ruta`), por ejemplo desde el chat del equipo.
+  const pedida = params.get("nota");
+  useEffect(() => {
+    if (!pedida) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    void abrir(pedida);
+    setParams((p) => { p.delete("nota"); return p; }, { replace: true });
+  }, [pedida, setParams]);
 
   const personas = useMemo(() => {
     const c = new Map<string, number>();
@@ -169,6 +179,7 @@ export function Cerebro() {
               : <>Subida por <strong>{autoria(abierta).creador ?? "—"}</strong> el {hace(abierta.creado_en)}.</>}
             {autoria(abierta).editor && <> Última edición: <strong>{autoria(abierta).editor}</strong>, {hace(abierta.actualizado_en)}.</>}
           </p>
+          <OrigenNota ruta={abierta.ruta} />
           <p className="rotulo-mini">{abierta.tipo} · fuente: {abierta.fuente} · verificado {abierta.fecha}</p>
           <pre className="cb-cuerpo">{abierta.cuerpo}</pre>
         </Cajon>

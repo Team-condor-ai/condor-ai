@@ -11,6 +11,7 @@ import {
 } from "../reenviarReunion";
 import type { Cliente, Reunion } from "../tipos";
 import { useEquipo } from "../personas";
+import { EnlaceDocumento } from "../../equipo-chat/EnlaceDocumento";
 
 type EstadoTarea = "por_hacer" | "en_curso" | "bloqueada" | "hecha";
 type Prioridad = "baja" | "media" | "alta" | "urgente";
@@ -1137,7 +1138,7 @@ function EditorTarea({
     } else guardado();
   }
   async function borrar() {
-    if (!tarea || !await confirmar("¿Eliminar esta tarea?", undefined, "Eliminar")) return;
+    if (!tarea || !await confirmar("¿Eliminar esta tarea?", "Si tiene canal en el chat del equipo, queda archivado con su historial.", "Eliminar")) return;
     await sb.from("tareas").delete().eq("id", tarea.id);
     guardado();
   }
@@ -1150,6 +1151,7 @@ function EditorTarea({
       >
         <header>
           <h2>{tarea ? "Editar tarea" : "Nueva tarea"}</h2>
+          {tarea && <EnlaceDocumento tareaId={tarea.id} />}
         </header>
         <div className="contenido">
           <label className="campo-lbl">

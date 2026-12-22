@@ -1,10 +1,11 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Ico } from "../disenio/iconos";
 import { iniciales, tono, type Persona } from "../staff/personas";
 import { cargoDe } from "./cargos";
-import { enlaceImagen, type MensajeEquipo } from "./datos";
-import { pintarTexto, textoPlano } from "./texto";
+import { enlaceImagen, LISTAS, SISTEMA, type Lista, type MensajeEquipo } from "./datos";
+import { Menu, type Opcion } from "./Menu";
+import { aEditar, aGuardar, pintarTexto, textoPlano, type Etiqueta } from "./texto";
 
 const hora = (iso: string) => new Date(iso).toLocaleTimeString("es-CL", { hour: "2-digit", minute: "2-digit" });
 const completa = (iso: string) => new Date(iso).toLocaleString("es-CL", { dateStyle: "full", timeStyle: "short" });
@@ -20,43 +21,97 @@ export function Avatar({ email, persona, chico, mini }: { email: string; persona
   );
 }
 
-/** La foto de un mensaje. El bucket es privado: se pide una URL firmada al momento de mostrarla. */
-function Foto({ m, onAmpliar }: { m: MensajeEquipo; onAmpliar: (url: string) => void }) {
-  const [firmada, setFirmada] = useState<string | null>(null);
+/**
+ * Una foto del bucket privado: la URL firmada se pide al mostrarla. Si el enlace venció antes de que el
+ * navegador la bajara (una galería larga que se deja abierta), se pide otro una vez.
+ */
+export function FotoPrivada({ ruta, vida, alt, className = "eq-foto", titulo, onAmpliar }: {
+  ruta: string; vida: number; alt: string; className?: string; titulo?: string; onAmpliar: (url: string) => void;
+}) {
+  const [url, setUrl] = useState<string | null>(null);
+  const [falla, setFalla] = useState(false);
+  const reintentada = useRef(false);
   useEffect(() => {
-    // Mientras sube, se ve la copia local; una vez guardada, se pide la URL firmada del bucket privado.
-    if (m.previaLocal || !m.imagen_ruta) return;
     let vivo = true;
-    void enlaceImagen(m.imagen_ruta).then((u) => { if (vivo) setFirmada(u); });
+    void enlaceImagen(ruta, vida).then((u) => { if (vivo) { setUrl(u); setFalla(!u); } });
     return () => { vivo = false; };
-  }, [m.imagen_ruta, m.previaLocal]);
-  const url = m.previaLocal ?? firmada;
+  }, [ruta, vida]);
 
-  if (!m.imagen_ruta && !m.previaLocal) return null;
-  if (!url) return <span className="eq-foto cargando" />;
+  async function otraVez() {
+    if (reintentada.current) { setFalla(true); return; }
+    reintentada.current = true;
+    const u = await enlaceImagen(ruta, vida, true);
+    setUrl(u); setFalla(!u);
+  }
+
+  if (falla) return <span className={`${className} sin-foto`}>Foto no disponible</span>;
+  if (!url) return <span className={`${className} cargando`} />;
   return (
-    <button type="button" className="eq-foto" onClick={() => onAmpliar(url)} title={`${m.imagen_nombre ?? "Foto"} · ${peso(m.imagen_bytes)}`}>
-      <img src={url} alt={m.imagen_nombre ?? "Foto"} loading="lazy" />
+    <button type="button" className={className} title={titulo} onClick={() => void enlaceImagen(ruta, vida).then((u) => onAmpliar(u ?? url))}>
+      <img src={url} alt={alt} loading="lazy" onError={() => void otraVez()} />
     </button>
   );
 }
 
 /** Visor ampliado. Esc o clic afuera lo cierran. */
-export function Lightbox({ url, onCerrar }: { url: string; onCerrar: () => void }) {
+export function Lightbox({ url, pie, onCerrar, onAntes, onDespues }: { url: string; pie?: React.ReactNode; onCerrar: () => void; onAntes?: () => void; onDespues?: () => void }) {
   useEffect(() => {
-    const t = (e: KeyboardEvent) => { if (e.key === "Escape") { e.stopPropagation(); onCerrar(); } };
+    const t = (e: KeyboardEvent) => {
+      if (e.key === "Escape") { e.stopPropagation(); onCerrar(); }
+      if (e.key === "ArrowLeft") onAntes?.();
+      if (e.key === "ArrowRight") onDespues?.();
+    };
     window.addEventListener("keydown", t);
     const html = document.documentElement; const antes = html.style.overflow; html.style.overflow = "hidden";
     return () => { window.removeEventListener("keydown", t); html.style.overflow = antes; };
-  }, [onCerrar]);
+  }, [onCerrar, onAntes, onDespues]);
   return createPortal(
-    <div className="eq-visor" onMouseDown={(e) => e.target === e.currentTarget && onCerrar()}>
+    <div className="eq-visor" role="dialog" aria-modal="true" aria-label="Foto ampliada" onMouseDown={(e) => e.target === e.currentTarget && onCerrar()}>
       <button type="button" className="eq-visor-x" onClick={onCerrar} aria-label="Cerrar">{Ico.cerrar({ t: 18 })}</button>
       <img src={url} alt="" />
+      {pie && <div className="eq-visor-pie">{pie}</div>}
+      {onAntes && <button type="button" className="eq-visor-x izq" onClick={onAntes} aria-label="Foto anterior">‹</button>}
+      {onDespues && <button type="button" className="eq-visor-x der" onClick={onDespues} aria-label="Foto siguiente">›</button>}
     </div>,
     document.body,
   );
 }
+
+/** El cuadro para editar un mensaje propio, en el mismo lugar del mensaje. */
+function Edicion({ m, equipo, onGuardar, onCancelar }: { m: MensajeEquipo; equipo: Persona[]; onGuardar: (t: string) => Promise<void>; onCancelar: () => void }) {
+  const [inicial] = useState(() => aEditar(m.texto ?? "", equipo));
+  const [texto, setTexto] = useState(inicial.texto);
+  const [guardando, setGuardando] = useState(false);
+  const etiquetas: Etiqueta[] = inicial.etiquetas;
+  const vacio = !texto.trim() && !m.imagen_ruta;
+  async function guardar() {
+    if (vacio || guardando) return;
+    setGuardando(true);
+    await onGuardar(aGuardar(texto, etiquetas));
+    setGuardando(false);
+  }
+  return (
+    <form className="eq-edicion" onSubmit={(e) => { e.preventDefault(); void guardar(); }}>
+      <textarea autoFocus value={texto} maxLength={4000} rows={Math.min(8, texto.split("\n").length + 1)} aria-label="Editar mensaje"
+        onChange={(e) => setTexto(e.target.value)}
+        onKeyDown={(e) => {
+          if (e.key === "Escape") { e.preventDefault(); onCancelar(); }
+          if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); void guardar(); }
+        }} />
+      <span><button type="button" className="btn chico" onClick={onCancelar}>Cancelar</button>
+        <button type="submit" className="btn chico solido" disabled={vacio || guardando}>{guardando ? "Guardando…" : "Guardar"}</button></span>
+    </form>
+  );
+}
+
+/** Lo que se puede hacer con un mensaje. Lo que no viene, no se ofrece. */
+export type AccionesMensaje = {
+  onResponder?: (m: MensajeEquipo) => void;
+  onEditar?: (m: MensajeEquipo, texto: string) => Promise<void>;
+  onEliminar: (m: MensajeEquipo) => void;
+  onADocumento?: (m: MensajeEquipo, lista: Lista) => void;
+  onAlCerebro: (m: MensajeEquipo) => void;
+};
 
 /**
  * Una fila del chat del equipo (21-dic-2026): avatar, nombre, cargo, hora y el mensaje.
@@ -65,19 +120,33 @@ export function Lightbox({ url, onCerrar }: { url: string; onCerrar: () => void 
  * avatar por una línea curva (`.eq-cita-linea`), al estilo de Discord. Al hacer clic, la lista salta al
  * mensaje original y lo resalta un momento.
  */
-export function Mensaje({ m, persona, equipo, yo, onResponder, onIrACita, onAmpliar, resaltado }: {
+export function Mensaje({ m, persona, equipo, yo, vida, acciones, onIrACita, onAmpliar, resaltado }: {
   m: MensajeEquipo;
   persona?: Persona;
   equipo: Persona[];
   yo: string;
-  onResponder: (m: MensajeEquipo) => void;
+  /** Segundos que vale el enlace a una foto de este canal. */
+  vida: number;
+  acciones: AccionesMensaje;
   onIrACita: (id: string) => void;
   onAmpliar: (url: string) => void;
   resaltado: boolean;
 }) {
+  const [editando, setEditando] = useState(false);
+  if (m.autor_email === SISTEMA) return <p className="eq-sistema" id={`eq-msg-${m.id}`}>{m.texto}<time dateTime={m.creado_en} title={completa(m.creado_en)}>{hora(m.creado_en)}</time></p>;
+
   const mio = m.autor_email === yo;
+  const eliminado = m.eliminado_en !== null;
   const meMenciona = m.menciones?.includes(yo) ?? false;
   const citaPersona = m.cita_autor ? equipo.find((p) => p.email === m.cita_autor) : undefined;
+  const { onEditar, onADocumento } = acciones;
+
+  const opciones: Opcion[] = [
+    ...(onADocumento ? [{ rotulo: "Enviar a documento" }, ...LISTAS.map((l) => ({ texto: l.texto, icono: Ico.plan({ t: 15 }), hacer: () => onADocumento(m, l.id) })), { rotulo: "Mensaje" }] : []),
+    { texto: "Registrar en el cerebro", icono: Ico.memoria({ t: 15 }), hacer: () => acciones.onAlCerebro(m) },
+    ...(mio && onEditar ? [{ texto: "Editar", icono: Ico.editar({ t: 15 }), hacer: () => setEditando(true) }] : []),
+    ...(mio ? [{ texto: "Eliminar", icono: Ico.eliminar({ t: 15 }), hacer: () => acciones.onEliminar(m), peligro: true }] : []),
+  ];
 
   return (
     <div id={`eq-msg-${m.id}`}
@@ -91,7 +160,7 @@ export function Mensaje({ m, persona, equipo, yo, onResponder, onIrACita, onAmpl
                 <Avatar email={m.cita_autor} persona={citaPersona} mini />
                 <b>{citaPersona?.completo ?? m.cita_autor.split("@")[0]}</b>
                 <span className="eq-cita-txt">
-                  {m.cita_texto ? textoPlano(m.cita_texto, equipo) : m.cita_tiene_imagen ? "[Imagen]" : ""}
+                  {m.cita_texto ? textoPlano(m.cita_texto, equipo) : m.cita_tiene_imagen ? "[Imagen]" : "Mensaje eliminado"}
                   {m.cita_texto && m.cita_tiene_imagen ? " [Imagen]" : ""}
                 </span>
               </>
@@ -105,14 +174,24 @@ export function Mensaje({ m, persona, equipo, yo, onResponder, onIrACita, onAmpl
           <b>{persona?.completo ?? m.autor_email.split("@")[0]}</b>
           <span className="eq-cargo">{cargoDe(persona?.completo)}</span>
           <time dateTime={m.creado_en} title={completa(m.creado_en)}>{m.pendiente ? "Enviando…" : hora(m.creado_en)}</time>
+          {m.editado_en && !eliminado && <small className="eq-editado" title={`Editado: ${completa(m.editado_en)}`}>editado</small>}
         </div>
-        <Foto m={m} onAmpliar={onAmpliar} />
-        {m.texto && <p>{pintarTexto(m.texto, equipo, yo)}</p>}
+        {eliminado ? <p className="eq-eliminado">Mensaje eliminado</p> : <>
+          {m.previaLocal
+            ? <button type="button" className="eq-foto" onClick={() => onAmpliar(m.previaLocal!)}><img src={m.previaLocal} alt={m.imagen_nombre ?? "Foto"} /></button>
+            : m.imagen_ruta && <FotoPrivada ruta={m.imagen_ruta} vida={vida} alt={m.imagen_nombre ?? "Foto"} titulo={`${m.imagen_nombre ?? "Foto"} · ${peso(m.imagen_bytes)}`} onAmpliar={onAmpliar} />}
+          {editando && onEditar
+            ? <Edicion m={m} equipo={equipo} onCancelar={() => setEditando(false)} onGuardar={async (t) => { await onEditar(m, t); setEditando(false); }} />
+            : m.texto && <p>{pintarTexto(m.texto, equipo, yo)}</p>}
+        </>}
       </div>
 
-      <button type="button" className="eq-responder" onClick={() => onResponder(m)} title="Responder" aria-label="Responder">
-        {Ico.volver({ t: 14 })}
-      </button>
+      {!eliminado && !m.pendiente && !editando && (
+        <span className="eq-acciones">
+          {acciones.onResponder && <button type="button" className="eq-boton" onClick={() => acciones.onResponder?.(m)} title="Responder" aria-label="Responder">{Ico.volver({ t: 14 })}</button>}
+          <Menu opciones={opciones} etiqueta="Más acciones" />
+        </span>
+      )}
     </div>
   );
 }
