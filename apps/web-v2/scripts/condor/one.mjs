@@ -152,7 +152,7 @@ export const franjaMarcas = (titulo = "Trabajan con nosotros") => {
   // Dos grupos idénticos con el mismo espacio al final: al mover -50 % el segundo cae justo donde estaba el primero (sin salto).
   return `<div class="marcas" aria-label="Marcas que trabajan con nosotros"><span class="t">${titulo}</span><div class="mask"><div class="fila"><div class="grupo">${grupo}</div><div class="grupo" aria-hidden="true">${grupo.replace(/alt="[^"]*"/g, 'alt=""')}</div></div></div></div>`;
 };
-export const cierre = ({ titulo = 'Despeguemos<br><span class="az">juntos.</span>', texto = "Partimos con una reunión de diagnóstico de tu web, tus redes, tus campañas y tu proceso comercial. Treinta minutos, sin compromiso.", msg = "Hola, quiero conversar sobre Cóndor One." } = {}) => `<section class="cierre" id="cierre">
+export const cierre = ({ titulo = 'Despeguemos<br><span class="az">juntos.</span>', texto = "Partimos con una reunión de diagnóstico de tu web, tus redes, tus campañas y tu proceso comercial.", msg = "Hola, quiero conversar sobre Cóndor One." } = {}) => `<section class="cierre" id="cierre">
   <img class="ico-fondo" src="/condor/marca/condor-isotipo.svg" alt="">
   <div class="env">
     <h2 class="ap">${titulo}</h2>

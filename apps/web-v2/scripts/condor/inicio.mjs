@@ -4,10 +4,10 @@ import { SITIO, CORREO, WSP_VISIBLE, REDES, wsp, EQUIPO } from "./datos.mjs";
 import { esc } from "./plantilla.mjs";
 import { svg, SOLUCIONES, FISICAS, LINEAS, DIGITALES, ruta, logoProd } from "./barra.mjs";
 import { doc, R, WSP_SVG, WSP_B, REELS, telReels, telPost, telFeed, historia, app, ipad, waLista, waChat, navegador, franjaMarcas, WEBS } from "./one.mjs";
-import { CASOS } from "./casos.mjs";
+import { CASOS, TRABAJOS_MAS } from "./casos.mjs";
 
 export const flecha = svg("flecha");
-export const CIFRAS = [["+2", "años", "construyendo para empresas de la región"], ["+50", "millones", "generados a nuestros clientes"], ["+15", "personas", "en el equipo detrás de cada proyecto"], ["7", "países", "Chile, Perú, Colombia, México, Argentina, Estados Unidos e Inglaterra"]];
+export const CIFRAS = [["+2", "años", "desarrollando soluciones para empresas"], ["+50", "millones", "generados a nuestros clientes"], ["+15", "personas", "en el equipo detrás de cada proyecto"], ["7", "países", "Chile, Perú, Colombia, México, Argentina, Estados Unidos e Inglaterra"]];
 
 /* Mosaico del banner: interfaces y fotos reales; nada con letras gigantes que peleen con el título. */
 const MOSAICO = [
@@ -23,10 +23,7 @@ export const cab2 = (titulo, bajada = "", eti = "") => `<div class="cab2"><div>$
 export const fin = ({ titulo = "Agenda una reunión", texto = "Cuéntanos qué necesita tu empresa y te decimos cómo lo haríamos.", msg = "Hola, quiero conversar sobre mi empresa con Cóndor.", clave = "one" } = {}) => `<section class="fin"><div class="env"><div class="fin-c p-${clave} ap">
   <img class="fin-f" src="${R}/casos/santiago-cierre.jpg" alt="" loading="lazy">
   <div class="fin-t"><h2>${titulo}</h2><p>${texto}</p>
-  <ul><li>30 minutos</li><li>Sin costo</li><li>Por videollamada o en Las Condes</li></ul>
-  <div class="acciones"><a class="btn blanco" href="/agendar/">Ver calendario completo ${flecha}</a><a class="btn wa b" href="${wsp(msg)}" target="_blank" rel="noopener">${WSP_B}WhatsApp</a></div></div>
-  <div class="fin-a" data-agenda><div class="fin-ac"><img src="${logoProd(clave)}" alt="" width="46" height="46"><div><b>Elige día y hora</b><span>Reunión con el equipo de Cóndor</span></div></div>
-    <div class="fin-d" role="group" aria-label="Día"></div><div class="fin-h" aria-live="polite"><a class="btn tin" href="/agendar/">Ver horarios</a></div><small>Hora de Chile. Lunes a sábado, de 9:00 a 21:00.</small></div>
+  <div class="acciones"><a class="btn blanco" href="/agendar/">Agendar ${flecha}</a><a class="btn wa b" href="${wsp(msg)}" target="_blank" rel="noopener">${WSP_B}WhatsApp</a></div></div>
 </div></div></section>`;
 
 const cabBt = (clave, nombre) => `<div class="bt-cab"><img src="${logoProd(clave)}" alt="" width="44" height="44">${nombre}${flecha}</div>`;
@@ -90,12 +87,9 @@ export const presenta = () => `<section class="pre"><div class="env">
   <div class="ln-cab ap"><h3>Soluciones digitales</h3><p>Páginas web, contenido, publicidad, CRM y software a medida.</p></div>
   <div class="ln">${DIGITALES.map((d) => `<div class="ln-p ln-${d.id} ap"><h4>${d.nombre}</h4><p>${d.desc}</p><div class="pre-l">${d.l.map(enlaceL).join("")}</div>${d.id === "tecnologia" ? `<ul>${["Cotizadores", "Aplicaciones para tu equipo", "Integraciones", "Agentes de IA"].map((x) => `<li>${x}</li>`).join("")}</ul>` : ""}</div>`).join("")}</div>
   <a class="ln-one lam p-one ap" href="/soluciones/one/">
-    <div class="lo-t"><div class="lo-m"><img src="${logoProd("one")}" alt="" width="52" height="52">Cóndor One</div>
-      <h4>Varios servicios en un solo proyecto, a mejor precio</h4>
-      <p>Si tu empresa necesita más de un servicio, los reunimos en una sola propuesta. Pagas menos que contratándolos por separado y todo lo ve un mismo equipo.</p>
-      <span class="btn blanco">Conocer Cóndor One ${flecha}</span></div>
-    <div class="lo-d"><div class="lo-s">${["sites", "content", "ads", "track"].map((k) => { const x = LINEAS.find((l) => l.clave === k); return `<span><img src="${logoProd(k)}" alt="" width="52" height="52">${x.nombre}</span>`; }).join("<i>+</i>")}</div>
-      <ul><li><b>Mejor precio</b>Contratar los servicios juntos cuesta menos que cada uno por separado.</li><li><b>Más fácil de coordinar</b>Una propuesta, un calendario y una persona responsable.</li><li><b>Todo conectado</b>La página, los anuncios y los clientes comparten la misma información.</li></ul></div>
+    <img src="${logoProd("one")}" alt="" width="64" height="64">
+    <div><h4>Cóndor One</h4><p>Varios servicios en un solo proyecto, a mejor precio que por separado.</p></div>
+    <span class="btn blanco">Conocer más ${flecha}</span>
   </a>
   <div class="ln-cab ap"><h3>Soluciones físicas</h3><p>Servidores, computadores y tecnología para oficinas.</p></div>
   <div class="ln-p ln-fis ap"><div class="pre-l tres">${FISICAS.map(enlaceL).join("")}</div></div>
@@ -112,7 +106,14 @@ export const crea = (titulo = "Método CREA", bajada = "Los cuatro pasos con los
   <div class="crea" id="crea-pasos">${CREA.map(([p, d, r], i) => `<article class="crea-p" style="--i:${i}"><span class="crea-nodo"></span><h3><b>${p[0]}</b>${p.slice(1)}</h3><p>${d}</p><div class="crea-rec"><span class="mono">Recibes</span><strong>${r}</strong></div></article>`).join("")}</div>
 </div></section>`;
 
-export const panelesCasos = () => `<div class="casos-p">${CASOS.map((c, i) => `<a class="cp${i ? "" : " on"}" href="/recursos/casos/${c.slug}/"><img class="f" src="${c.foto}" alt="" loading="lazy"><div class="cp-l">${`<img src="${c.logoB || c.logo}" class="${c.logoB ? "col" : ""}" alt="${esc(c.cliente)}">`}</div><div class="cp-t"><h3>${c.corto}</h3><div class="cp-m">${c.metricas.slice(0, 3).map(([n, t]) => `<div><b>${n}</b><span>${t}</span></div>`).join("")}</div></div></a>`).join("")}</div>`;
+/* Casos: tarjetas chicas. Para sumar uno basta agregarlo en casos.mjs (con aa: { antes, ahora } si hay par de imágenes). */
+export const comparador = (c, cls = "") => `<div class="cmp ${cls}"><img src="${c.aa.antes}" alt="${esc(c.cliente)}, antes" width="1200" height="900" loading="lazy"><img class="b" src="${c.aa.ahora}" alt="${esc(c.cliente)}, ahora" width="1200" height="900" loading="lazy"><span>Antes</span><span>Ahora</span><i></i><input type="range" min="0" max="100" value="50" aria-label="Comparar antes y ahora de ${esc(c.cliente)}"></div>`;
+const carta = ({ n, logo, rubro, img, url, fuera, alto, l }) => `<article class="cj" data-s="${l.join(" ")}"><div class="cj-f"><img src="${img}" alt="" loading="lazy"${alto ? ' class="alto"' : ""}></div><div class="cj-t"><div><h3><img src="${logo}" alt="${esc(n)}" loading="lazy"></h3><span>${esc(rubro)}</span></div>${url ? `<a class="btn tin" href="${url}"${fuera ? ' target="_blank" rel="noopener"' : ""} aria-label="Ver ${esc(n)}">Ver ${flecha}</a>` : ""}</div></article>`;
+const deCaso = (c) => carta({ n: c.cliente, logo: c.logo, rubro: c.rubro.split(" · ")[0], img: c.foto, url: `/recursos/casos/${c.slug}/`, l: c.lineas });
+const deTrabajo = (t) => carta({ n: t.n, logo: `/condor/clientes/${t.logo}`, rubro: t.t, img: t.img, url: t.url, fuera: true, alto: t.alto, l: [t.linea] });
+export const panelesCasos = () => `<div class="cjs"><div class="cj-n"><button type="button" aria-label="Casos anteriores">←</button><button type="button" aria-label="Más casos">→</button></div><div class="cj-l">${CASOS.map(deCaso).join("")}</div></div>`;
+export const otrosTrabajos = () => `<div class="cjs grilla cj2"><div class="cj-l">${TRABAJOS_MAS.map(deTrabajo).join("")}</div></div>`;
+export const grillaCasos = () => `<div class="cjs grilla"><div class="cj-l">${CASOS.map(deCaso).join("")}</div></div>`;
 
 export const respaldo = (titulo = "Cóndor en cifras", bajada = "") => `<section class="sec pega"><div class="env">${cab2(titulo, bajada)}
   <div class="cifras-g">${CIFRAS.map(([n, u, t]) => `<div class="ap"><b data-cuenta>${n} <small>${u}</small></b><span>${t}</span></div>`).join("")}</div></div></section>`;
@@ -156,13 +157,16 @@ ${fin()}`;
 }
 
 /* ══════════════ EQUIPO ══════════════ */
-const ROL = { CEO: "Chief Executive Officer", CTO: "Chief Technology Officer", CMO: "Chief Marketing Officer", COO: "Chief Operating Officer", CCO: "Chief Commercial Officer" };
 const PLATAFORMAS = [
-  [["nexor.png", "Nexor"], ["github-icon.svg", "GitHub"], ["gohighlevel.png", "GoHighLevel"], ["google-icon.svg", "Google"], ["claude-icon.svg", "Claude"], ["openai-icon.svg", "OpenAI"], ["shopify.svg", "Shopify"], ["whatsapp-icon.svg", "WhatsApp"], ["supabase-icon.svg", "Supabase"], ["cloudflare-icon.svg", "Cloudflare"], ["si-mercadopago.svg", "Mercado Pago"], ["notion-icon.svg", "Notion"], ["slack-icon.svg", "Slack"], ["figma.svg", "Figma"], ["zapier-icon.svg", "Zapier"]],
-  [["../img/iconos/meta.svg", "Meta"], ["google-ads.svg", "Google Ads"], ["instagram-icon.svg", "Instagram"], ["facebook.svg", "Facebook"], ["tiktok-icon.svg", "TikTok"], ["youtube-icon.svg", "YouTube"], ["linkedin-icon.svg", "LinkedIn"], ["messenger.svg", "Messenger"], ["telegram.svg", "Telegram"], ["google-analytics.svg", "Analytics"], ["google-maps.svg", "Google Maps"], ["si-buffer.svg", "Buffer"], ["si-elevenlabs.svg", "ElevenLabs"], ["si-davinciresolve.svg", "DaVinci Resolve"], ["si-adobeaftereffects.svg", "After Effects"], ["si-adobeillustrator.svg", "Illustrator"]],
-  [["google-gmail.svg", "Gmail"], ["google-calendar.svg", "Google Calendar"], ["google-drive.svg", "Google Drive"], ["microsoft-teams.svg", "Teams"], ["zoom-icon.svg", "Zoom"], ["si-zoho.svg", "Zoho"], ["bsale.png", "Bsale"], ["mercadolibre.svg", "Mercado Libre"], ["si-n8n.svg", "n8n"], ["si-make.svg", "Make"], ["react.svg", "React"], ["python.svg", "Python"], ["postgresql.svg", "PostgreSQL"], ["netlify-icon.svg", "Netlify"], ["apple-app-store.svg", "App Store"], ["wordpress-icon.svg", "WordPress"], ["paypal.svg", "PayPal"]],
+  ["Inteligencia artificial", "Agentes, asistentes y automatización de tareas.", [["claude-icon.svg", "Claude"], ["openai-icon.svg", "OpenAI"], ["nexor.png", "Nexor"], ["si-elevenlabs.svg", "ElevenLabs"], ["si-n8n.svg", "n8n"], ["si-make.svg", "Make"]]],
+  ["Publicidad y redes", "Campañas, contenido y medición.", [["../img/iconos/meta.svg", "Meta"], ["google-ads.svg", "Google Ads"], ["instagram-icon.svg", "Instagram"], ["tiktok-icon.svg", "TikTok"], ["youtube-icon.svg", "YouTube"], ["google-analytics.svg", "Analytics"]]],
+  ["Ventas y atención", "Mensajes, agenda y seguimiento de clientes.", [["whatsapp-icon.svg", "WhatsApp"], ["messenger.svg", "Messenger"], ["gohighlevel.png", "HighLevel"], ["si-zoho.svg", "Zoho"], ["google-gmail.svg", "Gmail"], ["google-calendar.svg", "Calendar"]]],
+  ["Tiendas y pagos", "Venta en línea, cobros y stock.", [["shopify.svg", "Shopify"], ["si-mercadopago.svg", "Mercado Pago"], ["mercadolibre.svg", "Mercado Libre"], ["bsale.png", "Bsale"], ["paypal.svg", "PayPal"], ["wordpress-icon.svg", "WordPress"]]],
+  ["Desarrollo y nube", "Código, bases de datos y publicación.", [["github-icon.svg", "GitHub"], ["supabase-icon.svg", "Supabase"], ["cloudflare-icon.svg", "Cloudflare"], ["react.svg", "React"], ["python.svg", "Python"], ["postgresql.svg", "PostgreSQL"]]],
+  ["Diseño y trabajo en equipo", "Diseño, video y coordinación de proyectos.", [["figma.svg", "Figma"], ["si-adobeillustrator.svg", "Illustrator"], ["si-adobeaftereffects.svg", "After Effects"], ["si-davinciresolve.svg", "DaVinci"], ["notion-icon.svg", "Notion"], ["slack-icon.svg", "Slack"]]],
 ];
-export const pared = () => `<div class="pared">${PLATAFORMAS.map((f, i) => { const g = f.map(([a, n]) => `<span class="pl"><img src="${R}/marcas/${a}" alt="" loading="lazy">${n}</span>`).join(""); return `<div class="pared-f${i % 2 ? " rev" : ""}" style="--t:${66 + i * 10}s"><div class="pared-g">${g}</div><div class="pared-g" aria-hidden="true">${g}</div></div>`; }).join("")}</div>`;
+export const pared = () => `<div class="tecs">${PLATAFORMAS.map(([t, d, l], i) => `<div class="tecs-g ap" style="--i:${i % 2}"><h3>${t}</h3><p>${d}</p><ul>${l.map(([a, n]) => `<li><span><img src="${R}/marcas/${a}" alt="" loading="lazy"></span>${n}</li>`).join("")}</ul></div>`).join("")}</div>`;
+const AREA = { alberto: "Ventas, clientes y finanzas", orkut: "Sistemas e integraciones", kalfu: "Marca y contenido", diego: "Implementación y soporte", ivan: "Relación con clientes" };
 
 export function equipo() {
   const cuerpo = `
@@ -172,9 +176,9 @@ export function equipo() {
 </section>
 <section class="sec"><div class="env">
   ${cab2("Liderazgo")}
-  <div class="gente">${EQUIPO.map((p, i) => `<article class="ge ap" style="--i:${i % 3}"><img src="/condor/equipo/retrato-${p.slug === "orkut" ? "joaquin" : p.slug}.jpg" alt="${esc(p.nombre)}, ${esc(ROL[p.rol] || p.rol)}" width="880" height="1100" loading="lazy"><div class="ge-t"><h3>${esc(p.nombre)}</h3><span>${p.rol}${ROL[p.rol] ? `<small>${ROL[p.rol]}</small>` : ""}</span><p>${p.texto}</p></div></article>`).join("")}</div>
+  <div class="gente">${EQUIPO.map((p, i) => `<article class="ge ap" style="--i:${i}"><img src="/condor/equipo/retrato-${p.slug === "orkut" ? "joaquin" : p.slug}.jpg" alt="${esc(p.nombre)}" width="880" height="1100" loading="lazy"><h3>${esc(p.nombre)}</h3><b>${p.rol}</b>${AREA[p.slug] ? `<span>${AREA[p.slug]}</span>` : ""}</article>`).join("")}</div>
 </div></section>
-<section class="sec gris pared-s"><div class="env">${cab2("Tecnologías con las que trabajamos", "Usamos y conectamos las principales plataformas del mercado.")}</div>${pared()}</section>
+<section class="sec gris"><div class="env">${cab2("Tecnologías con las que trabajamos", "Usamos y conectamos las principales plataformas del mercado.")}${pared()}</div></section>
 <div style="height:var(--sep)"></div>
 ${respaldo()}
 ${crea()}
@@ -186,6 +190,10 @@ ${fin({ msg: "Hola, quiero conversar con el equipo de Cóndor." })}`;
 
 /* ══════════════ CONTACTO (como el de Neisstech: título, formulario + canales, mapa) ══════════════ */
 const campo = (id, et, extra = "", ph = "", tipo = "text", ancho = "") => `<div class="cam ${ancho}"><label for="${id}">${et}</label><input id="${id}" name="${id.slice(3)}" type="${tipo}" ${extra} placeholder="${ph}"></div>`;
+const TAMANOS = ["1 a 10 personas", "11 a 50 personas", "51 a 200 personas", "201 a 500 personas", "Más de 500 personas"];
+const PLAZOS = ["Lo antes posible", "Dentro de un mes", "En uno a tres meses", "Más adelante, estoy cotizando"];
+const elige = (id, et, op, ancho = "") => `<div class="cam ${ancho}"><label for="${id}">${et}</label><select id="${id}" name="${id.slice(3)}" required><option value="">Elige una opción</option>${op.map((o) => `<option>${o}</option>`).join("")}</select></div>`;
+const correo = (id) => `<div class="cam"><label for="${id}">Correo corporativo</label><input id="${id}" name="email" type="email" required maxlength="120" autocomplete="email" placeholder="camila@tuempresa.cl" data-corp aria-describedby="${id}_a"><p class="cam-a" id="${id}_a" aria-live="polite"></p></div>`;
 export function contacto() {
   const cuerpo = `
 <section class="ct-h"><div class="env">
@@ -195,13 +203,17 @@ export function contacto() {
 <section class="ct"><div class="env">
   <form id="ctForm" class="ct-f" novalidate>
     <h2>¿Qué necesita tu empresa?</h2>
+    <p class="ct-ob">Todos los campos son obligatorios.</p>
     <div class="ct-g">
       ${campo("ct_nombre", "Nombre y apellido", 'required maxlength="80" autocomplete="name"', "Camila Rodríguez")}
-      ${campo("ct_empresa", "Empresa", 'required maxlength="100" autocomplete="organization"', "Tu empresa")}
-      ${campo("ct_email", "Correo", 'required maxlength="120" autocomplete="email"', "camila@empresa.cl", "email")}
+      ${campo("ct_cargo", "Cargo", 'required maxlength="80" autocomplete="organization-title"', "Gerente de operaciones")}
+      ${campo("ct_empresa", "Empresa", 'required maxlength="100" autocomplete="organization"', "Nombre de tu empresa")}
+      ${elige("ct_tamano", "Tamaño de la empresa", TAMANOS)}
+      ${correo("ct_email")}
       ${campo("ct_whatsapp", "WhatsApp", 'required maxlength="20" autocomplete="tel"', "+56 9 1234 5678", "tel")}
-      <fieldset class="cam todo"><legend>¿Qué te interesa? <small>Puedes marcar más de una</small></legend><div class="ct-op">${[["one", "One"], ...LINEAS.map((s) => [s.clave, s.nombre])].map(([k, n]) => `<label><input type="checkbox" name="interes" value="Cóndor ${n}"><span><img src="${logoProd(k)}" alt="">${n}</span></label>`).join("")}</div></fieldset>
-      <div class="cam todo"><label for="ct_mensaje">Mensaje</label><textarea id="ct_mensaje" name="mensaje" rows="5" maxlength="1200" required placeholder="Cuéntanos sobre tu proyecto"></textarea></div>
+      <fieldset class="cam todo"><legend>¿Qué te interesa? <small>Marca una o más</small></legend><div class="ct-op">${[["one", "One"], ...LINEAS.map((s) => [s.clave, s.nombre])].map(([k, n]) => `<label><input type="checkbox" name="interes" value="Cóndor ${n}"><span><img src="${logoProd(k)}" alt="">${n}</span></label>`).join("")}</div></fieldset>
+      ${elige("ct_plazo", "¿Para cuándo lo necesitas?", PLAZOS, "todo")}
+      <div class="cam todo"><label for="ct_mensaje">Cuéntanos sobre tu proyecto</label><textarea id="ct_mensaje" name="mensaje" rows="5" maxlength="1200" required placeholder="Qué hace tu empresa, qué tienes hoy y qué resultado buscas."></textarea></div>
     </div>
     <input id="ct_website" name="website" type="text" tabindex="-1" autocomplete="off" aria-hidden="true" class="hp">
     <button class="btn tin ancho" type="submit">Enviar ${flecha}</button>
@@ -212,14 +224,15 @@ export function contacto() {
     <h2>Otros canales</h2>
     <a class="ct-v" href="${wsp("Hola, quiero conversar con Cóndor.")}" target="_blank" rel="noopener"><img src="${R}/marcas/wa.svg" alt="" class="lg-r"><span><small>WhatsApp</small>${WSP_VISIBLE}</span></a>
     <a class="ct-v" href="mailto:${CORREO}"><img src="${R}/marcas/google-gmail.svg" alt="" class="lg-r"><span><small>Correo</small>${CORREO}</span></a>
-    <a class="ct-v" href="/agendar/"><img src="${R}/marcas/google-calendar.svg" alt="" class="lg-r"><span><small>Reunión de 30 minutos</small>Elegir día y hora</span></a>
+    <a class="ct-v" href="/agendar/"><img src="${R}/marcas/google-calendar.svg" alt="" class="lg-r"><span>Agendar reunión</span></a>
     <div class="ct-h2"><small>Horario</small>Lunes a sábado, de 9:00 a 21:00</div>
   </aside>
 </div></section>
-<section class="ct-mapa"><div class="env"><div class="ct-ma">
-  <img src="${R}/casos/santiago.jpg" alt="Mapa en 3D de Las Condes, Santiago" loading="lazy" width="2400" height="1140">
-  <div class="ct-mt"><h2>Oficina en Las Condes, Santiago</h2><p>Reuniones presenciales o por videollamada.</p><a class="btn tin" href="/agendar/">Coordinar una visita ${flecha}</a></div>
-  <small class="ct-at">© OpenStreetMap, OpenMapTiles, OpenFreeMap</small>
+<section class="fin"><div class="env"><div class="fin-c p-one ap">
+  <img class="fin-f" src="${R}/casos/santiago-cierre.jpg" alt="Vista en 3D de Santiago oriente" loading="lazy">
+  <div class="fin-t"><h2>Oficina en Las Condes, Santiago</h2><p>Reuniones presenciales o por videollamada.</p>
+  <div class="acciones"><a class="btn blanco" href="/agendar/">Agendar reunión ${flecha}</a></div></div>
+  <small class="fin-at">© OpenStreetMap, OpenMapTiles, OpenFreeMap</small>
 </div></div></section>`;
   return doc({ titulo: "Contacto — Cóndor AI, partner tecnológico en Santiago de Chile", desc: `Cuéntanos el desafío de tu empresa. Escríbenos por el formulario, por WhatsApp al ${WSP_VISIBLE} o a ${CORREO}. Oficina en Las Condes, Santiago.`, ruta: "/contacto/", cuerpo, actual: "contacto", scripts: '\n<script src="/condor/one/contacto.js" defer></script>' });
 }
@@ -227,7 +240,7 @@ export function contacto() {
 /* ══════════════ AGENDAR (los ids los usa public/condor/agenda.js) ══════════════ */
 export function agendar() {
   const cuerpo = `
-<section class="ct-h izq"><div class="env"><h1>Agenda una reunión.</h1><p class="bajada">Treinta minutos, por videollamada o en nuestra oficina en Las Condes. </p></div></section>
+<section class="ct-h izq"><div class="env"><h1>Agenda una reunión.</h1><p class="bajada">Por videollamada o en nuestra oficina en Las Condes.</p></div></section>
 <section class="ct"><div class="env">
   <form id="agForm" class="ct-f ag-form" autocomplete="on">
     <h2>Elige el día y la hora</h2>
@@ -241,11 +254,16 @@ export function agendar() {
     </div>
     <input type="hidden" id="ag_fecha" name="fecha"><input type="hidden" id="ag_hora" name="hora">
     <h2 class="ag-t2">Tus datos</h2>
+    <p class="ct-ob">Todos los campos son obligatorios.</p>
     <div class="ct-g">
-      ${campo("ag_nombre", "Nombre y apellido", 'required maxlength="80" autocomplete="name"', "Camila Rodríguez", "text", "todo")}
+      ${campo("ag_nombre", "Nombre y apellido", 'required maxlength="80" autocomplete="name"', "Camila Rodríguez")}
+      ${campo("ag_cargo", "Cargo", 'required maxlength="80" autocomplete="organization-title"', "Gerente de operaciones")}
+      ${campo("ag_empresa", "Empresa", 'required maxlength="100" autocomplete="organization"', "Nombre de tu empresa")}
+      ${elige("ag_tamano", "Tamaño de la empresa", TAMANOS)}
+      ${correo("ag_email")}
       ${campo("ag_wsp", "WhatsApp", 'required maxlength="20" autocomplete="tel"', "+56 9 1234 5678", "tel")}
-      ${campo("ag_email", "Correo", 'required maxlength="120" autocomplete="email"', "camila@empresa.cl", "email")}
-      <div class="cam todo"><label for="ag_msg">Mensaje <small>Opcional</small></label><textarea id="ag_msg" name="mensaje" maxlength="600" rows="3" placeholder="Cuéntanos sobre tu proyecto"></textarea></div>
+      ${elige("ag_interes", "Servicio que te interesa", [...LINEAS.map((l) => "Cóndor " + l.nombre + ": " + TITULOS[l.clave][0].toLowerCase().replace("whatsapp", "WhatsApp").replace("crm", "CRM").replace("meta y google", "Meta y Google")), "Varios servicios (Cóndor One)", "Todavía no lo tengo claro"], "todo")}
+      <div class="cam todo"><label for="ag_msg">Cuéntanos sobre tu proyecto</label><textarea id="ag_msg" name="mensaje" required minlength="10" maxlength="330" rows="3" placeholder="Qué hace tu empresa y qué resultado buscas."></textarea></div>
     </div>
     <input id="ag_web" name="website" type="text" tabindex="-1" autocomplete="off" aria-hidden="true" class="hp">
     <button class="btn pri ancho" type="submit" id="agBtn" disabled>Agendar la reunión</button>
@@ -258,5 +276,5 @@ export function agendar() {
     <a class="ct-v" href="${wsp("Hola, quiero agendar una reunión con Cóndor.")}" target="_blank" rel="noopener"><img src="${R}/marcas/wa.svg" alt="" class="lg-r"><span><small>¿Prefieres escribir?</small>${WSP_VISIBLE}</span></a>
   </aside>
 </div></section>`;
-  return doc({ titulo: "Agendar una reunión — Cóndor AI", desc: "Agenda treinta minutos con Cóndor AI, por videollamada o en nuestra oficina en Las Condes. Sales con un diagnóstico y una propuesta clara.", ruta: "/agendar/", cuerpo, scripts: '\n<script src="/condor/agenda.js" defer></script>' });
+  return doc({ titulo: "Agendar una reunión — Cóndor AI", desc: "Agenda una reunión con Cóndor AI, por videollamada o en nuestra oficina en Las Condes. Sales con un diagnóstico y una propuesta clara.", ruta: "/agendar/", cuerpo, scripts: '\n<script src="/condor/agenda.js" defer></script>' });
 }

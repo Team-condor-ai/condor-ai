@@ -85,13 +85,6 @@
   sigBtn.addEventListener("click", () => { vistaM++; if (vistaM > 12) { vistaM = 1; vistaY++; } pintarMes(); });
   pintarMes();
 
-  // llega con día y hora elegidos desde el cierre de otra página: /agendar/?fecha=AAAA-MM-DD&hora=HH:MM
-  const q = new URLSearchParams(location.search), qf = q.get("fecha") || "", qh = q.get("hora") || "";
-  if (/^\d{4}-\d{2}-\d{2}$/.test(qf) && qf >= hoyYMD && qf <= limiteYMD && new Date(qf + "T12:00:00").getDay() !== 0 && !/-(12-25|01-01)$/.test(qf)) {
-    vistaY = +qf.slice(0, 4); vistaM = +qf.slice(5, 7);
-    elegirDia(qf).then(() => { const b = [...horasEl.children].find((x) => x.textContent === qh); if (b && !b.disabled) b.click(); });
-  }
-
   const msg = $("agMsg");
   document.getElementById("agForm").addEventListener("submit", async (e) => {
     e.preventDefault();
@@ -101,7 +94,7 @@
     }
     const body = {
       nombre: $("ag_nombre").value, whatsapp: $("ag_wsp").value, email: $("ag_email").value,
-      mensaje: $("ag_msg").value, fecha: fFecha.value, hora: fHora.value, website: $("ag_web").value,
+      mensaje: `${$("ag_cargo").value.trim()} en ${$("ag_empresa").value.trim()} (${$("ag_tamano").value}). Necesita: ${$("ag_interes").value}. ${$("ag_msg").value.trim()}`.slice(0, 600), fecha: fFecha.value, hora: fHora.value, website: $("ag_web").value,
     };
     agBtn.disabled = true; msg.textContent = "Agendando…";
     try {
@@ -112,14 +105,14 @@
       if (r.ok && j.ok) {
         document.getElementById("agForm").outerHTML =
           '<div class="ag-ok"><h3>Reunión agendada</h3>' +
-          '<p>Le confirmamos por WhatsApp en breve.</p>' +
+          '<p>Te confirmamos por WhatsApp.</p>' +
           '<a class="btn btn-linea" href="/">Volver al inicio</a></div>';
       } else {
-        msg.className = "ag-msg mal"; msg.textContent = j.error || "No se pudo agendar. Intente de nuevo.";
+        msg.className = "ag-msg mal"; msg.textContent = j.error || "No se pudo agendar. Intenta de nuevo.";
         agBtn.disabled = false;
       }
     } catch (_e) {
-      msg.className = "ag-msg mal"; msg.textContent = "Error de conexión. Intente de nuevo.";
+      msg.className = "ag-msg mal"; msg.textContent = "Error de conexión. Intenta de nuevo.";
       agBtn.disabled = false;
     }
   });

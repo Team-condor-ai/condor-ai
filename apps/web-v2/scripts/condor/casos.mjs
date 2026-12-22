@@ -7,7 +7,7 @@ const C = "/condor/one/casos", S = "/condor/one/sites", A = "/condor/one/img/arm
 export const CASOS = [
   {
     slug: "neisstech", cliente: "Neisstech", logo: "/condor/clientes/neisstech.png", rubro: "Soluciones industriales · Chile",
-    foto: `${C}/neisstech-plano.jpg`, linea: "arm", lineas: ["sites", "ads", "content", "arm", "software"],
+    foto: `${C}/neisstech-plano.jpg`, aa: { antes: `${C}/neisstech-antes.jpg`, ahora: `${C}/neisstech-ahora.jpg`, pie: "La planta del sitio: la ilustración anterior y el plano interactivo actual." }, linea: "arm", lineas: ["sites", "ads", "content", "arm", "software"],
     titulo: "Neisstech: 190 interesados y 73 negocios en menos de tres meses",
     corto: "190 interesados y 73 negocios en menos de tres meses",
     desc: "Cómo Neisstech pasó de no usar campañas pagadas a recibir 190 interesados en menos de tres meses, con sitio, anuncios, CRM y cotizadores hechos por Cóndor.",
@@ -18,7 +18,7 @@ export const CASOS = [
     hicimos: [
       { linea: "sites", t: "Nuevo sitio corporativo", d: "Rediseño completo de neisstech.com: soluciones, servicios, recursos y tienda, con una planta 3D interactiva que muestra los riesgos y su solución.", img: `${S}/neisstech.jpg`, tipo: "web", dom: "neisstech.com" },
       { linea: "ads", t: "Campañas y páginas de destino", d: "Una página por solución y anuncios en imagen y video para cada ubicación. Cada interesado queda registrado con el anuncio de origen.", imgs: [`${AD}/neisstech-hovmand-e2-grua_9x16.jpg`, `${AD}/neisstech-manip-e2-comparacion_9x16.jpg`, `${AD}/neisstech-hovmand-e1-gimnasio_9x16.jpg`], tipo: "tel" },
-      { linea: "arm", t: "CRM con agente de IA", d: "El ARM recibe cada consulta, responde, agenda la reunión y la asigna a un vendedor. Disponible en la web, iPhone y iPad.", img: "03-pipeline", tipo: "ipad" },
+      { linea: "arm", t: "CRM con agente de IA", d: "Un agente de IA atiende cada consulta y agenda la reunión. El vendedor sigue el negocio en el ARM, desde el computador, el iPhone o el iPad.", img: "03-pipeline", tipo: "ipad" },
       { linea: "software", t: "Cotizadores a la medida", d: "Gestión de tráfico, pintura, gráficas y gestión visual. Generan la propuesta con los precios y las reglas de la empresa.", img: `${S}/cotizador.jpg`, tipo: "web", dom: "neisstech.com" },
     ],
     cierre: "La inversión publicitaria se puede seguir desde el anuncio hasta la reunión y el negocio.",
@@ -26,7 +26,7 @@ export const CASOS = [
   },
   {
     slug: "delta-force", cliente: "Delta Force", logo: "/condor/clientes/delta-force.png", rubro: "Escuela de aviación · Colombia",
-    logoB: "/condor/clientes/delta-force-h.png", foto: `${C}/delta-force-p.jpg`, linea: "track", lineas: ["sites", "track"],
+    logoB: "/condor/clientes/delta-force-h.png", foto: `${C}/delta-force-p.jpg`, aa: { antes: `${C}/delta-force-antes.jpg`, ahora: `${C}/delta-force-ahora.jpg`, pie: "El sitio institucional de la escuela y la nueva página de admisión." }, linea: "track", lineas: ["sites", "track"],
     titulo: "Delta Force: cuatro sedes y un solo sistema de atención",
     corto: "Cuatro sedes, un solo sistema de atención",
     desc: "Delta Force atendía a sus interesados desde WhatsApp personales. Con una landing, un CRM para cuatro sedes y un agente de WhatsApp, cada persona recibe respuesta en segundos.",
@@ -40,7 +40,7 @@ export const CASOS = [
       { linea: "track", t: "Asignación automática y tablero por sede", d: "Cada interesado se asigna a un asesor al ingresar, y la dirección revisa el estado de las cuatro sedes en una sola pantalla.", img: `${C}/delta-force-2.jpg`, tipo: "foto" },
     ],
     cierre: "Atención inmediata y una gestión comercial coordinada entre sedes.",
-    numeros: [["37", "plantillas de WhatsApp preparadas"], ["3", "programas de formación"], ["4", "sedes conectadas"], ["1", "tablero para verlas todas"]],
+    numeros: [["30", "plantillas de WhatsApp por sede"], ["3", "programas de formación"], ["4", "sedes conectadas"], ["1", "tablero para verlas todas"]],
   },
   {
     slug: "tecnobox", cliente: "Tecnobox", logo: "/condor/clientes/tecnobox.png", rubro: "Retail de tecnología · Chile",
@@ -64,8 +64,8 @@ export const CASOS = [
 
 /* Trabajos sin métricas medidas: se muestran como trabajo entregado. */
 export const TRABAJOS_MAS = [
-  { n: "Howden", t: "Video vertical con una persona de su equipo", linea: "content", img: "/condor/one/video/howden-portada.jpg", alto: true },
-  { n: "Urpa Logístico", t: "Sitio corporativo para una operación logística en Perú", linea: "sites", img: `${S}/urpa.jpg`, url: "https://urpalogistico.com/" },
-  { n: "Jakemate", t: "Tienda de juegos de mesa, una marca de la casa", linea: "sites", img: `${S}/jakemate.jpg`, url: "https://jakemate.cl/" },
-  { n: "Alternativos Médicos", t: "Catálogo de equipos con cotización por WhatsApp", linea: "sites", img: `${S}/gii.jpg`, url: "https://alternativosmedicos.com/" },
+  { n: "Howden", logo: "howden.png", t: "Video vertical con una persona de su equipo", linea: "content", img: "/condor/one/video/howden-portada.jpg", alto: true },
+  { n: "Urpa Logístico", logo: "urpa-logistico.png", t: "Sitio corporativo para una operación logística en Perú", linea: "sites", img: `${S}/urpa.jpg`, url: "https://urpalogistico.com/" },
+  { n: "Jakemate", logo: "jakemate.svg", t: "Tienda de juegos de mesa, una marca de la casa", linea: "sites", img: `${S}/jakemate.jpg`, url: "https://jakemate.cl/" },
+  { n: "Alternativos Médicos", logo: "gii-medicas.png", t: "Catálogo de equipos con cotización por WhatsApp", linea: "sites", img: `${S}/gii.jpg`, url: "https://alternativosmedicos.com/" },
 ];

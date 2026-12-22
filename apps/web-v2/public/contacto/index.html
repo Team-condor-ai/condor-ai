@@ -21,7 +21,7 @@
 <link rel="preload" href="/condor/fuentes/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/condor/one/barra.css?v=2ed71316">
 <link rel="stylesheet" href="/condor/one/one.css?v=a8f5e59d">
-<link rel="stylesheet" href="/condor/one/v3.css?v=71897121">
+<link rel="stylesheet" href="/condor/one/v3.css?v=42f807ce">
 <script>document.documentElement.classList.add("js")</script>
 </head>
 <body class="">
@@ -81,13 +81,17 @@
 <section class="ct"><div class="env">
   <form id="ctForm" class="ct-f" novalidate>
     <h2>¿Qué necesita tu empresa?</h2>
+    <p class="ct-ob">Todos los campos son obligatorios.</p>
     <div class="ct-g">
       <div class="cam "><label for="ct_nombre">Nombre y apellido</label><input id="ct_nombre" name="nombre" type="text" required maxlength="80" autocomplete="name" placeholder="Camila Rodríguez"></div>
-      <div class="cam "><label for="ct_empresa">Empresa</label><input id="ct_empresa" name="empresa" type="text" required maxlength="100" autocomplete="organization" placeholder="Tu empresa"></div>
-      <div class="cam "><label for="ct_email">Correo</label><input id="ct_email" name="email" type="email" required maxlength="120" autocomplete="email" placeholder="camila@empresa.cl"></div>
+      <div class="cam "><label for="ct_cargo">Cargo</label><input id="ct_cargo" name="cargo" type="text" required maxlength="80" autocomplete="organization-title" placeholder="Gerente de operaciones"></div>
+      <div class="cam "><label for="ct_empresa">Empresa</label><input id="ct_empresa" name="empresa" type="text" required maxlength="100" autocomplete="organization" placeholder="Nombre de tu empresa"></div>
+      <div class="cam "><label for="ct_tamano">Tamaño de la empresa</label><select id="ct_tamano" name="tamano" required><option value="">Elige una opción</option><option>1 a 10 personas</option><option>11 a 50 personas</option><option>51 a 200 personas</option><option>201 a 500 personas</option><option>Más de 500 personas</option></select></div>
+      <div class="cam"><label for="ct_email">Correo corporativo</label><input id="ct_email" name="email" type="email" required maxlength="120" autocomplete="email" placeholder="camila@tuempresa.cl" data-corp aria-describedby="ct_email_a"><p class="cam-a" id="ct_email_a" aria-live="polite"></p></div>
       <div class="cam "><label for="ct_whatsapp">WhatsApp</label><input id="ct_whatsapp" name="whatsapp" type="tel" required maxlength="20" autocomplete="tel" placeholder="+56 9 1234 5678"></div>
-      <fieldset class="cam todo"><legend>¿Qué te interesa? <small>Puedes marcar más de una</small></legend><div class="ct-op"><label><input type="checkbox" name="interes" value="Cóndor One"><span><img src="/condor/marca/producto-one.svg" alt="">One</span></label><label><input type="checkbox" name="interes" value="Cóndor Sites"><span><img src="/condor/marca/producto-sites.svg" alt="">Sites</span></label><label><input type="checkbox" name="interes" value="Cóndor Content"><span><img src="/condor/marca/producto-content.svg" alt="">Content</span></label><label><input type="checkbox" name="interes" value="Cóndor Ads"><span><img src="/condor/marca/producto-ads.svg" alt="">Ads</span></label><label><input type="checkbox" name="interes" value="Cóndor Track"><span><img src="/condor/marca/producto-track.svg" alt="">Track</span></label><label><input type="checkbox" name="interes" value="Cóndor ARM"><span><img src="/condor/marca/producto-arm.svg" alt="">ARM</span></label><label><input type="checkbox" name="interes" value="Cóndor Software"><span><img src="/condor/marca/producto-software.svg" alt="">Software</span></label><label><input type="checkbox" name="interes" value="Cóndor Servers"><span><img src="/condor/marca/producto-servers.svg" alt="">Servers</span></label><label><input type="checkbox" name="interes" value="Cóndor Computers"><span><img src="/condor/marca/producto-computers.svg" alt="">Computers</span></label><label><input type="checkbox" name="interes" value="Cóndor Office"><span><img src="/condor/marca/producto-office.svg" alt="">Office</span></label></div></fieldset>
-      <div class="cam todo"><label for="ct_mensaje">Mensaje</label><textarea id="ct_mensaje" name="mensaje" rows="5" maxlength="1200" required placeholder="Cuéntanos sobre tu proyecto"></textarea></div>
+      <fieldset class="cam todo"><legend>¿Qué te interesa? <small>Marca una o más</small></legend><div class="ct-op"><label><input type="checkbox" name="interes" value="Cóndor One"><span><img src="/condor/marca/producto-one.svg" alt="">One</span></label><label><input type="checkbox" name="interes" value="Cóndor Sites"><span><img src="/condor/marca/producto-sites.svg" alt="">Sites</span></label><label><input type="checkbox" name="interes" value="Cóndor Content"><span><img src="/condor/marca/producto-content.svg" alt="">Content</span></label><label><input type="checkbox" name="interes" value="Cóndor Ads"><span><img src="/condor/marca/producto-ads.svg" alt="">Ads</span></label><label><input type="checkbox" name="interes" value="Cóndor Track"><span><img src="/condor/marca/producto-track.svg" alt="">Track</span></label><label><input type="checkbox" name="interes" value="Cóndor ARM"><span><img src="/condor/marca/producto-arm.svg" alt="">ARM</span></label><label><input type="checkbox" name="interes" value="Cóndor Software"><span><img src="/condor/marca/producto-software.svg" alt="">Software</span></label><label><input type="checkbox" name="interes" value="Cóndor Servers"><span><img src="/condor/marca/producto-servers.svg" alt="">Servers</span></label><label><input type="checkbox" name="interes" value="Cóndor Computers"><span><img src="/condor/marca/producto-computers.svg" alt="">Computers</span></label><label><input type="checkbox" name="interes" value="Cóndor Office"><span><img src="/condor/marca/producto-office.svg" alt="">Office</span></label></div></fieldset>
+      <div class="cam todo"><label for="ct_plazo">¿Para cuándo lo necesitas?</label><select id="ct_plazo" name="plazo" required><option value="">Elige una opción</option><option>Lo antes posible</option><option>Dentro de un mes</option><option>En uno a tres meses</option><option>Más adelante, estoy cotizando</option></select></div>
+      <div class="cam todo"><label for="ct_mensaje">Cuéntanos sobre tu proyecto</label><textarea id="ct_mensaje" name="mensaje" rows="5" maxlength="1200" required placeholder="Qué hace tu empresa, qué tienes hoy y qué resultado buscas."></textarea></div>
     </div>
     <input id="ct_website" name="website" type="text" tabindex="-1" autocomplete="off" aria-hidden="true" class="hp">
     <button class="btn tin ancho" type="submit">Enviar <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
@@ -98,14 +102,15 @@
     <h2>Otros canales</h2>
     <a class="ct-v" href="https://wa.me/56979731483?text=Hola%2C%20quiero%20conversar%20con%20C%C3%B3ndor." target="_blank" rel="noopener"><img src="/condor/one/marcas/wa.svg" alt="" class="lg-r"><span><small>WhatsApp</small>+56 9 7973 1483</span></a>
     <a class="ct-v" href="mailto:contacto@condorai.cl"><img src="/condor/one/marcas/google-gmail.svg" alt="" class="lg-r"><span><small>Correo</small>contacto@condorai.cl</span></a>
-    <a class="ct-v" href="/agendar/"><img src="/condor/one/marcas/google-calendar.svg" alt="" class="lg-r"><span><small>Reunión de 30 minutos</small>Elegir día y hora</span></a>
+    <a class="ct-v" href="/agendar/"><img src="/condor/one/marcas/google-calendar.svg" alt="" class="lg-r"><span>Agendar reunión</span></a>
     <div class="ct-h2"><small>Horario</small>Lunes a sábado, de 9:00 a 21:00</div>
   </aside>
 </div></section>
-<section class="ct-mapa"><div class="env"><div class="ct-ma">
-  <img src="/condor/one/casos/santiago.jpg" alt="Mapa en 3D de Las Condes, Santiago" loading="lazy" width="2400" height="1140">
-  <div class="ct-mt"><h2>Oficina en Las Condes, Santiago</h2><p>Reuniones presenciales o por videollamada.</p><a class="btn tin" href="/agendar/">Coordinar una visita <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
-  <small class="ct-at">© OpenStreetMap, OpenMapTiles, OpenFreeMap</small>
+<section class="fin"><div class="env"><div class="fin-c p-one ap">
+  <img class="fin-f" src="/condor/one/casos/santiago-cierre.jpg" alt="Vista en 3D de Santiago oriente" loading="lazy">
+  <div class="fin-t"><h2>Oficina en Las Condes, Santiago</h2><p>Reuniones presenciales o por videollamada.</p>
+  <div class="acciones"><a class="btn blanco" href="/agendar/">Agendar reunión <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div></div>
+  <small class="fin-at">© OpenStreetMap, OpenMapTiles, OpenFreeMap</small>
 </div></div></section>
 </main>
 <footer class="pie"><div class="env">
@@ -128,7 +133,7 @@
 <script src="/condor/one/lib/ScrollTrigger.min.js" defer></script>
 <script src="/condor/one/barra.js?v=6bdfc2fc" defer></script>
 <script src="/condor/one/one.js?v=6eb23e89" defer></script>
-<script src="/condor/one/v3.js?v=79452aad" defer></script>
+<script src="/condor/one/v3.js?v=29ccc153" defer></script>
 <script src="/condor/one/contacto.js" defer></script>
 </body>
 </html>

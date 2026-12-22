@@ -3,8 +3,14 @@
   const $ = (s, c = document) => c.querySelector(s), $$ = (s, c = document) => [...c.querySelectorAll(s)];
   const quieto = matchMedia("(prefers-reduced-motion: reduce)").matches, conG = typeof gsap !== "undefined" && !quieto;
 
-  /* paneles de casos: se abren al pasar, y con teclado */
-  $$(".casos-p").forEach((g) => $$(".cp", g).forEach((p) => { const on = () => { $$(".cp", g).forEach((x) => x.classList.toggle("on", x === p)); }; p.addEventListener("pointerenter", (e) => e.pointerType === "mouse" && on()); p.addEventListener("focus", on); }));
+  /* casos: antes y ahora, y flechas cuando hay más de los que caben */
+  $$(".cmp").forEach((c) => { const r = $("input", c); r.addEventListener("input", () => c.style.setProperty("--p", r.value + "%")); });
+  $$(".cjs").forEach((g) => {
+    const L = $(".cj-l", g), T = $(".cj", g), N = $$(".cj-n button", g); if (!N.length) return;
+    const estado = () => { N[0].parentNode.hidden = L.scrollWidth < L.clientWidth + 8; N[0].disabled = L.scrollLeft < 8; N[1].disabled = L.scrollLeft + L.clientWidth > L.scrollWidth - 8; };
+    N.forEach((b, i) => b.addEventListener("click", () => L.scrollBy({ left: (i ? 1 : -1) * (T.offsetWidth + 18), behavior: quieto ? "auto" : "smooth" })));
+    L.addEventListener("scroll", estado, { passive: true }); addEventListener("resize", estado); estado();
+  });
 
   /* cifras: cuentan una vez al aparecer */
   if (!quieto) $$("[data-cuenta]").forEach((b) => {
@@ -46,24 +52,14 @@
     });
   }
 
-  /* cierre: próximos horarios libres de la agenda (hora de Chile) */
-  document.querySelectorAll("[data-agenda]").forEach((c) => {
-    const D = $(".fin-d", c), H = $(".fin-h", c), K = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJxcG10Y3p5empscGVjdXJsZWtiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTczNTUwNDgsImV4cCI6MjExMjkzMTA0OH0.3th_B4eDMgqOim-GccjXI0asB_pZZjTSRGV-L3hhvps";
-    const pt = Object.fromEntries(new Intl.DateTimeFormat("en-CA", { timeZone: "America/Santiago", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(new Date()).map((x) => [x.type, x.value]));
-    const hoy = `${pt.year}-${pt.month}-${pt.day}`, ahora = +pt.hour * 60 + +pt.minute, dias = [];
-    for (let i = 0; dias.length < 5; i++) { const d = new Date(hoy + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() + i); if (d.getUTCDay() && !/-(12-25|01-01)$/.test(d.toISOString().slice(0, 10)) && !(i === 0 && ahora > 18 * 60)) dias.push(d); }
-    const f = (d) => d.toISOString().slice(0, 10); let turno = 0;
-    const ver = async (d, b) => {
-      const n = ++turno; D.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", x === b)); H.innerHTML = "<p>Buscando horarios…</p>";
-      try {
-        const r = await fetch("https://rqpmtczyzjlpecurlekb.supabase.co/functions/v1/disponibilidad?fecha=" + f(d), { headers: { apikey: K, Authorization: "Bearer " + K }, signal: AbortSignal.timeout(8000) }), j = await r.json(); if (n !== turno) return; if (!r.ok || !j.ok) throw 0;
-        const l = []; for (let m = 540; m <= 1230; m += 30) { const h = `${String(Math.floor(m / 60)).padStart(2, "0")}:${m % 60 ? "30" : "00"}`; if (!(j.ocupadas || []).includes(h) && (f(d) !== hoy || m > ahora + 60)) l.push(h); }
-        // nueve horas repartidas en el día
-        const s = l.length <= 9 ? l : Array.from({ length: 9 }, (_, i) => l[Math.round(i * (l.length - 1) / 8)]);
-        H.innerHTML = s.length ? s.map((h) => `<a href="/agendar/?fecha=${f(d)}&hora=${h}">${h}</a>`).join("") : "<p>No quedan horas este día. Prueba con otro.</p>";
-      } catch { if (n === turno) H.innerHTML = `<a class="btn tin" href="/agendar/?fecha=${f(d)}">Ver horarios de este día</a>`; }
-    };
-    dias.forEach((d) => { const b = document.createElement("button"); b.type = "button"; const o = (x) => d.toLocaleDateString("es-CL", { timeZone: "UTC", ...x }).replace(".", ""); b.innerHTML = `${o({ weekday: "short" })}<b>${d.getUTCDate()}</b>${o({ month: "short" })}`; b.onclick = () => ver(d, b); D.append(b); });
-    new IntersectionObserver((e, ob) => { if (e.some((x) => x.isIntersecting)) { ob.disconnect(); ver(dias[0], D.firstChild); } }, { rootMargin: "500px" }).observe(c);
+  /* fichas en abanico */
+  $$("[data-aba]").forEach((g) => {
+    const D = $$(".aba-v img", g), B = $$(".aba-s button", g), P = $$(".aba-i > div", g);
+    const t = D.length, m = Math.floor(t / 2);
+    const ir = (n) => { D.forEach((d, i) => { const k = ((i - n + m + t) % t) - m; d.style.setProperty("--d", k); d.style.setProperty("--a", Math.abs(k)); d.style.zIndex = 20 - Math.abs(k); }); B.forEach((b, i) => b.setAttribute("aria-pressed", i === n)); P.forEach((p, i) => { p.hidden = i !== n; }); };
+    [B, D].forEach((l) => l.forEach((x, i) => x.addEventListener("click", () => ir(i)))); ir(0);
   });
+
+  /* correo de empresa: se sugiere, no se exige */
+  $$("[data-corp]").forEach((c) => { const a = document.getElementById(c.id + "_a"); c.addEventListener("input", () => { a.textContent = /@(gmail|hotmail|outlook|live|yahoo|icloud|me|msn|proton(mail)?)\.[a-z.]{2,}$/i.test(c.value.trim()) ? "Si tienes un correo de tu empresa, te recomendamos usarlo. Si no, puedes continuar con este." : ""; }); });
 })();

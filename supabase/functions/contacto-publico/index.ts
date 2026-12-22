@@ -10,6 +10,7 @@ const json = (o: unknown, s = 200) => new Response(JSON.stringify(o), { status: 
 const limpiar = (v: unknown, max: number) => String(v ?? "").slice(0, max).replace(/[\x00-\x1f\x7f]/g, " ").replace(/ignor[ae]\s+(todas\s+)?(las\s+)?(anteriores\s+)?instrucciones/gi, "[filtrado]").replace(/system\s*prompt|<\s*\/?\s*system\s*>|assistant\s*:/gi, "[filtrado]").trim();
 const emailOk = (s: string) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(s);
 const MAX_POR_IP_DIA = 15;
+const interes0 = (b: Record<string, unknown>) => (Array.isArray(b.interes) ? b.interes.slice(0, 10).map((x) => limpiar(x, 30)).filter(Boolean) : []).join(", ");
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: CORS });
@@ -22,8 +23,9 @@ Deno.serve(async (req) => {
   const email = limpiar(b.email, 120).toLowerCase();
   if (!emailOk(email)) return json({ error: "Revisa tu correo." }, 400);
   const nombre = limpiar(b.nombre, 80), empresa = limpiar(b.empresa, 100), mensaje = limpiar(b.mensaje, 1200), documento = limpiar(b.documento, 80);
+  const cargo = limpiar(b.cargo, 80), tamano = limpiar(b.tamano, 40), plazo = limpiar(b.plazo, 50);
+  const ficha = [cargo && `Cargo: ${cargo}`, tamano && `Empresa de ${tamano.toLowerCase()}`, plazo && `Plazo: ${plazo}`, interes0(b) && `Interés: ${interes0(b)}`].filter(Boolean).join("\n");
   const whatsapp = String(b.whatsapp ?? "").replace(/\D/g, "").slice(0, 15);
-  const interes = Array.isArray(b.interes) ? b.interes.slice(0, 8).map((x) => limpiar(x, 30)).filter(Boolean) : [];
   if (!descarga) {
     if (nombre.length < 2) return json({ error: "Escribe tu nombre." }, 400);
     if (whatsapp.length < 8) return json({ error: "Revisa tu WhatsApp." }, 400);
@@ -49,12 +51,12 @@ Deno.serve(async (req) => {
   const { error } = await supa.from("leads").insert({
     nombre: nombre || null, negocio: empresa || null, email, whatsapp: whatsapp || null,
     origen: descarga ? "Descarga web" : "Contacto web", proyecto: descarga ? "descarga" : "contacto",
-    problema: descarga ? `Descargó: ${documento}` : (interes.length ? `Interés: ${interes.join(", ")}\n\n` : "") + mensaje,
+    problema: descarga ? `Descargó: ${documento}` : (ficha ? ficha + "\n\n" : "") + mensaje,
     pais: "CL", seguimiento: false, ip, ...utm,
   });
   if (error) { console.error("Lead:", error.message.slice(0, 160)); return json({ error: "No pudimos guardar tu mensaje." }, 500); }
 
   const TG = Deno.env.get("SANDRA_TELEGRAM_BOT_TOKEN"), CHAT = Deno.env.get("SANDRA_TELEGRAM_CHAT_ID");
-  if (TG && CHAT) try { await fetch(`https://api.telegram.org/bot${TG}/sendMessage`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ chat_id: CHAT, text: descarga ? `Descarga en la web: ${documento}\n${email}` : `Nuevo contacto web\n${nombre} · ${empresa}\n${whatsapp}\n${email}\n\n${mensaje}` }) }); } catch { /* el lead ya quedó guardado */ }
+  if (TG && CHAT) try { await fetch(`https://api.telegram.org/bot${TG}/sendMessage`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ chat_id: CHAT, text: descarga ? `Descarga en la web: ${documento}\n${email}` : `Nuevo contacto web\n${nombre} · ${empresa}\n${whatsapp}\n${email}\n${ficha}\n\n${mensaje}` }) }); } catch { /* el lead ya quedó guardado */ }
   return json({ ok: true });
 });

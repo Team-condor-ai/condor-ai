@@ -3,9 +3,9 @@ import { SITIO } from "./datos.mjs";
 import { esc } from "./plantilla.mjs";
 import { svg, LINEAS, logoProd, ruta } from "./barra.mjs";
 import { doc, R, telImg, ipad } from "./one.mjs";
-import { flecha, cab2, fin, panelesCasos } from "./inicio.mjs";
+import { flecha, cab2, fin, panelesCasos, grillaCasos, otrosTrabajos, comparador } from "./inicio.mjs";
 import { chat } from "./soluciones.mjs";
-import { CASOS, TRABAJOS_MAS } from "./casos.mjs";
+import { CASOS } from "./casos.mjs";
 import { ARTICULOS } from "./articulos.mjs";
 export { ARTICULOS, CASOS };
 
@@ -19,28 +19,34 @@ export const FICHAS = [
   { k: "brochure", n: "Brochure de Cóndor", d: "Quiénes somos, qué hacemos, cómo trabajamos y qué hemos logrado.", f: "brochure-condor-2026.pdf", p: "21 páginas" },
   ...[["one", "Los cuatro servicios en un solo sistema."], ["sites", "Qué incluye y cómo se desarrolla."], ["content", "Formatos, parrilla mensual y proceso de aprobación."], ["ads", "Plataformas, creativos, optimización e informe."], ["track", "Canales, agente de IA y seguimiento."], ["arm", "Negocios, cotizaciones, agenda y aplicaciones."], ["software", "Qué construimos, cómo y con qué se conecta."], ["servers", "Equipos, configuración, instalación y soporte."], ["computers", "Equipos, configuración, entrega y mantención."], ["office", "Redes, salas de reuniones y equipamiento."]].map(([k, d]) => ({ k, n: "Ficha " + nom(k), d, f: `ficha-condor-${k}.pdf`, p: "4 páginas" })),
 ];
-const ficha = (x, i) => `<a class="fi${i ? "" : " g"} ap" href="/condor/pdf/${x.f}" data-doc="${esc(x.n)}"><span class="fi-v lam p-${x.k === "brochure" ? "one" : x.k}"><img src="/condor/pdf/${x.f.replace(".pdf", ".jpg")}" alt="Portada de ${esc(x.n)}" loading="lazy"></span><span class="fi-t"><b>${x.n}</b><small>${x.d}</small><em>${svg("descarga")}PDF, ${x.p}</em></span></a>`;
+const jpg = (x) => `/condor/pdf/${x.f.replace(".pdf", ".jpg")}`, icoF = (x) => logoProd(x.k === "brochure" ? "one" : x.k), corta = (x) => x.n.replace("Ficha Cóndor ", "").replace(" de Cóndor", "");
+const bajar = (x, cls, txt) => `<a class="${cls}" href="/condor/pdf/${x.f}" data-doc="${esc(x.n)}">${txt}</a>`;
+/* Abanico: todas las portadas superpuestas; la elegida pasa al frente con su descripción. */
+const abanico = (titulo = "") => `<div class="aba lam p-one ap" data-aba><div class="aba-t">${titulo ? `<h2>${titulo}</h2>` : ""}
+  <div class="aba-i">${FICHAS.map((x, i) => `<div${i ? " hidden" : ""}><h3>${x.n}</h3><p>${x.d}</p><div class="aba-b">${bajar(x, "btn blanco", `Descargar PDF ${svg("descarga")}`)}<small>${x.p}</small></div></div>`).join("")}</div>
+  <div class="aba-s" role="group" aria-label="Elegir documento">${FICHAS.map((x, i) => `<button type="button" aria-pressed="${!i}" title="${esc(x.n)}">${x.k === "brochure" ? "" : `<img src="${icoF(x)}" alt="" width="26" height="26">`}${corta(x)}</button>`).join("")}</div></div>
+  <div class="aba-v" aria-hidden="true">${FICHAS.map((x, i) => `<img src="${jpg(x)}" alt="" width="794" height="1123" loading="lazy" style="--d:${i > 5 ? i - 11 : i};--a:${i > 5 ? 11 - i : i};z-index:${20 - (i > 5 ? 11 - i : i)}">`).join("")}</div></div>`;
 
 export function recursos() {
   const dest = ARTICULOS.find((a) => a.destacado) || ARTICULOS[0], otros = ARTICULOS.filter((a) => a !== dest).slice(-3).reverse();
   const cuerpo = `<section class="ix"><div class="env"><h1>Recursos</h1><p class="bajada">Casos de éxito, fichas técnicas y artículos para tomar mejores decisiones.</p></div></section>
 <section class="sec pega"><div class="env">${cab2("Casos de éxito")}${panelesCasos()}<div class="fila-fin"><span></span><a class="enlace" href="/recursos/casos/">Ver todos los casos ${flecha}</a></div></div></section>
-<section class="sec gris"><div class="env">${cab2("Fichas y brochures", "Información de cada servicio en PDF, para revisar y compartir.")}<div class="fis">${FICHAS.slice(0, 4).map(ficha).join("")}</div><div class="fila-fin"><span></span><a class="enlace" href="/recursos/fichas/">Ver todas las fichas ${flecha}</a></div></div></section>
+<section class="sec pega" id="fichas"><div class="env">${abanico("Fichas y brochures")}<div class="fila-fin"><span></span><a class="enlace" href="/recursos/fichas/">Ver todas las fichas ${flecha}</a></div></div></section>
 <section class="sec"><div class="env">${cab2("Artículos", "Guías prácticas sobre web, anuncios, ventas e inteligencia artificial.")}${tarjeta(dest, "g")}<div class="ars">${otros.map((a) => tarjeta(a)).join("")}</div><div class="fila-fin"><span></span><a class="enlace" href="/blog/">Ver todos los artículos ${flecha}</a></div></div></section>
 ${fin()}`;
   return doc({ titulo: "Recursos: casos de éxito, fichas y artículos | Cóndor AI", desc: "Casos de éxito con resultados, fichas técnicas y brochure de cada servicio en PDF, y guías prácticas sobre páginas web, anuncios, CRM e inteligencia artificial.", ruta: "/recursos/", cuerpo, actual: "recursos" });
 }
 export function fichas() {
   const cuerpo = `<section class="ix"><div class="env"><h1>Fichas y brochures</h1><p class="bajada">Información de cada servicio en PDF, para revisar y compartir.</p></div></section>
-<section class="sec pega"><div class="env"><div class="fis">${FICHAS.map(ficha).join("")}</div></div></section>${fin()}`;
+<section class="sec pega"><div class="env">${abanico()}<ul class="fl-l">${FICHAS.map((x) => `<li>${bajar(x, "", `<img src="${icoF(x)}" alt="" width="42" height="42"><span><b>${x.n}</b>${x.d}</span><small>${x.p}</small>${svg("descarga")}`)}</li>`).join("")}</ul></div></section>${fin()}`;
   return doc({ titulo: "Fichas técnicas y brochure de servicios en PDF | Cóndor AI", desc: "Descarga el brochure de Cóndor y la ficha técnica de cada servicio: Sites, Content, Ads, Track, Software y Cóndor One. Qué incluye, cómo se trabaja y qué recibes.", ruta: "/recursos/fichas/", cuerpo, actual: "recursos" });
 }
 
 /* ── Casos ── */
 export function casos() {
   const cuerpo = `<section class="ix"><div class="env"><h1>Casos de éxito</h1><p class="bajada">El desafío, la solución y los resultados de cada proyecto.</p></div></section>
-<section class="sec pega"><div class="env csl">${CASOS.map((c) => `<a class="cw ap" href="/recursos/casos/${c.slug}/"><img src="${c.foto}" alt="" loading="lazy"><div class="cw-t"><span>${esc(c.cliente)}, ${esc(c.rubro.toLowerCase().replace(" · ", " en ")).replace("chile", "Chile").replace("colombia", "Colombia")}</span><h2>${c.titulo}</h2><div class="cw-m">${c.metricas.map(([n, t]) => `<div><b>${n}</b><span>${t}</span></div>`).join("")}</div><span class="btn blanco">Ver el caso ${flecha}</span></div></a>`).join("")}</div></section>
-<section class="sec gris"><div class="env">${cab2("Otros proyectos")}<div class="tm">${TRABAJOS_MAS.map((t) => { const T = t.url ? "a" : "div"; return `<${T} class="tm-i ap" ${t.url ? `href="${t.url}" target="_blank" rel="noopener"` : ""}><img src="${t.img}" alt="${esc(t.t)}" loading="lazy"${t.alto ? ' class="alto"' : ""}><b>${t.n}</b><p>${t.t}</p></${T}>`; }).join("")}</div></div></section>
+<section class="sec pega"><div class="env">${grillaCasos()}</div></section>
+<section class="sec gris"><div class="env">${cab2("Otros proyectos")}${otrosTrabajos()}</div></section>
 <div style="height:var(--sep)"></div>${fin()}`;
   return doc({ titulo: "Casos de éxito: resultados reales de nuestros clientes | Cóndor AI", desc: "Neisstech, Delta Force y Tecnobox: qué problema tenían, qué construimos y qué resultados se midieron. Sitios web, campañas, CRM con IA y software a medida.", ruta: "/recursos/casos/", cuerpo, actual: "recursos" });
 }
@@ -57,7 +63,7 @@ export function caso(c) {
   const cuerpo = `<section class="cb"><img src="${c.foto}" alt="" fetchpriority="high"><div class="env">${migas([["Casos", "/recursos/casos/"], [esc(c.cliente)]])}<h1>${c.titulo}</h1></div></section>
 <section class="cm"><div class="env"><div class="cm-n">${c.metricas.map(([n, t]) => `<div><b>${n}</b><span>${t}</span></div>`).join("")}</div><p>${c.periodo}</p></div></section>
 <section class="sec"><div class="env cr"><p class="cr-l ap">${c.resumen}</p><div class="cr-d ap"><h2>Cliente</h2><p>${esc(c.cliente)}<br>${esc(c.rubro)}</p><h2>Lo que hicimos</h2>${c.lineas.map((k) => `<a href="${ruta(k)}"><img src="${logoProd(k)}" alt="">${nom(k)}</a>`).join("")}</div></div></section>
-<section class="sec pega"><div class="env">${cab2("El desafío")}<ul class="cx">${c.antes.map((t) => `<li class="ap">${t}</li>`).join("")}</ul></div></section>
+<section class="sec pega"><div class="env">${cab2("El desafío")}<ul class="cx">${c.antes.map((t) => `<li class="ap">${t}</li>`).join("")}</ul>${c.aa ? `<figure class="cx-aa ap">${comparador(c, "g")}<figcaption>${c.aa.pie}</figcaption></figure>` : ""}</div></section>
 <section class="sec pega"><div class="env">${cab2("La solución")}<div class="ch-l">${c.hicimos.map((h) => `<article class="ch-i ap"><div class="ch-t"><span><img src="${logoProd(h.linea)}" alt="">${nom(h.linea)}</span><h3>${h.t}</h3><p>${h.d}</p></div>${vis(h)}</article>`).join("")}</div></div></section>
 <section class="sec gris"><div class="env">${cab2("Resultados", c.cierre)}<div class="cifras-g">${c.numeros.map(([n, t]) => `<div class="ap"><b>${n}</b><span>${t}</span></div>`).join("")}</div></div></section>
 <section class="sec"><div class="env"><a class="cw bajo ap" href="/recursos/casos/${sig.slug}/"><img src="${sig.foto}" alt="" loading="lazy"><div class="cw-t"><span>Siguiente caso</span><h2>${sig.titulo}</h2></div></a></div></section>

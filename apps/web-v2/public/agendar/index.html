@@ -4,11 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Agendar una reunión — Cóndor AI</title>
-<meta name="description" content="Agenda treinta minutos con Cóndor AI, por videollamada o en nuestra oficina en Las Condes. Sales con un diagnóstico y una propuesta clara.">
+<meta name="description" content="Agenda una reunión con Cóndor AI, por videollamada o en nuestra oficina en Las Condes. Sales con un diagnóstico y una propuesta clara.">
 <meta name="theme-color" content="#ffffff">
 <link rel="canonical" href="https://condorai.cl/agendar/">
 <meta property="og:title" content="Agendar una reunión — Cóndor AI">
-<meta property="og:description" content="Agenda treinta minutos con Cóndor AI, por videollamada o en nuestra oficina en Las Condes. Sales con un diagnóstico y una propuesta clara.">
+<meta property="og:description" content="Agenda una reunión con Cóndor AI, por videollamada o en nuestra oficina en Las Condes. Sales con un diagnóstico y una propuesta clara.">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="es_CL">
 <meta property="og:url" content="https://condorai.cl/agendar/">
@@ -21,7 +21,7 @@
 <link rel="preload" href="/condor/fuentes/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/condor/one/barra.css?v=2ed71316">
 <link rel="stylesheet" href="/condor/one/one.css?v=a8f5e59d">
-<link rel="stylesheet" href="/condor/one/v3.css?v=71897121">
+<link rel="stylesheet" href="/condor/one/v3.css?v=42f807ce">
 <script>document.documentElement.classList.add("js")</script>
 </head>
 <body class="">
@@ -74,7 +74,7 @@
 </nav>
 <main id="contenido">
 
-<section class="ct-h izq"><div class="env"><h1>Agenda una reunión.</h1><p class="bajada">Treinta minutos, por videollamada o en nuestra oficina en Las Condes. </p></div></section>
+<section class="ct-h izq"><div class="env"><h1>Agenda una reunión.</h1><p class="bajada">Por videollamada o en nuestra oficina en Las Condes.</p></div></section>
 <section class="ct"><div class="env">
   <form id="agForm" class="ct-f ag-form" autocomplete="on">
     <h2>Elige el día y la hora</h2>
@@ -88,11 +88,16 @@
     </div>
     <input type="hidden" id="ag_fecha" name="fecha"><input type="hidden" id="ag_hora" name="hora">
     <h2 class="ag-t2">Tus datos</h2>
+    <p class="ct-ob">Todos los campos son obligatorios.</p>
     <div class="ct-g">
-      <div class="cam todo"><label for="ag_nombre">Nombre y apellido</label><input id="ag_nombre" name="nombre" type="text" required maxlength="80" autocomplete="name" placeholder="Camila Rodríguez"></div>
+      <div class="cam "><label for="ag_nombre">Nombre y apellido</label><input id="ag_nombre" name="nombre" type="text" required maxlength="80" autocomplete="name" placeholder="Camila Rodríguez"></div>
+      <div class="cam "><label for="ag_cargo">Cargo</label><input id="ag_cargo" name="cargo" type="text" required maxlength="80" autocomplete="organization-title" placeholder="Gerente de operaciones"></div>
+      <div class="cam "><label for="ag_empresa">Empresa</label><input id="ag_empresa" name="empresa" type="text" required maxlength="100" autocomplete="organization" placeholder="Nombre de tu empresa"></div>
+      <div class="cam "><label for="ag_tamano">Tamaño de la empresa</label><select id="ag_tamano" name="tamano" required><option value="">Elige una opción</option><option>1 a 10 personas</option><option>11 a 50 personas</option><option>51 a 200 personas</option><option>201 a 500 personas</option><option>Más de 500 personas</option></select></div>
+      <div class="cam"><label for="ag_email">Correo corporativo</label><input id="ag_email" name="email" type="email" required maxlength="120" autocomplete="email" placeholder="camila@tuempresa.cl" data-corp aria-describedby="ag_email_a"><p class="cam-a" id="ag_email_a" aria-live="polite"></p></div>
       <div class="cam "><label for="ag_wsp">WhatsApp</label><input id="ag_wsp" name="wsp" type="tel" required maxlength="20" autocomplete="tel" placeholder="+56 9 1234 5678"></div>
-      <div class="cam "><label for="ag_email">Correo</label><input id="ag_email" name="email" type="email" required maxlength="120" autocomplete="email" placeholder="camila@empresa.cl"></div>
-      <div class="cam todo"><label for="ag_msg">Mensaje <small>Opcional</small></label><textarea id="ag_msg" name="mensaje" maxlength="600" rows="3" placeholder="Cuéntanos sobre tu proyecto"></textarea></div>
+      <div class="cam todo"><label for="ag_interes">Servicio que te interesa</label><select id="ag_interes" name="interes" required><option value="">Elige una opción</option><option>Cóndor Sites: páginas web para empresas</option><option>Cóndor Content: contenido para redes sociales</option><option>Cóndor Ads: publicidad en Meta y Google</option><option>Cóndor Track: atención y seguimiento por WhatsApp</option><option>Cóndor ARM: CRM con inteligencia artificial</option><option>Cóndor Software: desarrollo de software a medida</option><option>Cóndor Servers: servidores para empresas</option><option>Cóndor Computers: computadores para empresas</option><option>Cóndor Office: tecnología para oficinas</option><option>Varios servicios (Cóndor One)</option><option>Todavía no lo tengo claro</option></select></div>
+      <div class="cam todo"><label for="ag_msg">Cuéntanos sobre tu proyecto</label><textarea id="ag_msg" name="mensaje" required minlength="10" maxlength="330" rows="3" placeholder="Qué hace tu empresa y qué resultado buscas."></textarea></div>
     </div>
     <input id="ag_web" name="website" type="text" tabindex="-1" autocomplete="off" aria-hidden="true" class="hp">
     <button class="btn pri ancho" type="submit" id="agBtn" disabled>Agendar la reunión</button>
@@ -126,7 +131,7 @@
 <script src="/condor/one/lib/ScrollTrigger.min.js" defer></script>
 <script src="/condor/one/barra.js?v=6bdfc2fc" defer></script>
 <script src="/condor/one/one.js?v=6eb23e89" defer></script>
-<script src="/condor/one/v3.js?v=79452aad" defer></script>
+<script src="/condor/one/v3.js?v=29ccc153" defer></script>
 <script src="/condor/agenda.js" defer></script>
 </body>
 </html>
