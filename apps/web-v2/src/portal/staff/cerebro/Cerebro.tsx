@@ -77,6 +77,8 @@ export function Cerebro() {
   const resultados = busca.trim().length >= 2 ? res : null;
   const resaltadas = useMemo(() => (resultados ? new Set(resultados.map((r) => r.ruta)) : null), [resultados]);
   const cambiarVista = (v: "mapa" | "lista" | "revisar") => { setVista(v); if (v !== "revisar") localStorage.setItem("cerebro:vista", v); };
+  const [equipoUso, setEquipoUso] = useState<PersonaCerebro[] | null>(null);
+  useEffect(() => { pedirEstadoCerebro(true).then((j) => setEquipoUso((j as { equipo: PersonaCerebro[] }).equipo)).catch(() => { /* extra */ }); }, []);
   const contarProp = useCallback((n: number) => setPorRevisar(n), []);
   useEffect(() => { sb.from("cerebro_propuestas").select("id", { count: "exact", head: true }).eq("estado", "pendiente").then(({ count }) => setPorRevisar(count ?? 0)); }, []);
 
@@ -165,6 +167,8 @@ export function Cerebro() {
       {vista === "mapa" && !cargando && notas.length > 0 && <Mapa notas={notas} enlaces={enlaces} resaltadas={resaltadas} destello={destello} onAbrir={(r) => void abrir(r)} />}
 
       {!cargando && notas.length > 0 && !resultados && vista !== "revisar" && <Recientes notas={notas} onAbrir={(r) => void abrir(r)} />}
+
+      {!resultados && equipoUso && <details className="bloque cb-quien"><summary><strong>Quién usa el cerebro</strong> <small>{equipoUso.filter((p) => p.ultimo_uso).length} de {equipoUso.length}</small></summary><ListaEquipo equipo={equipoUso} /></details>}
 
       {vista === "revisar" && !resultados && <Propuestas notas={notas} versionLista={versionProp} onRevisar={(p) => void revisarPropuesta(p)} onAbrir={(r) => void abrir(r)} onContar={contarProp} />}
 
@@ -300,6 +304,27 @@ const INSTRUCCION =
   "No uses el vault de Obsidian ni el repo de GitHub del cerebro (ni un MCP `obsidian-cerebro`) para consultar o guardar notas del equipo: son una copia que se queda vieja y lo que se guarda ahí no llega a los demás. Todo va por `cerebro-condor`.\n";
 
 /** Saca el token personal y arma el comando para conectar el Claude de cada quien. */
+type PersonaCerebro = { email: string; nombre: string; tiene: boolean; ultimo_uso: string | null };
+
+/** Quién del equipo usa el cerebro desde su Claude (sin tokens): conectados primero, el más reciente arriba. */
+function ListaEquipo({ equipo }: { equipo: PersonaCerebro[] }) {
+  const orden = [...equipo].sort((x, y) => (y.ultimo_uso ?? "").localeCompare(x.ultimo_uso ?? "") || Number(y.tiene) - Number(x.tiene));
+  const listos = equipo.filter((p) => p.ultimo_uso).length;
+  return (
+    <div className="cb-equipo">
+      <p className="rotulo-mini"><strong>{listos} de {equipo.length}</strong> del equipo ya usan el cerebro desde su Claude.</p>
+      <ul>
+        {orden.map((p) => (
+          <li key={p.email} className={p.ultimo_uso ? "ok" : p.tiene ? "a-medias" : "falta"}>
+            <span>{p.nombre}</span>
+            <em>{p.ultimo_uso ? `conectado · último uso ${hace(p.ultimo_uso)}` : p.tiene ? "tiene token, aún no lo usa" : "sin conectar"}</em>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
 function Conectar({ onCerrar }: { onCerrar: () => void }) {
   const [estado, setEstado] = useState<{ tiene: boolean; creado_en: string | null; ultimo_uso: string | null } | null>(null);
   const [token, setToken] = useState("");
@@ -315,7 +340,7 @@ function Conectar({ onCerrar }: { onCerrar: () => void }) {
     return j;
   }, []);
 
-  const [equipo, setEquipo] = useState<{ email: string; nombre: string; tiene: boolean; ultimo_uso: string | null }[] | null>(null);
+  const [equipo, setEquipo] = useState<PersonaCerebro[] | null>(null);
   useEffect(() => { llamar("GET").then(setEstado).catch((e) => setError(String(e.message ?? e))); }, [llamar]);
   useEffect(() => { pedirEstadoCerebro(true).then((j) => setEquipo((j as { equipo: NonNullable<typeof equipo> }).equipo)).catch(() => { /* el estado del equipo es un extra */ }); }, [token]);
 
@@ -358,22 +383,7 @@ function Conectar({ onCerrar }: { onCerrar: () => void }) {
       )}
       <p className="rotulo-mini" style={{ marginTop: 10 }}>Necesitas <strong>Claude Code</strong> y <strong>Node</strong> en tu PC. Si te falta Node (Windows): <code>winget install OpenJS.NodeJS.LTS</code>.</p>
       {error && <p className="error" role="alert">{error}</p>}
-      {equipo && (() => {
-        const listos = equipo.filter((p) => p.ultimo_uso).length;
-        return (
-          <div className="cb-equipo">
-            <p className="rotulo-mini"><strong>{listos} de {equipo.length}</strong> del equipo ya usan el cerebro desde su Claude.</p>
-            <ul>
-              {equipo.map((p) => (
-                <li key={p.email} className={p.ultimo_uso ? "ok" : p.tiene ? "a-medias" : "falta"}>
-                  <span>{p.nombre}</span>
-                  <em>{p.ultimo_uso ? `conectado · último uso ${hace(p.ultimo_uso)}` : p.tiene ? "tiene token, aún no lo usa" : "sin conectar"}</em>
-                </li>
-              ))}
-            </ul>
-          </div>
-        );
-      })()}
+      {equipo && <ListaEquipo equipo={equipo} />}
       {estado?.tiene && (
         <details className="cb-mano">
           <summary>Reconectar con un token nuevo</summary>
