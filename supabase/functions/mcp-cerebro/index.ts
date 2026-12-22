@@ -48,6 +48,10 @@ const PERSONALES: [RegExp, string][] = [
   [/(?<![\d<])\+?(?!56)\d{1,3}[\s-]?\d{3}[\s-]?\d{3}[\s-]?\d{3,4}(?!\d)/, "teléfono (se tapa como <tel>)"],
 ];
 
+// Señales de que el texto es personal de alguien (no del equipo): se avisa para que vaya a la memoria personal.
+const PARECE_PERSONAL: RegExp = /\b(mi esposa|mi esposo|mi pareja|mi polola|mi pololo|mis hijos|mi hijo|mi hija|mi familia|mi salud|mi sueldo|mi médico|mi diagnóstico|mi cumpleaños|mi arriendo|mi tarjeta)\b/i;
+const RUT: RegExp = /\b\d{1,2}\.?\d{3}\.?\d{3}-[\dkK]\b/;
+
 type Nota = {
   ruta: string; nombre?: string; descripcion: string; tipo: string; fecha?: string; fuente?: string;
   estado?: string; etiquetas?: string[]; cuerpo: string;
@@ -77,6 +81,8 @@ function validar(n: Nota): { errores: string[]; avisos: string[] } {
   const todo = `${n.cuerpo ?? ""}\n${n.descripcion ?? ""}\n${n.fuente ?? ""}`;
   for (const [re, que] of SECRETOS) if (re.test(todo)) errores.push(`Contiene un secreto: ${que}. Las claves viven en el Portal → Biblioteca, nunca en una nota`);
   for (const [re, que] of PERSONALES) if (re.test(todo)) avisos.push(`Parece haber un dato personal: ${que}`);
+  if (RUT.test(todo)) avisos.push("Parece haber un RUT: es un dato personal, no va en el cerebro del equipo (tápalo o quítalo)");
+  if (PARECE_PERSONAL.test(todo)) avisos.push("Esto parece algo PERSONAL de alguien (familia, salud, sueldo…): no es del equipo. Quítalo de aquí y guárdalo en tu memoria personal");
   const lineas = (n.cuerpo ?? "").split("\n").length;
   if (lineas > 150) avisos.push(`La nota tiene ${lineas} líneas: pasadas 150, conviene dividirla`);
   if (!/\[\[[^\]]+\]\]/.test(n.cuerpo ?? "")) avisos.push("Sin enlaces [[…]]: enlaza al menos una nota relacionada");
@@ -95,6 +101,7 @@ async function sha256(s: string) {
 
 const INSTRUCCIONES = `Cerebro de Cóndor: la memoria compartida del equipo (reglas, errores, métodos, clientes, marca).
 - BUSCA antes de responder que algo no se sabe o antes de crear una nota: cerebro_buscar. Lee varias notas en UNA llamada con cerebro_leer (hasta 20 rutas).
+- ¿Equipo o personal? Aquí va SOLO lo que le sirve a otra persona del equipo y está verificado con fuente (Cóndor, clientes, métodos, errores, reglas de cómo trabajamos todos). Lo que es de una persona (cómo le gusta que Claude trabaje con ella, su rol y contexto, borradores, apuntes, ideas sin probar, agenda) va a SU memoria personal, no aquí. Datos sensibles (salud, familia, dinero) y claves no van a ninguno. En duda: memoria personal primero; se sube aquí cuando esté verificado.
 - Para guardar: sigue «Cómo agregar una nota al cerebro» (00-condor). Una idea por nota; si ya existe, léela y amplíala (pasa version_esperada), no dupliques.
 - Nunca guardes claves, tokens ni datos personales de clientes (van en el Portal → Biblioteca). Si falta un dato, no lo inventes: pregunta o márcalo «no verificado».
 - Para cambiar una nota que ya existe usa cerebro_editar (reemplazos o agregar texto) en vez de reescribirla entera; antes de cambiar o reorganizar una nota, mira cerebro_backlinks para saber qué otras notas la usan.
@@ -107,7 +114,7 @@ const HERRAMIENTAS = [
     inputSchema: { type: "object", properties: { rutas: { type: "array", items: { type: "string" }, maxItems: 20 } }, required: ["rutas"] } },
   { name: "cerebro_listar", description: "Lista las notas (ruta, descripción, tipo, fecha), opcionalmente dentro de una carpeta.",
     inputSchema: { type: "object", properties: { carpeta: { type: "string" }, limite: { type: "integer", minimum: 1, maximum: 500 } } } },
-  { name: "cerebro_guardar", description: "Crea o actualiza una nota. Para actualizar, pasa version_esperada (la que devolvió cerebro_leer). Rechaza secretos y avisa de datos personales. No borra.",
+  { name: "cerebro_guardar", description: "Crea o actualiza una nota. Para actualizar, pasa version_esperada (la que devolvió cerebro_leer). Rechaza secretos y notas nuevas de tipo «user» (esas son personales: van a la memoria personal) y avisa de datos personales o de textos que parecen personales. No borra.",
     inputSchema: { type: "object", properties: {
       ruta: { type: "string", description: "carpeta/nombre.md, p. ej. 02-errores/Incidentes/El bot inventó un precio.md" },
       descripcion: { type: "string" }, tipo: { type: "string", enum: TIPOS }, fuente: { type: "string" }, cuerpo: { type: "string", description: "Markdown SIN encabezado" },
@@ -311,8 +318,9 @@ async function herramienta(sb: any, quien: string, nombre: string, a: any) {
     const n: Nota = { ruta: a.ruta, nombre: stem, descripcion: String(a.descripcion ?? "").trim(), tipo: a.tipo, fecha: a.fecha ?? hoy,
       fuente: a.fuente, estado: a.estado ?? "vigente", etiquetas: a.etiquetas ?? [], cuerpo: String(a.cuerpo ?? "").replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n+/, "") };
     const v = validar(n);
-    if (v.errores.length) return txt("No se guardó:\n- " + v.errores.join("\n- "), true);
     const { data: ya } = await sb.from("cerebro_notas").select("version,actualizado_por,actualizado_en").eq("ruta", n.ruta).maybeSingle();
+    if (n.tipo === "user" && !ya) v.errores.push("type «user» describe a UNA persona (sus gustos, su forma de trabajar): eso va en tu memoria personal, no en el cerebro del equipo. Si es una regla que vale para todos, guárdala como «feedback» escrita como regla de Cóndor, no como gusto de alguien");
+    if (v.errores.length) return txt("No se guardó:\n- " + v.errores.join("\n- "), true);
     const fila = { ...n, actualizado_por: quien };
     let res = "";
     if (!ya) {
@@ -379,7 +387,7 @@ Deno.serve(async (req) => {
   const { id, method, params } = cuerpo;
   if (id === undefined) return new Response(null, { status: 202, headers: cors }); // notificación
   if (method === "initialize")
-    return responder(id, { protocolVersion: params?.protocolVersion ?? "2025-03-26", capabilities: { tools: {} }, serverInfo: { name: "cerebro-condor", version: "1.2.0" }, instructions: INSTRUCCIONES });
+    return responder(id, { protocolVersion: params?.protocolVersion ?? "2025-03-26", capabilities: { tools: {} }, serverInfo: { name: "cerebro-condor", version: "1.3.0" }, instructions: INSTRUCCIONES });
   if (method === "ping") return responder(id, {});
   if (method === "tools/list") return responder(id, { tools: HERRAMIENTAS });
   if (method === "tools/call") {
