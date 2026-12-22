@@ -11,6 +11,13 @@ export const CONDICIONES = [
   ["Soporte", "Lunes a viernes, en horario de oficina de Chile."],
 ];
 
+/* Estándares de la industria para equipamiento (Max, 22-dic-2026): referencia, la propuesta manda. */
+export const EQUIPOS = {
+  servers: [["Marcas", "Dell, HPE o Lenovo en servidores. APC o equivalente en respaldo de energía."], ["Garantía", "La del fabricante: 3 años es lo habitual en servidores de marca y 1 año en equipos de entrada. Se puede extender."], ["Plazo", "De 10 a 15 días hábiles con equipos disponibles en Chile. Si se importan, de 4 a 8 semanas."]],
+  computers: [["Marcas", "Dell, HP, Lenovo o Apple, según el trabajo y los programas de cada persona."], ["Garantía", "La del fabricante: 1 año en la mayoría de los equipos y hasta 3 en las líneas para empresas."], ["Plazo", "De 5 a 10 días hábiles con equipos disponibles en Chile. Si se importan, de 4 a 6 semanas."]],
+  office: [["Marcas", "Ubiquiti, Cisco o Aruba en redes. Logitech, Poly o Jabra en salas de reuniones."], ["Garantía", "La del fabricante, de 1 a 2 años en la mayoría de los equipos."], ["Plazo", "De 10 a 20 días hábiles, según el tamaño de la oficina y los permisos del edificio."]],
+};
+
 export const DOC = {
   sites: {
     traer: ["La dirección de tu página actual, si existe", "Dos o tres páginas que te gusten, de cualquier rubro", "Los servicios que más te interesa vender", "Tu logo y las fotos que tengas"],

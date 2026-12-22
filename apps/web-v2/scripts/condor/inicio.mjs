@@ -7,7 +7,7 @@ import { doc, R, WSP_SVG, WSP_B, REELS, telReels, telPost, telFeed, historia, ap
 import { CASOS, TRABAJOS_MAS } from "./casos.mjs";
 
 export const flecha = svg("flecha");
-export const CIFRAS = [["+2", "años", "desarrollando soluciones para empresas"], ["+50", "millones", "generados a nuestros clientes"], ["+15", "personas", "en el equipo detrás de cada proyecto"], ["7", "países", "Chile, Perú, Colombia, México, Argentina, Estados Unidos e Inglaterra"]];
+export const CIFRAS = [["+2", "años", "desarrollando soluciones para empresas"], ["+50", "millones", "de pesos generados a nuestros clientes"], ["+15", "personas", "en el equipo detrás de cada proyecto"], ["7", "países", "Chile, Perú, Colombia, México, Argentina, Estados Unidos e Inglaterra"]];
 
 /* Mosaico del banner: interfaces y fotos reales; nada con letras gigantes que peleen con el título. */
 const MOSAICO = [

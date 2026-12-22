@@ -86,17 +86,17 @@ export function desdeServicio(clave, paisId) {
 /* ── Equipo (roles de Cóndor 2.0, 21-oct) ───────────────────────────── */
 // gente: personas a cargo del área. En 0 no se muestra (falta que Max confirme los números).
 export const EQUIPO = [
-  { slug: "maximiliano", area: "Dirección", gente: 0, hace: ["Rumbo y prioridades de la empresa", "Revisión de cada proyecto antes de entregarlo", "Diseño y experiencia de los productos"], nombre: "Maximiliano Pino", rol: "Presidente y Director Estratégico", nivel: 1, foto: "/condor/equipo/maximiliano.jpg",
+  { slug: "maximiliano", area: "Dirección", gente: 2, hace: ["Rumbo y prioridades de la empresa", "Revisión de cada proyecto antes de entregarlo", "Diseño y experiencia de los productos"], nombre: "Maximiliano Pino", rol: "Presidente y Director Estratégico", nivel: 1, foto: "/condor/equipo/maximiliano.jpg",
     texto: "Define el rumbo de Cóndor, revisa la calidad del trabajo y decide lo importante. No opera el día a día: su trabajo es que la empresa apunte bien." },
-  { slug: "alberto", area: "Gerencia general", gente: 0, hace: ["Operación diaria", "Finanzas y contratos", "Cumplimiento de plazos con cada cliente"], nombre: "Alberto Huerta", rol: "CEO", nivel: 2, foto: "/condor/equipo/alberto.jpg",
+  { slug: "alberto", area: "Gerencia general", gente: 2, hace: ["Operación diaria", "Finanzas y contratos", "Cumplimiento de plazos con cada cliente"], nombre: "Alberto Huerta", rol: "CEO", nivel: 2, foto: "/condor/equipo/alberto.jpg",
     texto: "Lleva la operación diaria: ventas, clientes y finanzas. Es quien responde por que lo prometido llegue a tiempo." },
-  { slug: "orkut", area: "Tecnología", gente: 0, hace: ["Software a medida e integraciones", "CRM y agentes de inteligencia artificial", "Servidores, computadores y redes"], nombre: "Joaquín", rol: "CTO", nivel: 3, foto: "/condor/equipo/joaquin.jpg",
+  { slug: "orkut", area: "Tecnología", gente: 4, hace: ["Software a medida e integraciones", "CRM y agentes de inteligencia artificial", "Servidores, computadores y redes"], nombre: "Joaquín", rol: "CTO", nivel: 3, foto: "/condor/equipo/joaquin.jpg",
     texto: "Responsable de los sistemas: la arquitectura del CRM, las plantillas, las integraciones y la parte técnica de cada proyecto." },
-  { slug: "kalfu", area: "Marketing y contenido", gente: 0, hace: ["Marca, guiones y video", "Redes sociales", "Anuncios en Meta y Google"], nombre: "Kalfu", rol: "CMO", nivel: 3, foto: "/condor/equipo/kalfu.jpg",
+  { slug: "kalfu", area: "Marketing y contenido", gente: 4, hace: ["Marca, guiones y video", "Redes sociales", "Anuncios en Meta y Google"], nombre: "Kalfu", rol: "CMO", nivel: 3, foto: "/condor/equipo/kalfu.jpg",
     texto: "Marca y contenido: cómo se ve y cómo habla Cóndor, los guiones, el video y los textos de cada mensaje." },
-  { slug: "diego", area: "Operaciones", gente: 0, hace: ["Puesta en marcha de cada servicio", "Capacitación de los equipos", "Soporte y mejoras"], nombre: "Diego", rol: "COO", nivel: 3, foto: "/condor/equipo/diego.jpg",
+  { slug: "diego", area: "Operaciones", gente: 3, hace: ["Puesta en marcha de cada servicio", "Capacitación de los equipos", "Soporte y mejoras"], nombre: "Diego", rol: "COO", nivel: 3, foto: "/condor/equipo/diego.jpg",
     texto: "Operaciones: implementa cada cliente en el sistema y se encarga del soporte después. Trabaja junto al CTO." },
-  { slug: "ivan", area: "Comercial", gente: 0, hace: ["Reuniones y levantamiento", "Propuestas", "Relación con los clientes"], nombre: "Iván", rol: "CCO", nivel: 3, foto: "/condor/equipo/ivan.jpg",
+  { slug: "ivan", area: "Comercial", gente: 2, hace: ["Reuniones y levantamiento", "Propuestas", "Relación con los clientes"], nombre: "Iván", rol: "CCO", nivel: 3, foto: "/condor/equipo/ivan.jpg",
     texto: "Dirección comercial: lleva la relación con cada cliente nuevo, desde la primera conversación hasta la propuesta, y las campañas que traen a Cóndor sus propios clientes." },
 ];
 
