@@ -215,6 +215,13 @@ export const Ico = {
       <path d="M20 11.5a7.5 7.5 0 0 1-10.9 6.7L4 19.5l1.4-4.4A7.5 7.5 0 1 1 20 11.5z" />
     </Svg>
   ),
+  /** Carita: abre el selector de emojis. */
+  carita: (p: Props = {}) => (
+    <Svg {...p}>
+      <circle cx="12" cy="12" r="8.6" />
+      <path d="M8.4 14.2a4.4 4.4 0 0 0 7.2 0M9.2 9.6v.1M14.8 9.6v.1" />
+    </Svg>
+  ),
   /** Galón hacia abajo: pliega y despliega. Apunta al lado en el que va a
    *  moverse el contenido, no al estado actual. */
   galon: (p: Props = {}) => (

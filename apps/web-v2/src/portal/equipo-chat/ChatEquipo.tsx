@@ -7,7 +7,7 @@ import { CabeceraCanal, type Vista } from "./CabeceraCanal";
 import { CrearCanal, EliminarCanal, RenombrarCanal } from "./CanalDialogos";
 import { cargoDe } from "./cargos";
 import { Conversacion } from "./Conversacion";
-import { abrirDirecto, limpiarFotos, nombreVisible, SISTEMA, tieneDocumento, useCanales, type Canal } from "./datos";
+import { abrirDirecto, archivarCanal, limpiarFotos, nombreVisible, SISTEMA, tieneDocumento, useCanales, type Canal } from "./datos";
 import { Documento } from "./Documento";
 import { cerrarFlotanteDe, ponerFlotante, useAngosta } from "./flotante";
 import { Avatar } from "./Mensaje";
@@ -55,7 +55,7 @@ export default function ChatEquipo() {
   const grupos = useMemo(() => {
     const de = (f: (k: Canal) => boolean) => (canales ?? []).filter((k) => k.tipo === "canal" && f(k));
     return {
-      equipo: de((k) => k.visibilidad === "equipo"),
+      equipo: de((k) => k.visibilidad === "equipo" && !k.archivado_en),
       privados: de((k) => k.visibilidad === "privado" && !k.archivado_en),
       archivados: de((k) => !!k.archivado_en),
     };
@@ -101,6 +101,14 @@ export default function ChatEquipo() {
   const aLaVista = actual && vista !== "documento" && tieneDocumento(actual) ? actual.id : null;
   useEffect(() => { if (aLaVista) cerrarFlotanteDe(aLaVista); }, [aLaVista]);
 
+  async function archivar(k: Canal, si: boolean) {
+    try {
+      await archivarCanal(k.id, si);
+      await recargar();
+      setAviso(si ? `Se archivó #${k.nombre}. Queda en «Archivados», solo para leer.` : `#${k.nombre} volvió a la lista de canales.`);
+    } catch (e) { setAviso((e as Error).message); }
+  }
+
   async function abrirCon(p: Persona) {
     const ya = directos.get(p.email);
     if (ya) { abrir(ya.id); return; }
@@ -117,7 +125,7 @@ export default function ChatEquipo() {
   const titulo = (k: Canal) => (k.tipo === "canal" ? nombreVisible(k) : persona(k.con_email)?.completo ?? k.con_email ?? "Directo");
   const subtitulo = (k: Canal) => {
     if (k.tipo === "directo") return `${cargoDe(persona(k.con_email)?.completo)} · Mensaje directo`;
-    if (k.visibilidad === "equipo") return k.descripcion ?? "Canal del equipo";
+    if (k.visibilidad === "equipo") return `${k.descripcion ?? "Canal del equipo"}${k.archivado_en ? " · Solo lectura" : ""}`;
     const quienes = `Privado · ${k.personas?.length ?? 0} ${k.personas?.length === 1 ? "persona" : "personas"}`;
     return `${k.es_automatico ? "Tarea · " : ""}${quienes}${k.archivado_en ? " · Solo lectura" : k.descripcion ? ` · ${k.descripcion}` : ""}`;
   };
@@ -155,7 +163,7 @@ export default function ChatEquipo() {
   const cabecera = actual && (
     <CabeceraCanal canal={actual} titulo={titulo(actual)} subtitulo={subtitulo(actual)} avatar={avatar} vista={vista} onVista={(v) => abrir(actual.id, v)}
       onDesprender={() => { ponerFlotante(actual.id); if (tieneDocumento(actual)) abrir(actual.id, "documento"); }}
-      onRenombrar={() => setDialogo("renombrar")} onEliminar={() => setDialogo("eliminar")}
+      onRenombrar={() => setDialogo("renombrar")} onArchivar={(si) => void archivar(actual, si)} onEliminar={() => setDialogo("eliminar")}
       volver={<button type="button" className={`btn chico${conDocumento ? "" : " solo-movil"}`} onClick={() => abrir(conDocumento && !angosta ? actual.id : null)}>← Canales</button>} />
   );
 
@@ -224,7 +232,12 @@ export default function ChatEquipo() {
 
       {dialogo === "crear" && yo && <CrearCanal equipo={equipo} yo={yo} onCerrar={cerrarDialogo} onCreado={async (id) => { setDialogo(null); await recargar(); abrir(id); }} />}
       {dialogo === "renombrar" && actual && <RenombrarCanal canal={actual} onCerrar={cerrarDialogo} onListo={() => { setDialogo(null); void recargar(); }} />}
-      {dialogo === "eliminar" && actual && <EliminarCanal canal={actual} onCerrar={cerrarDialogo} onListo={() => { setAviso(`Se eliminó #${actual.nombre}.`); setDialogo(null); abrir(null); void recargar(); }} />}
+      {dialogo === "eliminar" && actual && <EliminarCanal canal={actual} onCerrar={cerrarDialogo} onListo={(que) => {
+        setDialogo(null);
+        if (que === "archivado") setAviso(`Se archivó #${actual.nombre}. Queda en «Archivados», solo para leer.`);
+        else { setAviso(`Se eliminó #${actual.nombre}. Te llevamos a #general.`); abrir(null); }
+        void recargar();
+      }} />}
     </>
   );
 }

@@ -3,7 +3,7 @@ import { Modal } from "../disenio/Dialogos";
 import { Ico } from "../disenio/iconos";
 import type { Persona } from "../staff/personas";
 import { cargoDe } from "./cargos";
-import { borrarCanal, crearCanal, nombreCanal, renombrarCanal, type Canal } from "./datos";
+import { archivarCanal, borrarCanal, crearCanal, nombreCanal, renombrarCanal, type Canal } from "./datos";
 import { Avatar } from "./Mensaje";
 
 const sinTildes = (t: string) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
@@ -96,23 +96,28 @@ export function RenombrarCanal({ canal, onCerrar, onListo }: { canal: Canal; onC
   );
 }
 
-export function EliminarCanal({ canal, onCerrar, onListo }: { canal: Canal; onCerrar: () => void; onListo: () => void }) {
+/** Borrar un chat es la última opción: la ventana propone archivarlo, que no pierde nada. */
+export function EliminarCanal({ canal, onCerrar, onListo }: { canal: Canal; onCerrar: () => void; onListo: (que: "archivado" | "eliminado") => void }) {
   const [error, setError] = useState("");
-  const [trabajando, setTrabajando] = useState(false);
-  async function borrar() {
-    setTrabajando(true); setError("");
-    try { await borrarCanal(canal.id); onListo(); }
-    catch (e) { setError((e as Error).message); setTrabajando(false); }
+  const [trabajando, setTrabajando] = useState<"archivado" | "eliminado" | null>(null);
+  const archivado = canal.archivado_en !== null;
+  async function hacer(que: "archivado" | "eliminado") {
+    setTrabajando(que); setError("");
+    try { await (que === "archivado" ? archivarCanal(canal.id, true) : borrarCanal(canal.id)); onListo(que); }
+    catch (e) { setError((e as Error).message); setTrabajando(null); }
   }
   return (
-    <Modal tamano="sm" titulo={`¿Eliminar #${canal.nombre}?`} onCerrar={onCerrar}
+    <Modal tamano="sm" titulo={`¿Eliminar #${canal.nombre} para siempre?`} onCerrar={onCerrar}
       pie={<>
-        <button type="button" className="btn" onClick={onCerrar}>Cancelar</button>
-        <button type="button" className="btn solido peligro" disabled={trabajando} onClick={() => void borrar()}>{trabajando ? "Eliminando…" : "Eliminar canal"}</button>
+        <button type="button" className="btn eq-borrar" disabled={!!trabajando} onClick={() => void hacer("eliminado")}>{trabajando === "eliminado" ? "Eliminando…" : "Eliminar definitivamente"}</button>
+        {archivado
+          ? <button type="button" className="btn solido" onClick={onCerrar}>Conservar archivado</button>
+          : <button type="button" className="btn solido" disabled={!!trabajando} onClick={() => void hacer("archivado")}>{trabajando === "archivado" ? "Archivando…" : "Archivar en su lugar"}</button>}
       </>}>
-      <p className="dlg-texto">Se borran para todos, y no se puede deshacer:</p>
-      <ul className="eq-pierde"><li>todos los mensajes</li><li>el documento con sus cuatro listas</li><li>las fotos adjuntas</li></ul>
-      <p className="dlg-texto">Lo que ya se registró en el cerebro se conserva.</p>
+      <p className="dlg-texto">{archivado ? "Ya está archivado: así se conserva todo y nadie puede escribir." : "Si lo archivas, nadie puede escribir pero se conserva todo, y lo puedes reabrir cuando quieras."}</p>
+      <p className="dlg-texto">Si lo eliminas, se pierde para todos y no se puede deshacer:</p>
+      <ul className="eq-pierde"><li>todo el historial de mensajes y sus reacciones</li><li>los ítems del documento</li><li>las fotos adjuntas</li></ul>
+      <p className="dlg-texto">Lo que ya se guardó en el cerebro se conserva.</p>
       {error && <p className="aviso-error" role="alert">{error}</p>}
     </Modal>
   );

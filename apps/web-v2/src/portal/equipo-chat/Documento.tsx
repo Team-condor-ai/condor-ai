@@ -32,6 +32,7 @@ export function Documento({ canal, yo, equipo, cabecera, onIrAMensaje }: {
         <div className="eq-doc-datos">
           {t && <span className={`eq-estado ${t.estado}`}>{ESTADOS[t.estado] ?? t.estado}</span>}
           {canal.archivo_motivo === "eliminada" && <span className="eq-estado">Tarea eliminada</span>}
+          {canal.archivo_motivo === "manual" && <span className="eq-estado">Archivado</span>}
           {t?.vence && <span className="eq-dato">Vence el {new Date(t.vence + "T12:00:00").toLocaleDateString("es-CL", { day: "numeric", month: "long" })}</span>}
           <span className="eq-gente" title={nombres}>
             {gente.slice(0, 6).map((g) => <Avatar key={g.email} email={g.email} persona={g.persona} mini />)}
@@ -42,7 +43,7 @@ export function Documento({ canal, yo, equipo, cabecera, onIrAMensaje }: {
         {!!t?.sin_cuenta.length && (
           <p className="eq-nota ojo">Sin acceso a este canal: <b>{t.sin_cuenta.join(", ")}</b>. Ese nombre no calza con una sola persona del equipo; corrígelo en los responsables de la tarea.</p>
         )}
-        {soloLeer && <p className="eq-nota">Solo lectura: {canal.archivo_motivo === "eliminada" ? "la tarea se eliminó." : "la tarea está hecha."}</p>}
+        {soloLeer && <p className="eq-nota">Chat archivado · Solo lectura{canal.archivo_motivo === "eliminada" ? ": la tarea se eliminó." : canal.archivo_motivo === "hecha" ? ": la tarea está hecha." : "."}</p>}
         {d.error && <p className="aviso-error" role="alert">{d.error}</p>}
 
         <div className="eq-vistas eq-filtro" role="group" aria-label="Qué ítems mostrar">
