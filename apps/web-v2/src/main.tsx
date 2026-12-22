@@ -8,6 +8,8 @@ import { Perdido, Cargando, Salvavidas } from "./Perdido";
 // chunk aparte que el sitio público no descarga. Es lo que evita que la home
 // cargue 34 kB de estilos que no usa.
 const Portal = lazy(() => import("./portal/Portal"));
+// La cotización que abre un cliente desde su enlace. Fuera del portal: no pide cuenta ni carga su CSS.
+const Cotizacion = lazy(() => import("./portal/cotizador/PaginaCliente"));
 
 // A fallback/router visit must never resurrect the retired React homepage.
 function PublicHome() {
@@ -45,6 +47,8 @@ createRoot(document.getElementById("root")!).render(
             </Salvavidas>
           }
         />
+
+        <Route path="cotizacion" element={<Salvavidas><Suspense fallback={<Cargando />}><Cotizacion /></Suspense></Salvavidas>} />
 
         {/* Donde cae el link del DM de Rat.IA (ManyChat) -- pide correo +
             consentimiento antes de entregar el link real. Ver

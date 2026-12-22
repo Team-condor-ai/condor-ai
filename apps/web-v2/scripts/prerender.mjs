@@ -41,6 +41,11 @@ console.log("prerender: /404.html  ← cáscara del SPA (fallback de rutas del r
 // /acceso con su propio archivo: antes entraba por el 404 y el navegador recibía estado 404 en la puerta del portal.
 mkdirSync(join(dist, "acceso"), { recursive: true });
 writeFileSync(join(dist, "acceso", "index.html"), cascaraSPA, "utf8");
+// /cotizacion también: así WhatsApp muestra una tarjeta con título al enviar el enlace, y Google no la indexa.
+mkdirSync(join(dist, "cotizacion"), { recursive: true });
+writeFileSync(join(dist, "cotizacion", "index.html"), cascaraSPA
+  .replace(/<title>.*?<\/title>/, `<title>Tu cotización de Cóndor</title><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><meta property="og:title" content="Tu cotización de Cóndor"><meta property="og:description" content="Revisa los servicios, el valor y las condiciones."><meta property="og:image" content="https://condorai.cl/condor/og.jpg">`)
+  .replace(/<meta name="description"[^>]*>/, `<meta name="description" content="Revisa los servicios, el valor y las condiciones.">`), "utf8");
 
 const homeEstatica = readFileSync(join(dist, "rediseno", "inicio.html"), "utf8");
 writeFileSync(join(dist, "index.html"), homeEstatica, "utf8");

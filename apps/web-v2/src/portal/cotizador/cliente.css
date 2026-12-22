@@ -1,0 +1,48 @@
+/* Cotización que ve el cliente. Todo cuelga de .cot / .cot-aviso: no toca el portal ni el sitio. */
+@font-face { font-family: "Cot Titulo"; src: url("/condor/fuentes/InterDisplay-ExtraBold.ttf") format("truetype"); font-weight: 800; font-display: swap; }
+@font-face { font-family: "Cot Texto"; src: url("/condor/fuentes/inter-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Cot Texto"; src: url("/condor/fuentes/inter-latin-600-normal.woff2") format("woff2"); font-weight: 600; font-display: swap; }
+.cot, .cot-aviso { --tinta: #151517; --gris: #5d606a; --ln: #e2e3e8; font: 400 16px/1.55 "Cot Texto", system-ui, sans-serif; color: var(--tinta); background: #fff; min-height: 100vh; text-align: left; -webkit-font-smoothing: antialiased; }
+:is(.cot, .cot-aviso) * { box-sizing: border-box; }
+.cot :is(h1, h2, h3, p, ul, table) { margin: 0; padding: 0; letter-spacing: inherit; color: inherit; } .cot ul { list-style: none; } .cot b, .cot strong { font-weight: 600; }
+.cot h1, .cot h2, .cot-aviso h1 { font-family: "Cot Titulo", "Cot Texto", sans-serif; font-weight: 800; letter-spacing: -.035em; line-height: 1.08; text-wrap: balance; }
+.cot-env { width: min(940px, 100% - 40px); margin-inline: auto; }
+.cot-portada { position: relative; min-height: min(760px, 92svh); display: flex; flex-direction: column; justify-content: space-between; color: #fff; background: #0c0c0d; overflow: hidden; isolation: isolate; }
+.cot-foto { position: absolute; inset: 0 0 auto; z-index: -3; width: 100%; height: 82%; object-fit: cover; object-position: 50% 32%; }
+.cot-portada::before { content: ""; position: absolute; inset: 0 0 auto; height: 160px; z-index: -1; background: linear-gradient(#000a, #0000); }
+.cot-franja, .cot-franja2 { position: absolute; inset: auto 0 0; z-index: -2; height: 390px; clip-path: polygon(0 0, 100% 46px, 100% 100%, 0 100%); background: linear-gradient(135deg, color-mix(in srgb, var(--c) 88%, #fff), var(--c) 45%, color-mix(in srgb, var(--c) 60%, #000)); }
+.cot-franja2 { height: 440px; clip-path: polygon(0 90px, 100% 0, 100% 100%, 0 100%); background: color-mix(in srgb, var(--c) 62%, #fff); opacity: .6; }
+.cot-cab { display: flex; justify-content: space-between; align-items: center; padding-top: 30px; font-weight: 600; } .cot-cab img { height: auto; }
+.cot-tit { min-height: 310px; display: flex; flex-direction: column; justify-content: flex-end; padding-bottom: 30px; }
+.cot-iconos { display: flex; flex-wrap: wrap; gap: 9px; margin-bottom: 18px; }
+.cot .cot-tit h1 { font-size: clamp(2.3rem, 7.4vw, 4.4rem); line-height: 1.02; overflow-wrap: anywhere; } .cot-tit > p { font-size: 1.1rem; margin-top: 12px !important; max-width: 40em; }
+.cot-meta { display: flex; flex-wrap: wrap; gap: 4px 26px; margin-top: 24px; padding-top: 14px; border-top: 1px solid #ffffff80; font-size: .9rem; }
+.cot-cuerpo { padding: 64px 0 130px; display: grid; gap: 64px; } .cot-cuerpo > * { min-width: 0; }
+.cot h2 { font-size: clamp(1.5rem, 3.4vw, 2rem); margin-bottom: 20px; } .cot h2.g { font-size: clamp(1.9rem, 5vw, 3rem); margin-bottom: 14px; }
+.cot-intro { font-size: 1.12rem; color: var(--gris); max-width: 38em; }
+.cot h3 { font: 600 1.08rem/1.35 "Cot Texto", sans-serif; }
+.cot-items { margin-top: 34px !important; border-top: 1px solid var(--tinta); }
+.cot-items li { display: grid; grid-template-columns: 44px 1fr auto; gap: 4px 18px; align-items: start; padding: 20px 0; border-bottom: 1px solid var(--ln); } .cot-items p { color: var(--gris); max-width: 34em; }
+.cot-precio { text-align: right; display: grid; gap: 4px; } .cot-precio span { display: block; font-size: .86rem; color: var(--gris); } .cot-precio span b { display: block; font-size: 1.15rem; line-height: 1.3; color: var(--tinta); }
+.cot-totales { margin-top: 26px; padding: 8px 30px; border-radius: 18px; background: var(--tinta); color: #fff; } .cot-totales > b { display: block; padding: 18px 0; }
+.cot-total { display: flex; justify-content: space-between; align-items: center; gap: 20px; padding: 20px 0; } .cot-total + .cot-total { border-top: 1px solid #ffffff2e; }
+.cot-total small { display: block; font-size: .86rem; color: #c3c5cd; } .cot-total p { text-align: right; } .cot-total strong { display: block; font: 800 clamp(1.7rem, 5.4vw, 2.7rem)/1.1 "Cot Titulo", sans-serif; letter-spacing: -.04em; white-space: nowrap; } .cot-total + .cot-total strong { font-size: clamp(1.4rem, 4vw, 1.8rem); }
+.cot-meses { width: 100%; border-collapse: collapse; font-size: 1rem; } .cot-meses :is(th, td) { text-align: left; padding: 13px 12px 13px 0; border-bottom: 1px solid var(--ln); background: none; } .cot-meses th { font-size: .84rem; font-weight: 400; color: var(--gris); border-color: var(--tinta); text-transform: none; letter-spacing: 0; vertical-align: bottom; } .cot-meses .sube td { background: color-mix(in srgb, var(--c) 8%, #fff); } .cot-meses .sube td:first-child { padding-left: 12px; font-weight: 600; }
+.cot-detalle { display: grid; grid-template-columns: 250px 1fr; gap: 14px 40px; padding: 26px 0; border-top: 1px solid var(--ln); } .cot-detalle > div:first-child p { color: var(--gris); font-size: .95rem; }
+.cot-detalle ul, .cot-cond { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 28px; } :is(.cot-detalle, .cot-cond) li { position: relative; padding-left: 17px; } :is(.cot-detalle, .cot-cond) li::before { content: ""; position: absolute; left: 0; top: .62em; width: 6px; height: 6px; border-radius: 50%; background: var(--c); }
+.cot-no { margin-top: 14px !important; font-size: .93rem; color: var(--gris) !important; } .cot-no b { color: var(--tinta); }
+.cot-nota { padding: 16px 20px !important; border-radius: 12px; background: #fff4e0; color: #6b4100 !important; } .cot-nota.ok { background: #e7f6ee; color: #11623a !important; }
+.cot-form { padding: 30px; border-radius: 18px; background: #f5f6f8; display: grid; gap: 16px; } .cot-form h2 { margin: 0; } .cot-campos { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; } .cot-form label { display: grid; gap: 6px; font-weight: 600; font-size: .92rem; }
+.cot-form :is(input:not([type=checkbox]), textarea) { width: 100%; font: 400 16px/1.4 "Cot Texto", sans-serif; color: var(--tinta); background: #fff; padding: 12px 14px; border: 1px solid #c9cbd3; border-radius: 10px; } .cot-form .cot-check { display: flex; align-items: flex-start; gap: 10px; font-weight: 400; } .cot-check input { width: 20px; height: 20px; flex: none; accent-color: var(--c); }
+.cot-error { color: #b01824 !important; font-weight: 600; } .cot-acciones { display: flex; flex-wrap: wrap; gap: 10px; }
+.cot-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 46px; padding: 0 22px; border-radius: 999px; border: 1px solid transparent; background: var(--c, #014cfd); color: #fff; font: 600 .97rem/1 "Cot Texto", sans-serif; text-decoration: none; cursor: pointer; white-space: nowrap; transition: filter .15s; } .cot-btn:hover { filter: brightness(1.12); } .cot-btn.claro { background: #fff; color: var(--tinta); border-color: #c9cbd3; } .cot-btn.claro:hover { filter: none; background: #f1f2f5; } .cot-btn:disabled { opacity: .6; cursor: default; } .cot-btn i { font-style: normal; white-space: pre; }
+:is(.cot, .cot-aviso) :is(a, button, input, textarea):focus-visible { outline: 3px solid color-mix(in srgb, var(--c, #014cfd) 55%, #fff); outline-offset: 2px; }
+.cot-barra { position: fixed; inset: auto 0 0; z-index: 20; background: #fffffff2; border-top: 1px solid var(--ln); padding: 12px 0 calc(12px + env(safe-area-inset-bottom)); } .cot-barra .cot-env { display: flex; align-items: center; gap: 10px; } .cot-barra p { flex: 1; }
+.cot-pie { border-top: 1px solid var(--ln); padding-top: 22px; } .cot-pie a { color: var(--c); font-weight: 600; } .cot-pie small { display: block; margin-top: 8px; color: var(--gris); }
+.cot-aviso { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 16px; padding: 24px max(24px, 50vw - 300px); } .cot-aviso h1 { margin: 10px 0 0; font-size: 2rem; } .cot-aviso p { margin: 0; color: var(--gris); }
+@media (max-width: 720px) {
+  .cot-cuerpo { padding-top: 44px; gap: 50px; padding-bottom: 170px; } .cot-items li { grid-template-columns: 40px 1fr; } .cot-items li > img { width: 40px; height: 40px; } .cot-precio { grid-column: 2; text-align: left; margin-top: 8px; }
+  .cot-totales { padding: 6px 20px; } .cot-total { flex-wrap: wrap; gap: 6px 20px; } .cot-total p { text-align: left; } .cot-detalle, .cot-detalle ul, .cot-cond, .cot-campos { grid-template-columns: minmax(0, 1fr); } .cot-form { padding: 22px 18px; }
+  .cot-barra .cot-env { flex-wrap: wrap; gap: 8px; } .cot-barra p { flex: 1 0 100%; font-size: .93rem; } .cot-barra .cot-btn { flex: 1; padding: 0 10px; } .cot-barra .cot-btn i { display: none; } .cot-meses { font-size: .92rem; }
+}
+@media (prefers-reduced-motion: reduce) { .cot * { transition: none !important; } }

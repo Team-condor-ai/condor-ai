@@ -40,6 +40,7 @@ import { ConfirmacionProvider } from "./disenio/Confirmacion";
 import { Productos } from "./staff/Productos";
 import { EQUIPO_CONDOR } from "./staff/tipos";
 import { Leads } from "./staff/Leads";
+import { usePorRevisar } from "./cotizador/datos";
 import { Equipo } from "./staff/Equipo";
 import { Biblioteca } from "./staff/Biblioteca";
 import { Cerebro } from "./staff/cerebro/Cerebro";
@@ -66,6 +67,10 @@ import { PuertaTerminos } from "./legal/Puerta";
 const MisBoletas = lazy(() =>
   import("./cliente/MisBoletas").then((m) => ({ default: m.MisBoletas })),
 );
+
+const Cotizaciones = lazy(() => import("./cotizador/Cotizaciones").then((m) => ({ default: m.Cotizaciones })));
+const EditorCotizacion = lazy(() => import("./cotizador/Editor").then((m) => ({ default: m.Editor })));
+const ServiciosCotizador = lazy(() => import("./cotizador/Servicios").then((m) => ({ default: m.Servicios })));
 
 const cargando = <div className="cuerpo"><p className="vacio">Cargando…</p></div>;
 const dif = (n: React.ReactNode) => <Suspense fallback={cargando}>{n}</Suspense>;
@@ -99,7 +104,10 @@ const MENU_STAFF: Grupo[] = [
       { a: "/acceso/mi-cuenta", texto: "Mi cuenta", icono: "ajustes" },
     ] },
   { titulo: "Comercial", clave: "operacion", icono: "contacto",
-    entradas: [{ a: "/acceso/leads", texto: "Leads", icono: "contacto" }] },
+    entradas: [
+      { a: "/acceso/leads", texto: "Leads", icono: "contacto" },
+      { a: "/acceso/cotizaciones", texto: "Cotizaciones", icono: "documentos" },
+    ] },
   { titulo: "Clientes", clave: "productos", icono: "clientes",
     entradas: [
       { a: "/acceso/productos/sites", texto: "Sites", icono: "sitesProducto", imagen: "/condor/marca/producto-sites-chico.svg" },
@@ -146,11 +154,12 @@ function Marco({
   const yo = useYo(correo ?? null);
   // Mensajes sin leer: número en «Chat» del menú y en el título de la pestaña del navegador.
   const noLeidos = useNoLeidos(!!buscador);
+  const porRevisar = usePorRevisar(!!buscador);
   useEffect(() => {
     const base = document.title.replace(/^\(\d+\+?\) /, "");
     document.title = noLeidos ? `(${noLeidos}) ${base}` : base;
   }, [noLeidos]);
-  const menuConInsignias = useMemo(() => menu.map((g) => ({ ...g, entradas: g.entradas.map((e) => (e.a === "/acceso/chat" ? { ...e, insignia: noLeidos } : e)) })), [menu, noLeidos]);
+  const menuConInsignias = useMemo(() => menu.map((g) => ({ ...g, entradas: g.entradas.map((e) => (e.a === "/acceso/chat" ? { ...e, insignia: noLeidos } : e.a === "/acceso/cotizaciones" ? { ...e, insignia: porRevisar } : e)) })), [menu, noLeidos, porRevisar]);
 
   return (
     <div className="app">
@@ -244,6 +253,9 @@ function PortalContenido() {
           <Route path="clientes" element={<Productos />} />
           <Route path="productos/:linea" element={<Productos />} />
           <Route path="leads" element={<Leads />} />
+          <Route path="cotizaciones" element={dif(<Cotizaciones />)} />
+          <Route path="cotizaciones/servicios" element={dif(<ServiciosCotizador />)} />
+          <Route path="cotizaciones/:id" element={dif(<EditorCotizacion />)} />
           <Route path="prospeccion" element={<Navigate to="/acceso/leads" replace />} />
           <Route path="contabilidad" element={<Contabilidad />} />
           <Route path="organizacion/:vista" element={<Organizacion />} />

@@ -1,4 +1,6 @@
-import { useEquipo } from "./personas";
+import { useNavigate } from "react-router-dom";
+import { crear, docNuevo } from "../cotizador/datos";
+import { useEquipo, useYo } from "./personas";
 import { useEffect, useState } from "react";
 import { sb } from "../lib/supabase";
 import { useSesion } from "../auth/sesion";
@@ -30,6 +32,8 @@ const soloDigitos = (s: string | null) => (s ?? "").replace(/\D/g, "");
 export function FichaLead({ lead, reunion, onCerrar, onCambio }: { lead: Lead | null; reunion: Reunion; onCerrar: () => void; onCambio: () => Promise<void> | void }) {
   const sesion = useSesion();
   const equipo = useEquipo();
+  const yo = useYo(sesion.email);
+  const navega = useNavigate();
   const [d, setD] = useState<Partial<Lead>>(lead ?? { etapa: "nuevo", requiere_humano: false });
   const [eventos, setEventos] = useState<EventoLead[]>([]);
   const [nota, setNota] = useState("");
@@ -65,6 +69,13 @@ export function FichaLead({ lead, reunion, onCerrar, onCambio }: { lead: Lead | 
     if (r.error) { setError("No se pudo guardar: " + r.error.message); return; }
     await onCambio();
     if (!lead) onCerrar(); else void cargarEventos();
+  }
+
+  async function cotizar() {
+    if (!lead) return;
+    setGuardando(true); setError("");
+    try { navega(`/acceso/cotizaciones/${await crear(docNuevo({ nombre: yo?.completo ?? "", email: sesion.email ?? "" }, { ...lead, ...d }), { lead_id: lead.id })}`); }
+    catch (e) { setError((e as Error).message); setGuardando(false); }
   }
 
   async function anotar() {
@@ -106,6 +117,7 @@ export function FichaLead({ lead, reunion, onCerrar, onCambio }: { lead: Lead | 
           </div>
 
           <div className="ficha-acciones">
+            {lead && <button type="button" className="btn" onClick={cotizar} disabled={guardando}>{Ico.documentos({ t: 15 })} Cotizar</button>}
             {wa && <a className="btn" target="_blank" rel="noreferrer" href={`https://wa.me/${wa}?text=${encodeURIComponent(`Hola ${d.nombre?.split(" ")[0] ?? ""}, soy del equipo de Cóndor. Vi tu consulta y quería conversar.`)}`}>{Ico.chat({ t: 15 })} WhatsApp</a>}
             {d.email && <a className="btn" href={`mailto:${d.email}`}>{Ico.correos({ t: 15 })} Correo</a>}
             {lead?.web && <a className="btn" target="_blank" rel="noreferrer" href={lead.web.startsWith("http") ? lead.web : `https://${lead.web}`}>{Ico.abrirWeb({ t: 15 })} Su web</a>}
