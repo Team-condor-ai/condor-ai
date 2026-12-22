@@ -100,3 +100,23 @@ export function textoAutoria(n: Pick<NotaFila, "creado_por" | "actualizado_por" 
   const a = autoria(n);
   return [a.importada ? "importada del vault" : a.creador ? `subida por ${a.creador}` : null, a.editor ? `editada por ${a.editor}` : null].filter(Boolean).join(" · ");
 }
+
+/** Todo lo editado antes de este momento fue parte de la importación inicial del vault (20 y 21-dic-2026) y no cuenta como actividad. */
+export const CORTE_IMPORTACION = "2026-12-22T00:00:00Z";
+
+/** Fecha de Postgres/PostgREST a milisegundos, venga con «T» o con espacio y con zona «+00» o «+00:00». */
+export function aMs(iso: string): number {
+  return new Date(iso.replace(" ", "T").replace(/([+-]\d\d)$/, "$1:00")).getTime();
+}
+
+/** «hace 5 min», «hace 3 h», «ayer», «hace 4 días», o la fecha si pasó más de un mes. */
+export function haceTiempo(iso: string): string {
+  const s = Math.max(0, (Date.now() - aMs(iso)) / 1000);
+  if (s < 90) return "ahora mismo";
+  if (s < 3600) return `hace ${Math.round(s / 60)} min`;
+  if (s < 86400) return `hace ${Math.round(s / 3600)} h`;
+  const d = Math.round(s / 86400);
+  if (d === 1) return "ayer";
+  if (d < 31) return `hace ${d} días`;
+  return new Date(iso).toLocaleDateString("es-CL", { day: "numeric", month: "short", year: "numeric" });
+}

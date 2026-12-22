@@ -5,6 +5,7 @@ import { Ico } from "../../disenio/iconos";
 import { Cajon } from "../../disenio/Dialogos";
 import { useConfirmacion } from "../../disenio/Confirmacion";
 import { Mapa } from "./Mapa";
+import { Recientes } from "./Recientes";
 import { pedirEstadoCerebro } from "./estadoCerebro";
 import { type Borrador, type NotaCompleta, type NotaFila, type Resultado, CARPETAS, COLS, TIPOS, autoria, revisar, textoAutoria } from "./tipos";
 
@@ -129,6 +130,8 @@ export function Cerebro() {
       {!cargando && !error && !notas.length && <div className="bloque"><p>El cerebro está vacío. Importa el vault con <code>scripts/importar-cerebro.mjs</code> o crea la primera nota.</p></div>}
 
       {vista === "mapa" && !cargando && notas.length > 0 && <Mapa notas={notas} enlaces={enlaces} resaltadas={resaltadas} destello={destello} onAbrir={(r) => void abrir(r)} />}
+
+      {!cargando && notas.length > 0 && !resultados && <Recientes notas={notas} onAbrir={(r) => void abrir(r)} />}
 
       {resultados ? (
         <div className="bloque cb-lista">
