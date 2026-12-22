@@ -189,7 +189,9 @@ const marco = (clave, lista, pie) => `<div><div class="marco" data-marco="${clav
 const cab = (eti, titulo, bajada = "") => `<div class="eti ap">${eti}</div><h2 class="ap">${titulo}</h2>${bajada ? `<p class="bajada ap">${bajada}</p>` : ""}`;
 const cinta = (cls, lista, tipo) => `<div class="cinta ${cls}">${lista.map((s) => `<div class="${tipo}"><img src="${s}" alt="" loading="lazy"></div>`).join("")}</div>`;
 const cintaWebs = (lista) => `<div class="cinta c">${lista.map((w) => `<a class="pw" href="${w.url}" target="_blank" rel="noopener"><img src="${webImg(w, false)}" alt="Sitio de ${esc(w.n)}" loading="lazy"><span>${esc(w.n)}</span></a>`).join("")}</div>`;
-const chipMarca = (m) => m.logo ? `<img src="${m.logo}" alt="${esc(m.n)}" style="height:${Math.round(m.alto * 0.8)}px" loading="lazy">` : "";
+const chipMarca = (m) => !m.logo ? "" : m.texto
+  ? `<span class="mc"><img src="${m.logo}" alt="" style="height:${Math.round(m.alto * 0.8)}px" loading="lazy"><b>${esc(m.n)}</b></span>`
+  : `<img src="${m.logo}" alt="${esc(m.n)}" style="height:${Math.round(m.alto * 0.8)}px" loading="lazy">`;
 const franjaMarcas = () => {
   const fila = MARCAS.filter((m) => m.logo).map(chipMarca).join("");
   return `<div class="marcas" aria-label="Marcas que trabajan con nosotros"><span class="t">Trabajan con nosotros</span><div class="mask"><div class="fila">${fila}<span aria-hidden="true" style="display:contents">${fila.replace(/alt="[^"]*"/g, 'alt=""')}</span></div></div></div>`;

@@ -500,3 +500,7 @@ h2{font-size:clamp(34px,4.6vw,64px)}
 .em-vis img.v{width:min(260px,70%);border-radius:28px}
 @media(max-width:960px){.esc,.intro-sis{display:none}.esc-movil{display:block}}
 .est .esc,.est .intro-sis{display:none}.est .esc-movil{display:block}
+.marcas .mc{display:flex;align-items:center;gap:9px;filter:grayscale(1);opacity:.6;transition:.3s;flex:none}
+.marcas .mc img{filter:none;opacity:1}
+.marcas .mc b{font-family:var(--disp);font-weight:600;font-size:19px;letter-spacing:-.02em;color:var(--tinta);white-space:nowrap}
+.marcas .mc:hover{filter:none;opacity:1}

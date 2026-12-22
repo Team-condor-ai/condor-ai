@@ -112,6 +112,7 @@ export const MARCAS = [
   { n: "Veci", logo: "/condor/clientes/veci.png", alto: 34, texto: true },
   { n: "Vitalen" },
   { n: "Medula", logo: "/condor/clientes/medula.svg", alto: 30, texto: true },
+  { n: "Lumina", logo: "/condor/clientes/lumina.svg", alto: 46 },
   { n: "Shirushi", logo: "/condor/clientes/shirushi.svg", alto: 38 },
 ];
 
