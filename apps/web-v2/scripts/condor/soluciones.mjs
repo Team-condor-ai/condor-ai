@@ -2,9 +2,10 @@
 import { SITIO } from "./datos.mjs";
 import { esc } from "./plantilla.mjs";
 import { svg, ic, SOLUCIONES, FISICAS, LINEAS, ruta, logoProd } from "./barra.mjs";
-import { waLista, waChat, doc, R, X, OK, WEBS, webImg, REELS, VERTICALES, CARRUSELES, telReels, telEscena, app, ipad, navegador, marco, cab, cinta } from "./one.mjs";
+import { fuente, waLista, waChat, doc, R, X, OK, WEBS, webImg, REELS, VERTICALES, CARRUSELES, telReels, telEscena, app, ipad, navegador, marco, cab, cinta } from "./one.mjs";
 import { flecha, cab2, fin, bento, bentoF, equipos, crea, visual, editor } from "./inicio.mjs";
 import { CASOS } from "./casos.mjs";
+import { ARTICULOS } from "./articulos.mjs";
 
 const S = (k) => (k === "one" ? { clave: "one", nombre: "One" } : LINEAS.find((x) => x.clave === k));
 const hero = (k, { h1, bajada, cta2 }) => `<section class="ph lam p-${k}"><div class="env">
@@ -18,12 +19,15 @@ const lista = (k, titulo, texto, items) => `<section class="sec p-${k}" id="incl
   <div class="lista-f"><h2 class="ap">${titulo}</h2><p class="bajada ap">${texto}</p><div class="acciones ap"><a class="btn suave" href="/condor/pdf/brochure-condor-${k}.pdf" data-doc="Brochure Cóndor ${S(k).nombre}">${svg("descarga")}Descargar brochure</a></div></div>
   <ul class="li">${items.map(([i, t, d]) => `<li class="ap"><span class="li-i">${svg(i)}</span><div><b>${t}</b><p>${d}</p></div></li>`).join("")}</ul>
 </div></section>`;
-export const casoAncho = (slug) => { const c = CASOS.find((x) => x.slug === slug); return `<section class="sec pega"><div class="env"><a class="cw ap" href="/recursos/casos/${c.slug}/"><img src="${c.foto}" alt="" loading="lazy"><div class="cw-t"><span>Caso de éxito · ${esc(c.cliente)}</span><h2>${c.titulo}</h2><div class="cw-m">${c.metricas.map(([n, t]) => `<div><b>${n}</b><span>${t}</span></div>`).join("")}</div><span class="btn blanco">Ver el caso ${flecha}</span></div></a></div></section>`; };
+export const casoAncho = (slug) => { const c = CASOS.find((x) => x.slug === slug); return `<section class="sec pega"><div class="env"><a class="cw ap" href="/recursos/casos/${c.slug}/"><img ${fuente(c.foto)} alt="" loading="lazy"><div class="cw-t"><span>Caso de éxito · ${esc(c.cliente)}</span><h2>${c.titulo}</h2><div class="cw-m">${c.metricas.map(([n, t]) => `<div><b>${n}</b><span>${t}</span></div>`).join("")}</div><span class="btn blanco">Ver el caso ${flecha}</span></div></a></div></section>`; };
 const otras = (k) => `<section class="sec pega"><div class="env"><div class="cab2"><h2 class="ap">${k === "one" ? "Los servicios de Cóndor One" : "Otras soluciones"}</h2></div>
   <div class="otras">${[...(k === "one" || FISICAS.some((f) => f.clave === k) ? [] : [{ clave: "one", nombre: "One", corto: "Página web, contenido, publicidad y CRM en un solo servicio." }]), ...(FISICAS.some((f) => f.clave === k) ? FISICAS : SOLUCIONES).filter((s) => s.clave !== k)].map((s) => `<a class="ot ap" href="${ruta(s.clave)}"><img src="${logoProd(s.clave)}" alt="" width="64" height="64"><b>Cóndor ${s.nombre}</b><p>${s.corto}</p>${flecha}</a>`).join("")}</div></div></section>`;
 export const chat = (lineas, titulo = "Agente de IA") => `<div class="ch"><div class="ch-c"><img src="${R}/marcas/wa.svg" alt=""><b>${titulo}</b><small>en línea</small></div><div class="ch-b">${lineas.map(([q, t], i) => `<p class="${q}" style="--i:${i}">${t}</p>`).join("")}</div></div>`;
-const pagina = (k, { titulo, desc, cuerpo, faq = [] }) => doc({ titulo, desc, ruta: ruta(k), cuerpo, clara: true, actual: "soluciones", jsonld: JSON.stringify([{ "@context": "https://schema.org", "@type": "Service", name: "Cóndor " + S(k).nombre, description: desc, url: SITIO + ruta(k), provider: { "@id": SITIO + "/#empresa", "@type": "ProfessionalService", name: "Cóndor AI", url: SITIO }, areaServed: ["CL", "PE", "CO", "MX", "AR", "US", "GB"] }, ...(faq.length ? [{ "@context": "https://schema.org", "@type": "FAQPage", mainEntity: faq.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) }] : []), { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [["Inicio", "/"], ["Soluciones", "/soluciones/"], ["Cóndor " + S(k).nombre, ruta(k)]].map(([n, u], i) => ({ "@type": "ListItem", position: i + 1, name: n, item: SITIO + u })) }]) });
-export const faqHtml = (faq) => `<section class="sec pega"><div class="env lista"><div class="lista-f"><h2 class="ap">Preguntas frecuentes</h2></div><div class="fq">${faq.map(([q, a]) => `<details><summary>${q}<i></i></summary><p>${a}</p></details>`).join("")}</div></div></section>`;
+const pagina = (k, { titulo, desc, cuerpo, faq = [] }) => doc({ titulo, desc, ruta: ruta(k), cuerpo, clara: true, actual: "soluciones", jsonld: JSON.stringify([{ "@context": "https://schema.org", "@type": "Service", name: "Cóndor " + S(k).nombre, description: desc, url: SITIO + ruta(k), serviceType: S(k).corto || "Marketing y ventas", image: SITIO + logoProd(k), provider: { "@id": SITIO + "/#empresa" }, areaServed: ["CL", "PE", "CO", "MX", "AR", "US", "GB"] }, ...(faq.length ? [{ "@context": "https://schema.org", "@type": "FAQPage", mainEntity: faq.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) }] : []), { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [["Inicio", "/"], ["Soluciones", "/soluciones/"], ["Cóndor " + S(k).nombre, ruta(k)]].map(([n, u], i) => ({ "@type": "ListItem", position: i + 1, name: n, item: SITIO + u })) }]) });
+/* Guías del blog que resuelven dudas de cada servicio: enlaces internos útiles para quien compra. */
+const GUIAS = { one: ["whatsapp-business-o-crm", "anuncios-en-meta-mensajes-o-ventas"], sites: ["cuanto-cuesta-una-pagina-web-en-chile", "que-preparar-antes-de-hacer-tu-web", "que-pasa-si-dejas-de-pagar-tu-web"], ads: ["anuncios-en-meta-mensajes-o-ventas", "tienda-abierta-no-es-tienda-que-vende"], track: ["primer-mensaje-respuesta", "te-escribieron-anoche", "whatsapp-business-o-crm"], arm: ["planilla-de-clientes-se-queda-corta", "whatsapp-business-o-crm"], software: ["medula-el-cerebro-de-tu-empresa", "planilla-de-clientes-se-queda-corta"] };
+const guias = (k) => { const l = (GUIAS[k] || []).map((s) => ARTICULOS.find((a) => a.slug === s)).filter(Boolean); return l.length ? `<div class="guias ap"><b>Guías relacionadas</b>${l.map((a) => `<a href="/blog/${a.slug}/">${esc(a.titulo)}</a>`).join("")}</div>` : ""; };
+export const faqHtml = (faq, k) => `<section class="sec pega"><div class="env lista"><div class="lista-f"><h2 class="ap">Preguntas frecuentes</h2>${guias(k)}</div><div class="fq">${faq.map(([q, a]) => `<details><summary>${q}<i></i></summary><p>${a}</p></details>`).join("")}</div></div></section>`;
 
 /* Qué incluye cada servicio (página y PDF) */
 export const INCLUYE = {
@@ -157,10 +161,10 @@ ${consiste("one")}
 ${pasosDe("one")}
 ${casoAncho("neisstech")}
 <section class="sec pega"><div class="env"><div class="inv"><h2 class="ap">Cómo se cotiza</h2><div class="inv-l">${[["Qué necesitas", "Sites, Content, Ads y Track, o las piezas que te falten."], ["Cuánto necesitas", "Canales, volumen de contenido y número de campañas."], ["Cómo vendes hoy", "El tamaño de tu equipo comercial y tu proceso actual."]].map(([t, d]) => `<div class="ap"><b>${t}</b><p>${d}</p></div>`).join("")}</div></div></div></section>
-${faqHtml(FAQ1)}
+${faqHtml(FAQ1, "one")}
 ${otras("one")}
 ${fin({ titulo: "Cotiza Cóndor One", msg: "Hola, quiero conversar sobre Cóndor One." })}`;
-  return pagina("one", { titulo: "Cóndor One: web, contenido, anuncios y CRM en un solo sistema", desc: "Cóndor One une tu sitio web, contenido, anuncios y seguimiento comercial con un mismo equipo. Cada interesado, seguido desde el primer clic hasta la venta.", cuerpo });
+  return pagina("one", { titulo: "Cóndor One: página web, contenido, anuncios y CRM en un servicio", desc: "Cóndor One une tu sitio web, contenido, anuncios y seguimiento comercial con un mismo equipo. Una propuesta y un solo equipo a cargo.", cuerpo, faq: FAQ1 });
 }
 
 /* ══ Índice ══ */
@@ -170,7 +174,7 @@ export function indice() {
 <section class="sec pega"><div class="env">${cab2("Soluciones físicas")}${bentoF()}${equipos()}</div></section>
 ${crea()}
 ${fin({ titulo: "Agenda una reunión", texto: "Revisamos lo que necesita tu empresa y te enviamos una propuesta.", msg: "Hola, quiero conversar sobre las soluciones de Cóndor." })}`;
-  return doc({ titulo: "Soluciones digitales para empresas: web, anuncios, CRM y software", desc: "Cóndor Sites, Content, Ads, Track y Software: cinco soluciones que funcionan solas y rinden más juntas. Conoce cuál resuelve lo que hoy le cuesta clientes a tu empresa.", ruta: "/soluciones/", cuerpo, actual: "soluciones" });
+  return doc({ titulo: "Soluciones tecnológicas para empresas en Chile | Cóndor", desc: "Páginas web, contenido, publicidad, atención por WhatsApp, CRM y software a medida. También servidores, computadores y tecnología para oficinas, con instalación y soporte.", ruta: "/soluciones/", cuerpo, actual: "soluciones" });
 }
 
 const FAQS = {
@@ -189,14 +193,14 @@ const PAG = {
   ...Object.fromEntries([
     ["servers", "Servidores para empresas", "Armado, configuración, instalación y soporte de servidores.", "Servidores para empresas en Chile: armado e instalación | Cóndor", "Armamos, configuramos e instalamos servidores para empresas en Chile. Respaldos, usuarios, permisos, red y soporte, según lo que necesita tu empresa."],
     ["computers", "Computadores para empresas", "Equipos armados y configurados según el trabajo de cada persona.", "Computadores para empresas: armado y configuración | Cóndor", "Computadores armados y configurados para empresas en Chile: oficina, diseño, ingeniería y video. Instalación, traspaso de información y soporte."],
-    ["office", "Tecnología para oficinas", "Redes, WiFi, salas de reuniones y equipamiento, con instalación incluida.", "Tecnología para oficinas: redes, WiFi y salas | Cóndor", "Equipamos oficinas en Chile con redes, WiFi, pantallas, salas de reuniones y puestos de trabajo. Evaluación, instalación y soporte en un solo servicio."],
+    ["office", "Tecnología para oficinas", "Redes, WiFi, salas de reuniones y equipamiento, con instalación incluida.", "Redes, WiFi y salas de reuniones para oficinas | Cóndor Office", "Equipamos oficinas en Chile con redes, WiFi, pantallas, salas de reuniones y puestos de trabajo. Evaluación, instalación y soporte en un solo servicio."],
   ].map(([k, h1, bajada, titulo, desc]) => [k, () => ({ titulo, desc, cuerpo: `${hero(k, { h1, bajada, cta2: ["#que-es", "Conocer el servicio"] })}
 ${consiste(k)}
 <section class="sec pega"><div class="env">${cab2("Equipos")}${equipos({ servers: ["rack1u", "servers", "nas", "switch"], computers: ["computers", "laptop", "keyboard", "mouse", "headset", "webcam", "dock", "nas"], office: ["office", "switch", "webcam", "headset"] }[k])}</div></section>
 <div class="sec-gris">${lista(k, "Qué incluye", "Desde la evaluación hasta el soporte.", INCLUYE[k])}</div>
 ${pasosDe(k)}` })])),
   sites: () => ({
-    titulo: "Diseño de páginas web para empresas, con hosting y soporte | Cóndor", desc: "Diseñamos, publicamos y mantenemos la web de tu empresa. Con hosting, soporte y hasta 4 ajustes por semana. Mira sitios reales en línea.",
+    titulo: "Diseño de páginas web para empresas en Chile | Cóndor Sites", desc: "Diseñamos, publicamos y mantenemos la web de tu empresa. Con hosting, soporte y hasta 4 ajustes por semana. Mira sitios reales en línea.",
     cuerpo: `${hero("sites", { h1: "Páginas web para empresas", bajada: "Diseño, desarrollo, hosting y soporte en un solo servicio.", cta2: ["#que-es", "Conocer el servicio"] })}
 ${consiste("sites")}
 <section class="sec" id="sitios"><div class="env">
@@ -238,7 +242,7 @@ ${pasosDe("track")}
 ${casoAncho("delta-force")}` }),
 
   arm: () => ({
-    titulo: "CRM con agente de IA en WhatsApp para tu equipo de ventas | Cóndor", desc: "Un CRM con un agente de IA que responde al instante, agenda y sigue a cada interesado hasta la venta. En la web, iPhone y iPad. Conoce Cóndor ARM.",
+    titulo: "CRM con inteligencia artificial para ventas en Chile | Cóndor ARM", desc: "Un CRM con un agente de IA que responde al instante, agenda y sigue a cada interesado hasta la venta. En la web, iPhone y iPad. Conoce Cóndor ARM.",
     cuerpo: `${hero("arm", { h1: "CRM con inteligencia artificial", bajada: "Clientes, negocios, agenda y cotizaciones en una sola aplicación, para web, iPhone y iPad.", cta2: ["#que-es", "Conocer el servicio"] })}
 ${consiste("arm")}
 <section class="sec p-arm" id="como"><div class="env"><div class="cab2"><h2 class="ap">Así es la aplicación</h2><p class="bajada ap">Pantallas reales, con datos de ejemplo.</p></div><div class="ap arm-g">${marco("arm-p", [[`${R}/app/ipad-03-pipeline.jpg`, "Negocios por etapa"], [`${R}/app/ipad-04-negocio.jpg`, "Ficha del negocio"], [`${R}/app/ipad-05-cotizacion.jpg`, "Cotización"], [`${R}/app/ipad-02-calendario.jpg`, "Calendario"], [`${R}/app/ipad-06-contactos.jpg`, "Contactos"]], "Negocios, ficha del cliente, cotizaciones, calendario y contactos.")}</div></div></section>
@@ -270,6 +274,6 @@ ${pasosDe("software")}` }),
 const CIERRES = { servers: "Cotiza tu servidor", computers: "Cotiza tus computadores", office: "Cotiza la tecnología de tu oficina", sites: "Cotiza tu página web", content: "Cotiza el contenido de tus redes", ads: "Cotiza tu publicidad", track: "Cotiza la atención por WhatsApp", arm: "Cotiza tu CRM", software: "Cotiza tu software" };
 export function solucion(k) {
   const p = PAG[k](), titulo = CIERRES[k], faq = FAQS[k];
-  return pagina(k, { titulo: p.titulo, desc: p.desc, faq, cuerpo: `${p.cuerpo}\n${faqHtml(faq)}\n${otras(k)}\n${fin({ titulo, clave: k, msg: `Hola, me interesa Cóndor ${S(k).nombre}.` })}` });
+  return pagina(k, { titulo: p.titulo, desc: p.desc, faq, cuerpo: `${p.cuerpo}\n${faqHtml(faq, k)}\n${otras(k)}\n${fin({ titulo, clave: k, msg: `Hola, me interesa Cóndor ${S(k).nombre}.` })}` });
 }
 export const RUTAS_SOLUCIONES = ["/soluciones/", "/soluciones/one/", ...LINEAS.map((s) => ruta(s.clave))];

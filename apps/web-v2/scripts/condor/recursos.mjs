@@ -2,7 +2,7 @@
 import { SITIO } from "./datos.mjs";
 import { esc } from "./plantilla.mjs";
 import { svg, LINEAS, logoProd, ruta } from "./barra.mjs";
-import { doc, R, telImg, ipad } from "./one.mjs";
+import { fuente, doc, R, telImg, ipad } from "./one.mjs";
 import { flecha, cab2, fin, panelesCasos, grillaCasos, otrosTrabajos, comparador } from "./inicio.mjs";
 import { chat } from "./soluciones.mjs";
 import { CASOS } from "./casos.mjs";
@@ -13,7 +13,7 @@ const nom = (k) => (k === "one" ? "Cóndor One" : "Cóndor " + LINEAS.find((s) =
 const migas = (l) => `<div class="migas"><a href="/">Inicio</a><span>/</span><a href="/recursos/">Recursos</a>${l.map(([n, u]) => `<span>/</span>${u ? `<a href="${u}">${n}</a>` : `<span>${n}</span>`}`).join("")}</div>`;
 const ld = (l) => ({ "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: l.map(([n, u], i) => ({ "@type": "ListItem", position: i + 1, name: n, item: SITIO + u })) });
 const port = (a) => `${R}/blog/${a.slug}.jpg`;
-const tarjeta = (a, cls = "") => `<a class="ar ${cls} ap" href="/blog/${a.slug}/"><img src="${port(a)}" alt="" width="1600" height="900" loading="lazy"><div><span>${a.categoria}, ${a.min} min</span><h3>${esc(a.titulo)}</h3>${cls ? `<p>${esc(a.extracto)}</p>` : ""}</div></a>`;
+const tarjeta = (a, cls = "") => `<a class="ar ${cls} ap" href="/blog/${a.slug}/"><img ${fuente(port(a), cls ? "(max-width:900px) 92vw, 720px" : "(max-width:900px) 92vw, 420px")} alt="" width="1600" height="900" loading="lazy"><div><span>${a.categoria}, ${a.min} min</span><h3>${esc(a.titulo)}</h3>${cls ? `<p>${esc(a.extracto)}</p>` : ""}</div></a>`;
 
 /* Un brochure general y uno por línea. Las fichas técnicas quedan para productos puntuales (Max, 22-dic-2026). */
 export const FICHAS = [
@@ -58,7 +58,7 @@ export function casos() {
 <section class="sec pega"><div class="env">${grillaCasos()}</div></section>
 <section class="sec gris"><div class="env">${cab2("Otros proyectos")}${otrosTrabajos()}</div></section>
 <div style="height:var(--sep)"></div>${fin()}`;
-  return doc({ titulo: "Casos de éxito: resultados reales de nuestros clientes | Cóndor AI", desc: "Neisstech, Delta Force y Tecnobox: qué problema tenían, qué construimos y qué resultados se midieron. Sitios web, campañas, CRM con IA y software a medida.", ruta: "/recursos/casos/", cuerpo, actual: "recursos" });
+  return doc({ titulo: "Casos de éxito: resultados reales de nuestros clientes | Cóndor AI", desc: "Neisstech, Delta Force, Tecnobox y Howden: qué problema tenían, qué construimos y qué resultados se midieron. Sitios web, campañas, CRM con IA y software a medida.", ruta: "/recursos/casos/", cuerpo, actual: "recursos" });
 }
 const vis = (h) => ({
   web: () => `<div class="cv lam p-${h.linea}"><div class="web"><div class="cromo"><i></i><i></i><i></i><span>${h.dom}</span></div><div class="vista"><img class="on" src="${h.img}" alt="${esc(h.t)}" loading="lazy"></div></div></div>`,
@@ -70,7 +70,7 @@ const vis = (h) => ({
 })[h.tipo]();
 export function caso(c) {
   const i = CASOS.indexOf(c), sig = CASOS[(i + 1) % CASOS.length], r = `/recursos/casos/${c.slug}/`;
-  const cuerpo = `<section class="cb${c.tenue ? " tenue" : ""}"><img src="${c.foto}" alt="" fetchpriority="high"><div class="env">${migas([["Casos", "/recursos/casos/"], [esc(c.cliente)]])}<h1>${c.titulo}</h1></div></section>
+  const cuerpo = `<section class="cb${c.tenue ? " tenue" : ""}"><img ${fuente(c.foto)} alt="" fetchpriority="high"><div class="env">${migas([["Casos", "/recursos/casos/"], [esc(c.cliente)]])}<h1>${c.titulo}</h1></div></section>
 <section class="cm"><div class="env"><div class="cm-n">${c.metricas.map(([n, t]) => `<div><b>${n}</b><span>${t}</span></div>`).join("")}</div><p>${c.periodo}</p></div></section>
 <section class="sec"><div class="env cr"><p class="cr-l ap">${c.resumen}</p><div class="cr-d ap"><h2>Cliente</h2><p>${esc(c.cliente)}<br>${esc(c.rubro)}</p><h2>Lo que hicimos</h2>${c.lineas.map((k) => `<a href="${ruta(k)}"><img src="${logoProd(k)}" alt="">${nom(k)}</a>`).join("")}</div></div></section>
 <section class="sec pega"><div class="env">${cab2("El desafío")}<ul class="cx">${c.antes.map((t) => `<li class="ap">${t}</li>`).join("")}</ul>${c.aa ? `<figure class="cx-aa ap">${comparador(c, "g")}<figcaption>${c.aa.pie}</figcaption></figure>` : ""}</div></section>
@@ -78,10 +78,13 @@ export function caso(c) {
 <section class="sec gris"><div class="env">${cab2(c.tCifras || "Resultados", c.cierre)}<div class="cifras-g">${c.numeros.map(([n, t]) => `<div class="ap"><b>${n}</b><span>${t}</span></div>`).join("")}</div></div></section>
 <section class="sec"><div class="env"><a class="cw bajo ap" href="/recursos/casos/${sig.slug}/"><img src="${sig.foto}" alt="" loading="lazy"><div class="cw-t"><span>Siguiente caso</span><h2>${sig.titulo}</h2></div></a></div></section>
 ${fin({ clave: c.linea })}`;
-  return doc({ titulo: `Caso ${c.cliente}: ${c.corto.replace(/\.$/, "")} | Cóndor AI`, desc: c.desc.slice(0, 200), ruta: r, cuerpo, clara: true, actual: "recursos", og: c.foto, tipo: "article", jsonld: JSON.stringify([{ "@context": "https://schema.org", "@type": "Article", headline: c.titulo, description: c.desc, image: SITIO + c.foto, author: { "@type": "Organization", name: "Cóndor AI", url: SITIO }, publisher: { "@type": "Organization", name: "Cóndor AI", logo: { "@type": "ImageObject", url: SITIO + "/condor/marca/condor-favicon-512.png" } }, datePublished: "2026-12-21", mainEntityOfPage: SITIO + r, inLanguage: "es-CL" }, ld([["Inicio", "/"], ["Recursos", "/recursos/"], ["Casos de éxito", "/recursos/casos/"], [c.cliente, r]])]) });
+  return doc({ titulo: `${c.cliente}: ${c.corto.replace(/\.$/, "")} | Cóndor`, desc: c.desc.slice(0, 200), ruta: r, cuerpo, clara: true, actual: "recursos", og: c.foto, tipo: "article", jsonld: JSON.stringify([{ "@context": "https://schema.org", "@type": "Article", headline: c.titulo, description: c.desc, image: SITIO + c.foto, author: { "@type": "Organization", name: "Cóndor AI", url: SITIO }, publisher: { "@id": SITIO + "/#empresa" }, datePublished: "2026-12-21", mainEntityOfPage: SITIO + r, inLanguage: "es-CL" }, ld([["Inicio", "/"], ["Recursos", "/recursos/"], ["Casos de éxito", "/recursos/casos/"], [c.cliente, r]])]) });
 }
 
 /* ── Artículos ── */
+/* Primera publicación, según el historial del repositorio. */
+const PUBLICADO = { "google-maps": "2026-06-19", "web-profesional-2026": "2026-06-19", "anuncios-en-meta-mensajes-o-ventas": "2026-12-21", "cuanto-cuesta-una-pagina-web-en-chile": "2026-12-21" };
+const EDITADO = "2026-12-21";
 export function articulos() {
   const dest = ARTICULOS.find((a) => a.destacado) || ARTICULOS[0], resto = ARTICULOS.filter((a) => a !== dest), cats = [...new Set(resto.map((a) => a.categoria))];
   const cuerpo = `<section class="ix"><div class="env"><h1>Artículos</h1><p class="bajada">Guías prácticas sobre páginas web, anuncios, ventas e inteligencia artificial.</p></div></section>
@@ -92,8 +95,8 @@ ${fin()}
 }
 export function articulo(a) {
   const r = `/blog/${a.slug}/`, rel = a.relacionados.map((s) => ARTICULOS.find((x) => x.slug === s)).filter(Boolean), sol = a.solucion;
-  const cuerpo = `<article><header class="ah"><div class="env">${migas([["Artículos", "/blog/"], [a.categoria]])}<h1>${esc(a.titulo)}</h1><p class="bajada">${esc(a.extracto)}</p><p class="ah-m"><img src="/condor/marca/condor-favicon.svg" alt="">Equipo Cóndor, ${a.min} minutos de lectura</p></div></header>
-<div class="env"><img class="ah-i" src="${port(a)}" alt="" width="1600" height="900" fetchpriority="high"></div>
+  const cuerpo = `<article><header class="ah"><div class="env">${migas([["Artículos", "/blog/"], [a.categoria]])}<h1>${esc(a.titulo)}</h1><p class="bajada">${esc(a.extracto)}</p><p class="ah-m"><img src="/condor/marca/condor-favicon.svg" alt=""><span><a href="/equipo/">Equipo Cóndor</a>, ${a.min} minutos de lectura. Actualizado el <time datetime="${EDITADO}">21 de diciembre de 2026</time></span></p></div></header>
+<div class="env"><img class="ah-i" ${fuente(port(a), "(max-width:1300px) 94vw, 1240px")} alt="" width="1600" height="900" fetchpriority="high"></div>
 <div class="env ac"><nav class="ai" aria-label="En este artículo"><b>En este artículo</b>${a.secciones.map((s) => `<a href="#${s.id}">${esc(s.h2)}</a>`).join("")}${a.faq?.length ? '<a href="#preguntas">Preguntas frecuentes</a>' : ""}</nav>
 <div class="pr"><p class="pr-r">${a.respuesta}</p>${a.secciones.map((s) => `<h2 id="${s.id}">${esc(s.h2)}</h2>${s.html.replace(/<table/g, '<div class="tb"><table').replace(/<\/table>/g, "</table></div>")}`).join("")}
 ${a.faq?.length ? `<h2 id="preguntas">Preguntas frecuentes</h2><div class="fq">${a.faq.map((f) => `<details><summary>${esc(f.q)}<i></i></summary><p>${f.a}</p></details>`).join("")}</div>` : ""}
@@ -101,7 +104,7 @@ ${a.faq?.length ? `<h2 id="preguntas">Preguntas frecuentes</h2><div class="fq">$
 <section class="sec gris"><div class="env">${cab2("Artículos relacionados")}<div class="ars">${rel.map((x) => tarjeta(x)).join("")}</div></div></section><div style="height:var(--sep)"></div>
 ${fin({ clave: sol })}`;
   const txt = (h) => h.replace(/<[^>]+>/g, "");
-  return doc({ titulo: `${a.seoTitulo} | Cóndor`, desc: a.desc, ruta: r, cuerpo, actual: "recursos", og: port(a), tipo: "article", jsonld: JSON.stringify([{ "@context": "https://schema.org", "@type": "BlogPosting", headline: a.titulo, description: a.desc, keywords: a.clave, articleSection: a.categoria, image: SITIO + port(a), author: { "@type": "Organization", name: "Cóndor AI", url: SITIO + "/equipo/" }, publisher: { "@type": "Organization", name: "Cóndor AI", logo: { "@type": "ImageObject", url: SITIO + "/condor/marca/condor-favicon-512.png" } }, dateModified: "2026-12-21", mainEntityOfPage: SITIO + r, inLanguage: "es-CL" }, ...(a.faq?.length ? [{ "@context": "https://schema.org", "@type": "FAQPage", mainEntity: a.faq.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: txt(f.a) } })) }] : []), ld([["Inicio", "/"], ["Artículos", "/blog/"], [a.titulo, r]])]) });
+  return doc({ titulo: `${a.seoTitulo} | Cóndor`, desc: a.desc, ruta: r, cuerpo, actual: "recursos", og: port(a), tipo: "article", jsonld: JSON.stringify([{ "@context": "https://schema.org", "@type": "BlogPosting", headline: a.titulo, description: a.desc, keywords: a.clave, articleSection: a.categoria, image: SITIO + port(a), author: { "@type": "Organization", "@id": SITIO + "/#empresa", name: "Cóndor AI", url: SITIO + "/equipo/" }, publisher: { "@id": SITIO + "/#empresa" }, datePublished: PUBLICADO[a.slug] || "2026-10-23", dateModified: EDITADO, mainEntityOfPage: SITIO + r, inLanguage: "es-CL" }, ...(a.faq?.length ? [{ "@context": "https://schema.org", "@type": "FAQPage", mainEntity: a.faq.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: txt(f.a) } })) }] : []), ld([["Inicio", "/"], ["Artículos", "/blog/"], [a.titulo, r]])]) });
 }
 
 /* ── Legales ── */

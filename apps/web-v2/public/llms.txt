@@ -1,0 +1,46 @@
+# Cóndor AI
+
+> Empresa chilena de tecnología para empresas. Desarrolla páginas web, contenido, publicidad, atención por WhatsApp con inteligencia artificial, CRM y software a medida, y equipa empresas con servidores, computadores y tecnología para oficinas.
+
+Oficina en Las Condes, Santiago de Chile. Clientes en siete países: Chile, Perú, Colombia, México, Argentina, Estados Unidos e Inglaterra. WhatsApp +56979731483. Correo contacto@condorai.cl.
+
+## Soluciones
+
+- [Cóndor One](https://condorai.cl/soluciones/one/): Página web, contenido, publicidad y CRM en un solo servicio.
+- [Cóndor Sites](https://condorai.cl/soluciones/sites/): Páginas web para empresas.
+- [Cóndor Content](https://condorai.cl/soluciones/content/): Contenido para redes sociales.
+- [Cóndor Ads](https://condorai.cl/soluciones/ads/): Publicidad en Meta y Google.
+- [Cóndor Track](https://condorai.cl/soluciones/track/): Atención y seguimiento por WhatsApp.
+- [Cóndor ARM](https://condorai.cl/soluciones/arm/): CRM con inteligencia artificial.
+- [Cóndor Software](https://condorai.cl/soluciones/software/): Desarrollo de software a medida.
+- [Cóndor Servers](https://condorai.cl/soluciones/servers/): Servidores para empresas.
+- [Cóndor Computers](https://condorai.cl/soluciones/computers/): Computadores para empresas.
+- [Cóndor Office](https://condorai.cl/soluciones/office/): Tecnología para oficinas.
+
+## Casos de éxito
+
+- [Neisstech](https://condorai.cl/recursos/casos/neisstech/): Cómo Neisstech pasó de no usar campañas pagadas a recibir 190 interesados en menos de tres meses, con sitio, anuncios, CRM y cotizadores hechos por Cóndor.
+- [Delta Force](https://condorai.cl/recursos/casos/delta-force/): Delta Force atendía a sus interesados desde WhatsApp personales. Con una landing, un CRM para cuatro sedes y un agente de WhatsApp, cada persona recibe respuesta en segundos.
+- [Tecnobox](https://condorai.cl/recursos/casos/tecnobox/): Tienda online, pago propio, stock conectado y campañas para Tecnobox, una cadena chilena con 69 locales. La conversión y el ticket promedio subieron durante el proyecto.
+- [Howden](https://condorai.cl/recursos/casos/howden/): Howden Track es la plataforma a medida que Cóndor desarrolló para Howden Chile: lee formularios de incorporación, ordena las solicitudes de los asegurados y compara las nóminas de cada mes.
+
+## Artículos
+
+- [Mensaje fuera de horario en WhatsApp: qué responder para no perder al cliente](https://condorai.cl/blog/te-escribieron-anoche/): Ejemplos de mensaje fuera de horario para WhatsApp Business, cómo configurarlo y qué hacer a la mañana siguiente para que la consulta no se enfríe.
+- [¿Por qué tener una página web si ya vendes por Instagram?](https://condorai.cl/blog/web-profesional-2026/): Qué resuelve una página web que Instagram no puede, cuándo todavía no la necesitas y qué debe tener para que te escriban, reserven o te compren.
+- [Mi tienda online no vende: qué revisar, en orden](https://condorai.cl/blog/tienda-abierta-no-es-tienda-que-vende/): Si tu tienda online no vende, el problema está en las visitas, la ficha, el despacho o el pago. Diagnóstico paso a paso y lista para corregirlo hoy.
+- [WhatsApp Business o CRM: cuál necesita tu negocio](https://condorai.cl/blog/whatsapp-business-o-crm/): WhatsApp Business o CRM: comparación por canales, equipo, seguimiento y reportes, con un puntaje simple para saber si te conviene cambiar o esperar.
+- [Cómo usar inteligencia artificial en tu empresa: parte por ordenar lo que sabes](https://condorai.cl/blog/medula-el-cerebro-de-tu-empresa/): Cómo usar inteligencia artificial en una empresa sin partir por la herramienta: qué información ordenar, qué tareas probar, qué cuidar y dónde entra Medula.
+- [¿Qué pasa si no pago el hosting o el dominio de mi página web?](https://condorai.cl/blog/que-pasa-si-dejas-de-pagar-tu-web/): Qué pasa si dejas de pagar el hosting, el dominio o la mensualidad de tu web, qué puedes recuperar y qué dejar por escrito antes de contratar.
+- [Cómo aparecer en Google Maps con tu negocio, paso a paso](https://condorai.cl/blog/google-maps/): Cómo aparecer en Google Maps gratis: crea y verifica tu perfil, elige la categoría, pide reseñas sin romper las reglas y mejora tu posición local.
+- [Cómo responder a un cliente por WhatsApp: plantillas que avanzan la venta](https://condorai.cl/blog/primer-mensaje-respuesta/): Cómo responder a un cliente por WhatsApp cuando pregunta precio, stock u hora: una fórmula de cuatro partes y ocho plantillas para adaptar y copiar.
+- [Qué se necesita para hacer una página web: lista completa](https://condorai.cl/blog/que-preparar-antes-de-hacer-tu-web/): Qué se necesita para hacer una página web: dominio, hosting, textos, fotos, accesos y una persona que apruebe. Lista para llegar listo a la reunión.
+- [Planilla de clientes en Excel: qué columnas usar y cuándo cambiar a un CRM](https://condorai.cl/blog/planilla-de-clientes-se-queda-corta/): Arma una planilla de clientes en Excel o Google Sheets con las columnas correctas, un ejemplo listo para copiar y una rutina para dar seguimiento.
+- [¿Cuánto cuesta una página web en Chile? Precios y costos que nadie te avisa](https://condorai.cl/blog/cuanto-cuesta-una-pagina-web-en-chile/): Cuánto cuesta una página web en Chile según quién la haga, qué gastos siguen después de publicarla y cómo comparar cotizaciones con el costo total.
+- [Cómo saber si tus anuncios en Meta traen ventas y no solo mensajes](https://condorai.cl/blog/anuncios-en-meta-mensajes-o-ventas/): Mide si tus anuncios en Meta (Facebook e Instagram) traen ventas: qué anotar en cada chat, cómo calcular el costo por venta y cuándo pausar o invertir más.
+
+## Empresa
+
+- [Equipo](https://condorai.cl/equipo/): Las seis áreas y sus responsables.
+- [Contacto](https://condorai.cl/contacto/): Formulario, WhatsApp, correo y mapa.
+- [Brochures](https://condorai.cl/recursos/brochures/): Un documento en PDF por cada línea.

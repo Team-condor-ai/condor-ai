@@ -3,7 +3,7 @@
    Base visual: el one-pager "Cóndor One - para compartir" de Max (public/condor/one/).
    Textos: los del one-pager y los ya publicados en el sitio; nada de cifras sin confirmar. */
 import { createHash } from "node:crypto";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { SITIO, CORREO, WSP, WSP_VISIBLE, REDES, PAISES, PRECIOS, dinero, wsp, MARCAS, EQUIPO } from "./datos.mjs";
 import { esc } from "./plantilla.mjs";
 
@@ -65,10 +65,25 @@ export const pie = () => `<footer class="pie"><div class="env">
 </div></footer>
 <a class="wsp" href="${wsp("Hola, quiero conversar sobre mi negocio con Cóndor.")}" target="_blank" rel="noopener" aria-label="Escribir por WhatsApp"><span>Conversemos</span><img src="/condor/one/marcas/wa-b.svg" alt="" width="30" height="30"></a>`;
 
+/* Atributos de una foto con sus versiones livianas (herramientas/livianas.py), si existen. */
+export const fuente = (src, sizes = "100vw") => { const b = src.replace(/\.jpg$/, ""); return existsSync(publico(b.slice(1) + "-800.webp")) ? `src="${src}" srcset="${b}-800.webp 800w, ${b}-1600.webp 1600w" sizes="${sizes}"` : `src="${src}"`; };
+
+/* ── SEO y GEO: la misma empresa, el mismo sitio y la ruta de cada página, en un solo grafo ── */
+export const ACTUALIZADO = "2026-12-22";
+export const EMPRESA = { "@type": "ProfessionalService", "@id": SITIO + "/#empresa", name: "Cóndor AI", alternateName: ["Cóndor", "condor.ai"], url: SITIO + "/", description: "Empresa chilena de tecnología para empresas. Desarrolla páginas web, contenido, publicidad, atención por WhatsApp con inteligencia artificial, CRM y software a medida, y equipa empresas con servidores, computadores y tecnología para oficinas.", logo: { "@type": "ImageObject", url: SITIO + "/condor/marca/condor-favicon-512.png", width: 512, height: 512 }, image: SITIO + "/condor/og.jpg", email: CORREO, telephone: "+" + WSP, address: { "@type": "PostalAddress", addressLocality: "Las Condes", addressRegion: "Región Metropolitana", addressCountry: "CL" }, areaServed: ["CL", "PE", "CO", "MX", "AR", "US", "GB"], contactPoint: { "@type": "ContactPoint", contactType: "sales", telephone: "+" + WSP, email: CORREO, availableLanguage: "es" }, knowsAbout: ["Diseño de páginas web", "Contenido para redes sociales", "Publicidad en Meta y Google", "CRM", "Agentes de inteligencia artificial en WhatsApp", "Software a medida", "Servidores para empresas", "Computadores para empresas", "Redes y WiFi para oficinas"], sameAs: REDES.map((r) => r[1]) };
+const SECCION = { soluciones: "Soluciones", recursos: "Recursos", casos: "Casos de éxito", brochures: "Brochures", blog: "Artículos", equipo: "Equipo", contacto: "Contacto", agendar: "Agendar reunión" };
+const TIPO_PAG = { "/equipo/": "AboutPage", "/contacto/": "ContactPage", "/soluciones/": "CollectionPage", "/recursos/": "CollectionPage", "/recursos/casos/": "CollectionPage", "/recursos/brochures/": "CollectionPage", "/blog/": "CollectionPage" };
+const grafo = (jsonld, { titulo, desc, r, og }) => {
+  const url = SITIO + r, propios = jsonld ? [].concat(JSON.parse(jsonld)).map(({ "@context": _, ...n }) => n) : [];
+  const partes = r.split("/").filter(Boolean), conMigas = propios.some((n) => n["@type"] === "BreadcrumbList");
+  const migas = !conMigas && partes.length && partes.every((p) => SECCION[p]) ? [{ "@type": "BreadcrumbList", itemListElement: [["Inicio", "/"], ...partes.map((p, i) => [SECCION[p], "/" + partes.slice(0, i + 1).join("/") + "/"])].map(([n, u], i) => ({ "@type": "ListItem", position: i + 1, name: n, item: SITIO + u })) }] : [];
+  return JSON.stringify({ "@context": "https://schema.org", "@graph": [EMPRESA, { "@type": "WebSite", "@id": SITIO + "/#sitio", name: "Cóndor AI", alternateName: "condor.ai", url: SITIO + "/", inLanguage: "es-CL", publisher: { "@id": SITIO + "/#empresa" } }, { "@type": TIPO_PAG[r] || "WebPage", "@id": url + "#pagina", url, name: titulo, description: desc, inLanguage: "es-CL", isPartOf: { "@id": SITIO + "/#sitio" }, about: { "@id": SITIO + "/#empresa" }, primaryImageOfPage: { "@type": "ImageObject", url: SITIO + og } }, ...migas, ...propios] }).replace(/</g, "\\u003c");
+};
+
 export function doc({ titulo, desc, ruta: r, cuerpo, actual = "", jsonld = "", clara = false, og = "/condor/og.jpg", tipo = "website", scripts = "", clase = "" }) {
   const url = SITIO + r;
   return `<!DOCTYPE html>
-<html lang="es">
+<html lang="es-CL">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -76,6 +91,8 @@ export function doc({ titulo, desc, ruta: r, cuerpo, actual = "", jsonld = "", c
 <meta name="description" content="${esc(desc)}">
 <meta name="theme-color" content="#ffffff">
 <link rel="canonical" href="${url}">
+<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
+<meta property="og:site_name" content="Cóndor AI">
 <meta property="og:title" content="${esc(titulo)}">
 <meta property="og:description" content="${esc(desc)}">
 <meta property="og:type" content="${tipo}">
@@ -86,13 +103,14 @@ export function doc({ titulo, desc, ruta: r, cuerpo, actual = "", jsonld = "", c
 <link rel="icon" type="image/svg+xml" href="/condor/marca/condor-favicon.svg">
 <link rel="icon" type="image/png" href="/assets/favicon.png">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
-<link rel="preload" href="/condor/fuentes/InterDisplay-SemiBold.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="preload" href="/condor/fuentes/InterDisplay-SemiBold.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/condor/fuentes/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="${R}/barra.css?v=${VB.css}">
 <link rel="stylesheet" href="${R}/one.css?v=${V.css}">
 <link rel="stylesheet" href="${R}/v3.css?v=${V.v3}">
 <script>document.documentElement.classList.add("js")</script>
-${jsonld ? `<script type="application/ld+json">${jsonld}</script>\n` : ""}</head>
+<script type="application/ld+json">${grafo(jsonld, { titulo, desc, r, og })}</script>
+</head>
 <body class="${[clara && "barra-clara", clase].filter(Boolean).join(" ")}">
 <a class="salto" href="#contenido">Saltar al contenido</a>
 ${barra(actual)}
@@ -139,11 +157,11 @@ export const telFeed = (cls = "") => telPost(cls, { src: `${R}/img/ads/tecnobox-
 export const telImg = (src, alt, cls = "") => historia(src, /tecnobox/.test(src) ? "Tecnobox" : "Neisstech", cls);
 /* Celular del escenario de Cóndor One: reel y, encima, el inicio con anuncios que baja */
 export const telEscena = () => iph(`<div id="reels-main">${reel(REELS[1])}</div><div class="ig" id="feed" style="opacity:0">${barraE()}${cabIG}<div class="ig-s"><div id="pista-feed">${FEED.map((f) => post(f.src, f.q, "", true)).join("")}</div></div>${tabs()}</div>`, "", ' id="tel-main"');
-export const navegador = (lista, id = "") => `<div class="web" data-rota${id ? ` id="${id}"` : ""}><div class="cromo"><i></i><i></i><i></i><span><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><em style="font-style:normal">${lista[0].dom}</em></span></div><div class="vista">${lista.map((w, i) => `<img class="${i ? "" : "on"}" src="${webImg(w, false)}" data-url="${w.dom}" alt="Sitio de ${esc(w.n)}"${i ? ' loading="lazy"' : ""}>`).join("")}<div class="dots">${lista.map((_, i) => `<b${i ? "" : ' class="on"'}></b>`).join("")}</div></div></div>`;
+export const navegador = (lista, id = "") => `<div class="web" data-rota${id ? ` id="${id}"` : ""}><div class="cromo"><i></i><i></i><i></i><span><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><em style="font-style:normal">${lista[0].dom}</em></span></div><div class="vista">${lista.map((w, i) => `<img class="${i ? "" : "on"}" ${fuente(webImg(w, false), "(max-width:900px) 92vw, 700px")} data-url="${w.dom}" alt="Sitio de ${esc(w.n)}"${i ? ' loading="lazy"' : ' fetchpriority="high"'}>`).join("")}<div class="dots">${lista.map((_, i) => `<b${i ? "" : ' class="on"'}></b>`).join("")}</div></div></div>`;
 export const marco = (clave, lista, pie) => `<div><div class="ipa"><div class="ipa-m marco" data-marco="${clave}">${lista.map(([s, a], i) => `<img${i ? "" : ' class="on"'} src="${s}" alt="${esc(a)}" loading="lazy">`).join("")}</div></div><div class="pie-cap"><span>${pie}</span><div class="dots" data-dots="${clave}">${lista.map((_, i) => `<b${i ? "" : ' class="on"'}></b>`).join("")}</div></div></div>`;
 export const cab = (eti, titulo, bajada = "") => `<div class="eti ap">${eti}</div><h2 class="ap">${titulo}</h2>${bajada ? `<p class="bajada ap">${bajada}</p>` : ""}`;
 export const cinta = (cls, lista, tipo) => `<div class="cinta ${cls}">${lista.map((s) => `<div class="${tipo}"><img src="${s}" alt="" loading="lazy"></div>`).join("")}</div>`;
-export const cintaWebs = (lista) => `<div class="cinta c">${lista.map((w) => `<a class="pw" href="${w.url}" target="_blank" rel="noopener"><img src="${webImg(w, false)}" alt="Sitio de ${esc(w.n)}" loading="lazy"><span>${esc(w.n)}</span></a>`).join("")}</div>`;
+export const cintaWebs = (lista) => `<div class="cinta c">${lista.map((w) => `<a class="pw" href="${w.url}" target="_blank" rel="noopener"><img ${fuente(webImg(w, false), "(max-width:700px) 80vw, 480px")} alt="Sitio de ${esc(w.n)}" loading="lazy"><span>${esc(w.n)}</span></a>`).join("")}</div>`;
 const chipMarca = (m) => !m.logo ? "" : m.texto
   ? `<span class="mc"><img src="${m.logo}" alt="" style="height:${Math.round(m.alto * 0.8)}px" loading="lazy"><b>${esc(m.n)}</b></span>`
   : `<img src="${m.logo}" alt="${esc(m.n)}" style="height:${Math.round(m.alto * 0.8)}px" loading="lazy">`;

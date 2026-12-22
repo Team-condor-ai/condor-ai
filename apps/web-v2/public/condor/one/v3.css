@@ -477,9 +477,9 @@ p{text-wrap:pretty}
 @media(max-width:640px){.fin-f{object-position:62% 50%}.tecs{gap:12px}.tecs-g ul{gap:14px 8px;margin-top:18px}.tecs-g li span{width:52px;height:52px;border-radius:15px}.tecs-g li img{width:27px;height:27px}}
 
 /* Equipo: Santiago de noche y las jefaturas de área */
-.eq-b{position:relative;overflow:hidden;background:#070b18;color:#fff;min-height:max(88svh,640px);display:flex;align-items:flex-end}
-.eq-v{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:62% 40%}
-.eq-b::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(5,7,16,.62),rgba(5,7,16,0) 22%),linear-gradient(20deg,rgba(5,8,20,.93) 8%,rgba(5,8,20,.55) 34%,rgba(5,8,20,0) 58%)}
+.eq-b{position:relative;overflow:hidden;background:#070b18;color:#fff;min-height:clamp(480px,70svh,700px);display:flex;align-items:flex-end}
+.eq-v{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:78% 12%}
+.eq-b::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,7,10,.55),rgba(6,7,10,0) 24%),linear-gradient(0deg,rgba(6,7,10,.6),rgba(6,7,10,0) 46%)}
 .eq-b .env{position:relative;z-index:1;padding:150px 0 clamp(44px,6vw,84px)}.eq-b h1{font-size:clamp(48px,7.4vw,118px);line-height:.96}
 .eq-b .bajada{margin:20px 0 0;max-width:27em;color:rgba(255,255,255,.92)}.eq-at{position:absolute;z-index:1;right:18px;bottom:12px;font-size:11.5px;color:rgba(255,255,255,.7)}
 .ars-j{display:grid;grid-template-columns:1fr 1fr;gap:18px}.arj{display:grid;grid-template-columns:minmax(0,210px) 1fr;gap:28px;align-items:stretch;background:var(--g6);border-radius:28px;overflow:hidden}
@@ -488,8 +488,10 @@ p{text-wrap:pretty}
 .arj ul{list-style:none;margin:18px 0 0;padding:0;font-size:15.5px;line-height:1.4}.arj li{padding:8px 0;border-top:1px solid var(--g4)}
 .arj-n{margin-top:auto;padding-top:14px;font-size:15px;color:var(--g1)}.arj-n b{color:var(--tinta);font-weight:600}
 @media(max-width:1000px){.ars-j{grid-template-columns:1fr}}
-@media(max-width:640px){.eq-b{min-height:78svh}.eq-v{object-position:66% 40%}.arj{grid-template-columns:118px 1fr;gap:18px;border-radius:24px}.arj>div{padding:20px 16px 18px 0}.arj>img{min-height:0}.arj ul{margin-top:12px;font-size:15px}}
+@media(max-width:640px){.eq-b{min-height:66svh}.eq-v{object-position:88% 50%}.arj{grid-template-columns:118px 1fr;gap:18px;border-radius:24px}.arj>div{padding:20px 16px 18px 0}.arj>img{min-height:0}.arj ul{margin-top:12px;font-size:15px}}
 .esc-in{overflow-x:clip}
 .pre+.sec{padding-top:0}.pre{padding:clamp(70px,8vw,120px) 0}
 .cb.tenue>img{opacity:.5}
 .pys-2 .py{align-content:start}.pys-2 .py-v{min-height:300px}.pys-2 .py-v .web.cot{top:0}
+
+.guias{margin-top:26px;display:grid;gap:10px;max-width:22em;font-size:16px;line-height:1.4}.guias b{font-weight:600}.guias a{color:var(--az,#014CFD);text-decoration:none}.guias a:hover{text-decoration:underline}.ah-m a{color:inherit;text-decoration:none}.ah-m a:hover{text-decoration:underline}

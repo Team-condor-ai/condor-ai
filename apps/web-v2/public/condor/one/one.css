@@ -1,8 +1,8 @@
 /* Cóndor One · sistema visual del sitio nuevo (dic-2026).
    Nace del one-pager "Cóndor One - para compartir" de Max: blanco, tinta #151517, azul #014CFD,
    Inter Display, celular y tablet como escenario. Lo usan la portada y las páginas de Soluciones. */
-@font-face{font-family:"Inter Display";src:url(/condor/fuentes/InterDisplay-Medium.ttf);font-weight:500;font-display:swap}
-@font-face{font-family:"Inter Display";src:url(/condor/fuentes/InterDisplay-SemiBold.ttf);font-weight:600;font-display:swap}
+@font-face{font-family:"Inter Display";src:url(/condor/fuentes/InterDisplay-Medium.woff2);font-weight:500;font-display:swap}
+@font-face{font-family:"Inter Display";src:url(/condor/fuentes/InterDisplay-SemiBold.woff2);font-weight:600;font-display:swap}
 @font-face{font-family:Inter;src:url(/condor/fuentes/inter-latin-400-normal.woff2);font-weight:400;font-display:swap}
 @font-face{font-family:Inter;src:url(/condor/fuentes/inter-latin-500-normal.woff2);font-weight:500;font-display:swap}
 @font-face{font-family:Inter;src:url(/condor/fuentes/inter-latin-600-normal.woff2);font-weight:600;font-display:swap}

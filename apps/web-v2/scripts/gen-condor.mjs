@@ -14,11 +14,12 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { SITIO } from "./condor/datos.mjs";
+import { SITIO, WSP, CORREO } from "./condor/datos.mjs";
+import { EMPRESA, ACTUALIZADO } from "./condor/one.mjs";
 import { redireccion } from "./condor/plantilla.mjs";
 import { inicio, equipo, contacto, agendar } from "./condor/inicio.mjs";
 import { one, indice, solucion, RUTAS_SOLUCIONES } from "./condor/soluciones.mjs";
-import { LINEAS } from "./condor/barra.mjs";
+import { LINEAS, ruta } from "./condor/barra.mjs";
 import { ARTICULOS, CASOS, recursos, fichas, casos, caso, articulos, articulo } from "./condor/recursos.mjs";
 import { cancelacion, privacidad, terminos } from "./condor/legal.mjs";
 
@@ -48,7 +49,7 @@ const paginas = [
   ["blog/index.html", articulos()],
   ...ARTICULOS.map((a) => [`blog/${a.slug}/index.html`, articulo(a)]),
 ];
-paginas.forEach(([ruta, html]) => escribir(ruta, html));
+paginas.forEach(([r, html]) => escribir(r, html));
 
 /* ── Páginas retiradas: se conserva el enlace, no la oferta ── */
 const retiradas = {
@@ -66,12 +67,21 @@ const retiradas = {
   "equipo/alejandro.html": "/equipo/",
   "equipo/maximiliano.html": "/equipo/",
 };
-Object.entries(retiradas).forEach(([ruta, destino]) => escribir(ruta, redireccion(destino)));
+Object.entries(retiradas).forEach(([r, destino]) => escribir(r, redireccion(destino)));
 
 /* ── SEO ── */
 const urls = ["/", ...RUTAS_SOLUCIONES, "/recursos/", "/recursos/casos/", ...CASOS.map((c) => `/recursos/casos/${c.slug}/`), "/recursos/brochures/", "/equipo/", "/blog/", "/contacto/", "/agendar/",
   ...ARTICULOS.map((a) => `/blog/${a.slug}/`), "/legal/privacidad/", "/legal/terminos/", "/legal/cancelacion/"];
-escribir("sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `  <url><loc>${SITIO}${u}</loc></url>`).join("\n")}\n</urlset>\n`);
+escribir("sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `  <url><loc>${SITIO}${u}</loc><lastmod>${ACTUALIZADO}</lastmod></url>`).join("\n")}\n</urlset>\n`);
 escribir("robots.txt", `User-agent: *\nAllow: /\nDisallow: /acceso\n\nSitemap: ${SITIO}/sitemap.xml\n`);
+
+/* Resumen en texto para asistentes de IA. Google no lo usa; es un complemento, no un reemplazo del sitio. */
+const enlace = (r, n, d) => `- [${n}](${SITIO}${r}): ${d}`;
+escribir("llms.txt", ["# Cóndor AI", `> ${EMPRESA.description}`,
+  `Oficina en Las Condes, Santiago de Chile. Clientes en siete países: Chile, Perú, Colombia, México, Argentina, Estados Unidos e Inglaterra. WhatsApp +${WSP}. Correo ${CORREO}.`,
+  "## Soluciones", enlace("/soluciones/one/", "Cóndor One", "Página web, contenido, publicidad y CRM en un solo servicio.") + "\n" + LINEAS.filter((l) => l.clave !== "one").map((l) => enlace(ruta(l.clave), "Cóndor " + l.nombre, l.corto)).join("\n"),
+  "## Casos de éxito", CASOS.map((c) => enlace(`/recursos/casos/${c.slug}/`, c.cliente, c.desc)).join("\n"),
+  "## Artículos", ARTICULOS.map((a) => enlace(`/blog/${a.slug}/`, a.titulo, a.desc)).join("\n"),
+  "## Empresa", [enlace("/equipo/", "Equipo", "Las seis áreas y sus responsables."), enlace("/contacto/", "Contacto", "Formulario, WhatsApp, correo y mapa."), enlace("/recursos/brochures/", "Brochures", "Un documento en PDF por cada línea.")].join("\n")].join("\n\n") + "\n");
 
 console.log(`gen-condor: ${paginas.length} páginas, ${Object.keys(retiradas).length} redirecciones, sitemap y robots.`);

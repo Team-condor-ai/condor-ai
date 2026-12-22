@@ -6,8 +6,8 @@
    Usar SIEMPRE los semánticos en interfaz (--cn-fondo, --cn-texto, --cn-acento…).
    ========================================================================= */
 
-@font-face { font-family: "Inter Display"; src: url("/condor/fuentes/InterDisplay-Medium.ttf") format("truetype"); font-weight: 500; font-display: swap; }
-@font-face { font-family: "Inter Display"; src: url("/condor/fuentes/InterDisplay-SemiBold.ttf") format("truetype"); font-weight: 600; font-display: swap; }
+@font-face { font-family: "Inter Display"; src: url("/condor/fuentes/InterDisplay-Medium.woff2") format("woff2"); font-weight: 500; font-display: swap; }
+@font-face { font-family: "Inter Display"; src: url("/condor/fuentes/InterDisplay-SemiBold.woff2") format("woff2"); font-weight: 600; font-display: swap; }
 @font-face { font-family: "Inter"; src: url("/condor/fuentes/inter-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-display: swap; }
 @font-face { font-family: "Inter"; src: url("/condor/fuentes/inter-latin-500-normal.woff2") format("woff2"); font-weight: 500; font-display: swap; }
 @font-face { font-family: "Inter"; src: url("/condor/fuentes/inter-latin-600-normal.woff2") format("woff2"); font-weight: 600; font-display: swap; }

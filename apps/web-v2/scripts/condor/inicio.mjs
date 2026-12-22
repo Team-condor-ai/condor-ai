@@ -3,7 +3,7 @@
 import { SITIO, CORREO, WSP_VISIBLE, REDES, wsp, EQUIPO } from "./datos.mjs";
 import { esc } from "./plantilla.mjs";
 import { svg, SOLUCIONES, FISICAS, LINEAS, DIGITALES, ruta, logoProd } from "./barra.mjs";
-import { doc, R, WSP_SVG, WSP_B, REELS, telReels, telPost, telFeed, historia, app, ipad, waLista, waChat, navegador, franjaMarcas, WEBS } from "./one.mjs";
+import { fuente, doc, R, WSP_SVG, WSP_B, REELS, telReels, telPost, telFeed, historia, app, ipad, waLista, waChat, navegador, franjaMarcas, WEBS } from "./one.mjs";
 import { CASOS, TRABAJOS_MAS } from "./casos.mjs";
 
 export const flecha = svg("flecha");
@@ -139,10 +139,10 @@ ${presenta()}
 ${respaldo()}
 ${fin()}`;
   return doc({
-    titulo: "Cóndor | Partner tecnológico: web, CRM, software y servidores",
+    titulo: "Cóndor | Partner tecnológico para empresas en Chile",
     desc: "Empresa chilena de tecnología: páginas web, contenido, publicidad, CRM con inteligencia artificial, software a medida, servidores, computadores y tecnología para oficinas.",
     ruta: "/", cuerpo, clara: true,
-    jsonld: JSON.stringify([{ "@context": "https://schema.org", "@type": "ProfessionalService", "@id": SITIO + "/#empresa", name: "Cóndor AI", url: SITIO, logo: SITIO + "/condor/marca/condor-favicon-512.png", image: SITIO + "/condor/og.jpg", email: CORREO, telephone: WSP_VISIBLE, address: { "@type": "PostalAddress", addressLocality: "Las Condes", addressRegion: "Región Metropolitana", addressCountry: "CL" }, areaServed: ["CL", "PE", "CO", "MX", "AR", "US", "GB"], sameAs: REDES.map((r) => r[1]), makesOffer: LINEAS.map((s) => ({ "@type": "Offer", itemOffered: { "@type": "Service", name: "Cóndor " + s.nombre, description: s.corto, url: SITIO + ruta(s.clave) } })) }, { "@context": "https://schema.org", "@type": "WebSite", name: "Cóndor AI", url: SITIO, inLanguage: "es-CL" }]),
+    jsonld: JSON.stringify([{ "@type": "ItemList", name: "Soluciones de Cóndor", itemListElement: LINEAS.map((s, i) => ({ "@type": "ListItem", position: i + 1, item: { "@type": "Service", name: "Cóndor " + s.nombre, description: s.corto, url: SITIO + ruta(s.clave), provider: { "@id": SITIO + "/#empresa" } } })) }]),
   });
 }
 
@@ -160,9 +160,8 @@ export const pared = () => `<div class="tecs">${PLATAFORMAS.map(([t, d, l], i) =
 export function equipo() {
   const cuerpo = `
 <section class="eq-b">
-  <video class="eq-v" src="${R}/video/santiago-vuelo.mp4" poster="${R}/casos/santiago-vuelo.jpg" muted playsinline preload="auto" aria-hidden="true"></video>
+  <img class="eq-v" ${fuente(R + "/casos/santiago-andes.jpg")} alt="Santiago de Chile al atardecer, con la cordillera de los Andes" width="1672" height="941" fetchpriority="high">
   <div class="env"><h1>Nuestro equipo</h1><p class="bajada">Más de quince personas en Santiago, organizadas en seis áreas, con clientes en siete países.</p></div>
-  <span class="eq-at">Mapa © OpenStreetMap</span>
 </section>
 <section class="sec"><div class="env">
   ${cab2("Seis áreas, un responsable en cada una", "Quién dirige cada área y de qué se encarga.")}
@@ -175,7 +174,7 @@ ${crea()}
 ${franjaMarcas("Confían en Cóndor")}
 <div style="height:var(--sep)"></div>
 ${fin({ msg: "Hola, quiero conversar con el equipo de Cóndor." })}`;
-  return doc({ titulo: "Equipo — Quiénes están detrás de Cóndor AI", desc: "Conoce al equipo de Cóndor AI: dirección, tecnología, marketing, operaciones y área comercial. Un partner tecnológico en Santiago con clientes en siete países.", ruta: "/equipo/", cuerpo, clara: true, actual: "equipo" });
+  return doc({ titulo: "Equipo de Cóndor: seis áreas y sus responsables | Cóndor AI", desc: "Conoce al equipo de Cóndor AI: dirección, tecnología, marketing, operaciones y área comercial. Un partner tecnológico en Santiago con clientes en siete países.", ruta: "/equipo/", cuerpo, clara: true, actual: "equipo" });
 }
 
 /* ══════════════ CONTACTO (como el de Neisstech: título, formulario + canales, mapa) ══════════════ */
@@ -224,7 +223,7 @@ export function contacto() {
   <div class="acciones"><a class="btn blanco" href="/agendar/">Agendar reunión ${flecha}</a></div></div>
   <small class="fin-at">© OpenStreetMap, OpenMapTiles, OpenFreeMap</small>
 </div></div></section>`;
-  return doc({ titulo: "Contacto — Cóndor AI, partner tecnológico en Santiago de Chile", desc: `Cuéntanos el desafío de tu empresa. Escríbenos por el formulario, por WhatsApp al ${WSP_VISIBLE} o a ${CORREO}. Oficina en Las Condes, Santiago.`, ruta: "/contacto/", cuerpo, actual: "contacto", scripts: '\n<script src="/condor/one/contacto.js" defer></script>' });
+  return doc({ titulo: "Contacto en Santiago de Chile: WhatsApp y correo | Cóndor AI", desc: `Cuéntanos el desafío de tu empresa. Escríbenos por el formulario, por WhatsApp al ${WSP_VISIBLE} o a ${CORREO}. Oficina en Las Condes, Santiago.`, ruta: "/contacto/", cuerpo, actual: "contacto", scripts: '\n<script src="/condor/one/contacto.js" defer></script>' });
 }
 
 /* ══════════════ AGENDAR (los ids los usa public/condor/agenda.js) ══════════════ */
@@ -266,5 +265,5 @@ export function agendar() {
     <a class="ct-v" href="${wsp("Hola, quiero agendar una reunión con Cóndor.")}" target="_blank" rel="noopener"><img src="${R}/marcas/wa.svg" alt="" class="lg-r"><span><small>¿Prefieres escribir?</small>${WSP_VISIBLE}</span></a>
   </aside>
 </div></section>`;
-  return doc({ titulo: "Agendar una reunión — Cóndor AI", desc: "Agenda una reunión con Cóndor AI, por videollamada o en nuestra oficina en Las Condes. Sales con un diagnóstico y una propuesta clara.", ruta: "/agendar/", cuerpo, scripts: '\n<script src="/condor/agenda.js" defer></script>' });
+  return doc({ titulo: "Agendar una reunión con Cóndor en Santiago o por video | Cóndor AI", desc: "Agenda una reunión con Cóndor AI, por videollamada o en nuestra oficina en Las Condes. Sales con un diagnóstico y una propuesta clara.", ruta: "/agendar/", cuerpo, scripts: '\n<script src="/condor/agenda.js" defer></script>' });
 }
