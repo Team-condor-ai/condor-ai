@@ -89,6 +89,13 @@ const MENU_STAFF: Grupo[] = [
       { a: "/acceso/dashboard", texto: "Panel", icono: "panel" },
       { a: "/acceso/ranking", texto: "Ranking", icono: "trofeo" },
     ] },
+  { titulo: "Equipo", clave: "organizacion", icono: "tablero",
+    entradas: [
+      { a: "/acceso/organizacion/tablero", texto: "Tareas", icono: "tablero" },
+      { a: "/acceso/organizacion/calendario", texto: "Calendario", icono: "reuniones" },
+      { a: "/acceso/equipo", texto: "Personas", icono: "clientes" },
+      { a: "/acceso/mi-cuenta", texto: "Mi cuenta", icono: "ajustes" },
+    ] },
   { titulo: "Comercial", clave: "operacion", icono: "contacto",
     entradas: [{ a: "/acceso/leads", texto: "Leads", icono: "contacto" }] },
   { titulo: "Clientes", clave: "productos", icono: "clientes",
@@ -102,13 +109,6 @@ const MENU_STAFF: Grupo[] = [
     entradas: [{ a: "/acceso/biblioteca", texto: "Biblioteca", icono: "biblioteca" }] },
   { titulo: "Finanzas", clave: "finanzas", icono: "libro",
     entradas: [{ a: "/acceso/contabilidad", texto: "Contabilidad y cobros", icono: "libro" }] },
-  { titulo: "Equipo", clave: "organizacion", icono: "tablero",
-    entradas: [
-      { a: "/acceso/organizacion/tablero", texto: "Tareas", icono: "tablero" },
-      { a: "/acceso/organizacion/calendario", texto: "Calendario", icono: "reuniones" },
-      { a: "/acceso/equipo", texto: "Personas", icono: "clientes" },
-      { a: "/acceso/mi-cuenta", texto: "Mi cuenta", icono: "ajustes" },
-    ] },
 ];
 
 const MENU_CLIENTE_BASE: Entrada[] = [
