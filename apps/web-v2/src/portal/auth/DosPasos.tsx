@@ -27,7 +27,7 @@ const LARGO = 6;
 function CampoCodigo({ valor, cambiar }: { valor: string; cambiar: (v: string) => void }) {
   return (
     <div className="campo-grupo">
-      <label className="rotulo" htmlFor="dp-codigo">Código de 6 dígitos</label>
+      <label className="rotulo" htmlFor="dp-codigo">Código de 6 números</label>
       <input
         id="dp-codigo"
         className="campo codigo"
@@ -45,12 +45,13 @@ function CampoCodigo({ valor, cambiar }: { valor: string; cambiar: (v: string) =
 }
 
 /** Primer ingreso: escanea el QR con su app y confirma con un código. */
-export function ActivarDosPasos({ email }: { email: string }) {
+export function ActivarDosPasos() {
   const [factor, setFactor] = useState<{ id: string; qr: string; secreto: string; uri: string } | null>(null);
   const [codigo, setCodigo] = useState("");
   const [error, setError] = useState("");
   const [enviando, setEnviando] = useState(false);
   const [copiada, setCopiada] = useState(false);
+  const [verClave, setVerClave] = useState(false);
   const iniciado = useRef(false); // en desarrollo React corre el efecto dos veces: se inscribe una sola
 
   useEffect(() => {
@@ -90,25 +91,32 @@ export function ActivarDosPasos({ email }: { email: string }) {
   return (
     <MarcoAcceso
       conSalir
-      titulo="Activa la verificación en 2 pasos"
-      bajada={<>Escanea el código con Google Authenticator, Microsoft Authenticator o 1Password. Después escribe los 6 números que aparecen para <b>{email}</b>.</>}
+      ancho
+      titulo="Verificación en 2 pasos"
+      bajada="Agrega Cóndor a tu app de autenticación."
     >
       {!factor && !error && <p className="acceso-nota" role="status">Preparando tu código…</p>}
       {factor && (
-        <form onSubmit={confirmar} noValidate>
-          <img className="acceso-qr" src={factor.qr} alt="Código QR para tu app de autenticación" width="184" height="184" />
-          {/* En el teléfono no se puede escanear la propia pantalla: el enlace abre la app con la cuenta lista. */}
-          <a className="btn-alterno acceso-abrir-app" href={factor.uri}>Abrir mi app de autenticación</a>
-          <details className="acceso-clave">
-            <summary>¿No puedes escanear?</summary>
-            <p>Escribe esta clave en tu app:</p>
-            <code>{factor.secreto.replace(/(.{4})(?=.)/g, "$1 ")}</code>
-            <button type="button" className="enlace-fuerte" onClick={() => {
-              void navigator.clipboard.writeText(factor.secreto).then(() => setCopiada(true)).catch(() => setError("No se pudo copiar. Selecciona la clave y cópiala."));
-            }}>{copiada ? "Clave copiada" : "Copiar clave"}</button>
-          </details>
+        <form className="acceso-activar" onSubmit={confirmar} noValidate>
+          {/* La clave ocupa el lugar del QR, no se suma debajo: la pantalla tiene que caber sin desplazarse. */}
+          <div className={verClave ? "acceso-cuenta con-clave" : "acceso-cuenta"}>
+            <img className="acceso-qr" src={factor.qr} alt="Código QR para tu app de autenticación" width="188" height="188" />
+            <div className="acceso-clave">
+              <p>Clave para tu app</p>
+              <code>{factor.secreto.replace(/(.{4})(?=.)/g, "$1 ")}</code>
+              <button type="button" className="enlace-fuerte" onClick={() => {
+                void navigator.clipboard.writeText(factor.secreto).then(() => setCopiada(true)).catch(() => setError("No se pudo copiar. Selecciona la clave y cópiala."));
+              }}>{copiada ? "Clave copiada" : "Copiar clave"}</button>
+            </div>
+            <button type="button" className="enlace-fuerte acceso-cambiar" onClick={() => setVerClave((v) => !v)}>{verClave ? "Usar el QR" : "Usar una clave"}</button>
+            {/* En el teléfono no se puede escanear la propia pantalla: el enlace abre la app con la cuenta lista. */}
+            <a className="btn-alterno acceso-abrir-app" href={factor.uri}>Abrir mi app</a>
+          </div>
+          <div className="acceso-confirmar">
           <CampoCodigo valor={codigo} cambiar={setCodigo} />
-          <button className="btn-acceso" disabled={enviando || codigo.length !== LARGO}>{enviando ? "Verificando…" : "Activar y entrar"}</button>
+          <button className="btn-acceso" disabled={enviando || codigo.length !== LARGO}>{enviando ? "Verificando…" : "Activar"}</button>
+            {error && !factor && <p className="error" role="alert">{error}</p>}
+          </div>
         </form>
       )}
       {error && <p className="error" role="alert">{error}</p>}
@@ -117,7 +125,7 @@ export function ActivarDosPasos({ email }: { email: string }) {
 }
 
 /** Cada ingreso, si ya tiene 2FA: el código de 6 dígitos de su app. */
-export function VerificarDosPasos({ email }: { email: string }) {
+export function VerificarDosPasos() {
   const [codigo, setCodigo] = useState("");
   const [error, setError] = useState("");
   const [enviando, setEnviando] = useState(false);
@@ -143,15 +151,15 @@ export function VerificarDosPasos({ email }: { email: string }) {
   return (
     <MarcoAcceso
       conSalir
-      titulo="Verificación en 2 pasos"
-      bajada={<>Escribe el código de 6 dígitos que muestra tu app de autenticación para <b>{email}</b>.</>}
+      titulo="Código de verificación"
+      bajada="Está en tu app de autenticación."
     >
       <form onSubmit={confirmar} noValidate>
         <CampoCodigo valor={codigo} cambiar={setCodigo} />
         <button className="btn-acceso" disabled={enviando || codigo.length !== LARGO}>{enviando ? "Verificando…" : "Entrar"}</button>
       </form>
       {error && <p className="error" role="alert">{error}</p>}
-      <p className="acceso-nota">¿Cambiaste o perdiste el teléfono? Pídele a alguien del equipo que reinicie tu verificación desde el portal.</p>
+      <p className="acceso-nota">¿Cambiaste de teléfono? Pide al equipo que reinicie tu verificación.</p>
     </MarcoAcceso>
   );
 }

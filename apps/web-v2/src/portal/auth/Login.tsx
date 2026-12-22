@@ -113,17 +113,11 @@ export function Login() {
   }
 
   const titulo =
-    paso === "verificar" ? "Revisa tu correo" : interno ? "Acceso interno" : "Entra a tu cuenta";
+    paso === "verificar" ? "Revisa tu correo" : interno ? "Acceso interno" : "Iniciar sesión";
 
-  const bajada =
-    paso === "verificar" ? (
-      <>
-        Si <b>{email}</b> tiene acceso, le enviamos un código. Escríbelo acá abajo para entrar. Si no llega en un
-        par de minutos (revisa spam), pídele al equipo una clave temporal y entra con contraseña.
-      </>
-    ) : (
-      interno ? "Para el equipo de Cóndor." : "Revisa tu plan, tus comprobantes y escríbele al equipo."
-    );
+  const bajada = paso === "verificar"
+    ? <>Si <b>{email}</b> tiene acceso, te llegará un código. Revisa también el spam.</>
+    : undefined;
 
   return (
     <MarcoAcceso
@@ -193,11 +187,11 @@ export function Login() {
                   disabled={cargando}
                 >
                   <Sobre />
-                  Enviarme un código al correo
+                  Entrar con un código al correo
                 </button>
 
                 {!interno && <p className="acceso-pie">
-                  ¿No tienes acceso todavía?{" "}
+                  ¿No tienes cuenta?{" "}
                   <a className="enlace-fuerte" href="mailto:contacto@condorai.cl">
                     Escríbenos
                   </a>

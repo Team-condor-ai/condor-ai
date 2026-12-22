@@ -11,8 +11,8 @@
 .acceso{
   position:relative;isolation:isolate;
   min-height:100vh;min-height:100dvh;
-  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;
-  padding:32px 20px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;
+  padding:20px;
   background:#0B0B0D url("/condor/one/casos/santiago-andes-1600.webp") 70% 40% / cover no-repeat;
   color:var(--ac-tinta);font-family:var(--cp-texto);
   -webkit-font-smoothing:antialiased;
@@ -24,22 +24,22 @@
 }
 
 .acceso .acceso-tarjeta{
-  width:100%;max-width:424px;
-  padding:40px 40px 34px;
-  background:#fff;border-radius:28px;
+  width:100%;max-width:344px;
+  padding:26px 26px 20px;
+  background:#fff;border-radius:22px;
   box-shadow:0 40px 90px -30px rgba(0,0,0,.65);
   text-align:center;
   animation:ac-entra .5s cubic-bezier(.16,1,.3,1) both;
 }
 @keyframes ac-entra{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
 
-.acceso .acceso-logo{display:inline-block;margin-bottom:26px;border-radius:8px}
+.acceso .acceso-logo{display:inline-block;margin-bottom:14px;border-radius:8px}
 .acceso .acceso-logo img{display:block}
 .acceso h1{
-  margin:0 0 10px;font-family:var(--cp-display);font-weight:600;
-  font-size:28px;line-height:1.14;letter-spacing:-.035em;text-wrap:balance;color:var(--ac-tinta);
+  margin:0 0 16px;font-family:var(--cp-display);font-weight:600;
+  font-size:19px;line-height:1.2;letter-spacing:-.02em;text-wrap:balance;color:var(--ac-tinta);
 }
-.acceso .acceso-bajada{margin:0 0 26px;font-size:14.5px;line-height:1.5;color:var(--ac-tinta-2);text-wrap:pretty}
+.acceso .acceso-bajada{margin:-10px 0 16px;font-size:13px;line-height:1.45;color:var(--ac-tinta-2);text-wrap:pretty}
 .acceso .acceso-bajada b{color:var(--ac-tinta);font-weight:600;overflow-wrap:anywhere}
 
 .acceso form{width:100%;margin:0}
@@ -47,12 +47,12 @@
 @keyframes ac-paso{from{opacity:0;transform:translateX(10px)}to{opacity:1;transform:none}}
 
 .acceso .campo-grupo{text-align:left}
-.acceso .campo-grupo + .campo-grupo{margin-top:16px}
-.acceso .rotulo{display:block;margin:0 0 7px;font-size:13.5px;font-weight:600;color:var(--ac-tinta)}
+.acceso .campo-grupo + .campo-grupo{margin-top:10px}
+.acceso .rotulo{display:block;margin:0 0 5px;font-size:12.5px;font-weight:600;color:var(--ac-tinta)}
 .acceso .campo,.acceso .cambiar-clave input:not([type="checkbox"]){
-  width:100%;height:48px;padding:0 16px;
-  border:1px solid var(--ac-borde);border-radius:14px;background:#fff;color:var(--ac-tinta);
-  font:inherit;font-size:16px;outline:none;                /* 16px: bajo eso iOS hace zoom al enfocar */
+  width:100%;height:42px;padding:0 13px;
+  border:1px solid var(--ac-borde);border-radius:11px;background:#fff;color:var(--ac-tinta);
+  font:inherit;font-size:14px;outline:none;
   transition:border-color .16s,box-shadow .16s;
 }
 .acceso .campo::placeholder{color:var(--ac-tinta-3)}
@@ -60,25 +60,25 @@
 .acceso .campo:focus,.acceso .cambiar-clave input:not([type="checkbox"]):focus{border-color:var(--ac-azul);box-shadow:0 0 0 4px var(--ac-halo)}
 
 .acceso .campo-ojo{position:relative}
-.acceso .campo-ojo .campo{padding-right:50px}
+.acceso .campo-ojo .campo{padding-right:44px}
 .acceso .ojo{
-  position:absolute;right:2px;top:2px;width:44px;height:44px;
+  position:absolute;right:1px;top:1px;width:40px;height:40px;
   display:grid;place-items:center;border:0;border-radius:12px;background:none;color:var(--ac-tinta-3);cursor:pointer;
 }
 .acceso .ojo:hover{color:var(--ac-tinta)}
 
 .acceso .campo.codigo{
-  height:60px;padding:0 0 0 .34em;text-align:center;
-  font-size:26px;font-weight:600;letter-spacing:.34em;font-variant-numeric:tabular-nums;
+  height:46px;padding:0 0 0 .34em;text-align:center;
+  font-size:20px;font-weight:600;letter-spacing:.34em;font-variant-numeric:tabular-nums;
 }
 .acceso .campo.codigo::placeholder{color:#C9C9CF}
 
 .acceso .btn-acceso,.acceso .btn-alterno,.acceso .cambiar-clave .btn{
-  width:100%;height:48px;display:flex;align-items:center;justify-content:center;gap:9px;
-  border-radius:999px;font:inherit;font-size:15px;font-weight:600;cursor:pointer;text-decoration:none;
+  width:100%;height:42px;display:flex;align-items:center;justify-content:center;gap:9px;
+  border-radius:999px;font:inherit;font-size:14px;font-weight:600;cursor:pointer;text-decoration:none;
   transition:background .16s,border-color .16s,transform .16s;
 }
-.acceso .btn-acceso,.acceso .cambiar-clave .btn{margin-top:20px;border:0;background:var(--ac-tinta);color:#fff}
+.acceso .btn-acceso,.acceso .cambiar-clave .btn{margin-top:14px;border:0;background:var(--ac-tinta);color:#fff}
 .acceso .btn-acceso:hover:not(:disabled),.acceso .cambiar-clave .btn:hover{background:#2E2E33}
 .acceso .btn-acceso:active:not(:disabled),.acceso .btn-alterno:active{transform:scale(.985)}
 .acceso .btn-acceso:disabled{background:#E7E7EA;color:#6A6A72;cursor:default}
@@ -86,52 +86,71 @@
 .acceso .btn-alterno:hover{background:#F6F6F8}
 
 /* Grid y no flex: con `flex:1` las líneas quedaban en ancho 0. */
-.acceso .separador{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;margin:18px 0;font-size:13px;color:var(--ac-tinta-3)}
+.acceso .separador{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;margin:10px 0;font-size:12px;color:var(--ac-tinta-3)}
 .acceso .separador i{display:block;height:1px;background:var(--ac-borde)}
 
-.acceso .acceso-pie{margin:22px 0 0;font-size:14px;color:var(--ac-tinta-2);text-align:center}
+.acceso .acceso-pie{margin:12px 0 0;font-size:13px;color:var(--ac-tinta-2);text-align:center}
 .acceso .enlace-fuerte{display:inline-block;padding:4px 2px;border:0;background:none;font:inherit;font-weight:600;color:var(--ac-azul);cursor:pointer;text-decoration:none}
 .acceso .enlace-fuerte:hover{text-decoration:underline;text-underline-offset:3px}
-.acceso .acceso-nota{margin:18px 0 0;font-size:13.5px;line-height:1.5;color:var(--ac-tinta-2);text-wrap:pretty}
+.acceso .acceso-nota{margin:12px 0 0;font-size:12.5px;line-height:1.5;color:var(--ac-tinta-2);text-wrap:pretty}
 
 /* La otra puerta, fuera de la tarjeta: visible, pero sin competir con el botón. */
 .acceso .acceso-fuera a{
-  display:inline-flex;align-items:center;min-height:44px;padding:0 20px;border-radius:999px;
+  display:inline-flex;align-items:center;min-height:38px;padding:0 16px;border-radius:999px;
   background:rgba(12,13,16,.55);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
-  color:#fff;font-size:14px;font-weight:500;text-decoration:none;transition:background .16s;
+  color:#fff;font-size:13px;font-weight:500;text-decoration:none;transition:background .16s;
 }
 .acceso .acceso-fuera a:hover{background:rgba(12,13,16,.8)}
 
 /* ── 2 pasos ── */
-.acceso .acceso-qr{display:block;margin:0 auto 14px;width:184px;height:184px;padding:10px;background:#fff;border:1px solid var(--ac-borde);border-radius:20px}
-.acceso .acceso-abrir-app{display:none}
-.acceso .acceso-clave{margin:0 0 22px;font-size:13.5px;color:var(--ac-tinta-2)}
-.acceso .acceso-clave summary{display:inline-block;padding:6px 8px;font-weight:600;color:var(--ac-azul);cursor:pointer;list-style:none;border-radius:8px}
-.acceso .acceso-clave summary::-webkit-details-marker{display:none}
-.acceso .acceso-clave p{margin:8px 0}
-.acceso .acceso-clave code{display:block;margin-bottom:8px;padding:12px 14px;border-radius:14px;background:#F6F6F8;color:var(--ac-tinta);font:500 14px/1.6 var(--cp-mono);user-select:all}
+.acceso .acceso-ancha{max-width:500px}
+.acceso .acceso-activar{display:grid;grid-template-columns:172px minmax(0,1fr);gap:24px;align-items:center}
+.acceso .acceso-cuenta{display:flex;flex-direction:column;align-items:center}
+.acceso .acceso-qr{display:block;width:172px;height:172px;padding:6px;background:#fff;border:1px solid var(--ac-borde);border-radius:16px}
+.acceso .acceso-cambiar{margin-top:6px;font-size:12.5px}
+.acceso .acceso-abrir-app,.acceso .acceso-clave,.acceso .con-clave .acceso-qr{display:none}
+.acceso .con-clave .acceso-clave{display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;height:172px}
+.acceso .acceso-clave{font-size:12.5px;color:var(--ac-tinta-2)}
+.acceso .acceso-clave p{margin:0 0 8px}
+.acceso .acceso-clave code{display:block;width:100%;margin-bottom:6px;padding:10px 12px;border-radius:14px;background:#F6F6F8;color:var(--ac-tinta);font:500 13px/1.5 var(--cp-mono);user-select:all}
 .acceso .campo-grupo:has(.codigo) .rotulo{text-align:center}
 
 /* ── Elegir contraseña ── */
-.acceso .cambiar-clave{width:100%;text-align:left;gap:14px}
+.acceso .cambiar-clave{width:100%;text-align:left;gap:10px}
 .acceso .cambiar-clave h3:empty{display:none}
-.acceso .cambiar-clave label{font-size:13.5px;font-weight:600;color:var(--ac-tinta)}
+.acceso .cambiar-clave label{font-size:12.5px;font-weight:600;color:var(--ac-tinta)}
 .acceso .cambiar-clave .ficha-check{font-weight:500;color:var(--ac-tinta-2)}
 .acceso .cambiar-clave .btn{margin-top:4px}
 
-.acceso .error{margin:16px 0 0;padding:11px 14px;border:1px solid #F6C9C5;border-radius:14px;background:#FDECEB;color:#A3221B;font-size:13.5px;line-height:1.45;text-align:left}
+.acceso .error{margin:10px 0 0;padding:8px 11px;border:1px solid #F6C9C5;border-radius:11px;background:#FDECEB;color:#A3221B;font-size:12.5px;line-height:1.4;text-align:left}
 
 .acceso :is(a,button,input,summary):focus-visible{outline:2px solid var(--ac-azul);outline-offset:2px}
 .acceso .acceso-fuera a:focus-visible{outline-color:#fff}
 
-@media(max-width:480px){
-  .acceso{padding:16px 14px;gap:14px}
-  .acceso .acceso-tarjeta{padding:30px 22px 26px;border-radius:24px}
-  .acceso .acceso-logo{margin-bottom:20px}
-  .acceso h1{font-size:26px}
+/* ── TODO CABE EN UNA PANTALLA ──
+   Regla de Max (22-dic-2026): ninguna pantalla de entrada se desplaza. Cuando la ventana es baja se achican
+   los espacios, no el texto. Medido desde 1280×580 en computador y 375×553 en teléfono. */
+@media(max-width:640px){
+  .acceso{padding:14px;gap:10px}
+  .acceso .acceso-ancha{max-width:344px}
+  .acceso .acceso-activar{grid-template-columns:minmax(0,1fr);gap:14px}
+  /* 16px: bajo eso iOS hace zoom al enfocar. */
+  .acceso .campo:not(.codigo),.acceso .cambiar-clave input:not([type="checkbox"]){font-size:16px}
+  .acceso .campo,.acceso .btn-acceso,.acceso .btn-alterno,.acceso .cambiar-clave .btn{height:44px}
+  .acceso .acceso-fuera a{min-height:44px}
 }
-/* En un teléfono el QR no sirve: está en la misma pantalla. */
-@media(pointer:coarse) and (max-width:600px){
-  .acceso .acceso-abrir-app{display:flex;margin-bottom:8px}
+/* En un teléfono el QR no sirve (está en la misma pantalla): va el botón que abre la app y la clave a pedido. */
+@media(pointer:coarse) and (max-width:640px){
+  .acceso .acceso-qr{display:none}
+  .acceso .acceso-abrir-app{display:flex;order:-1}
+  .acceso .con-clave .acceso-clave{height:auto;margin-top:12px}
+  .acceso .con-clave .acceso-cambiar{display:none}
+}
+@media(max-height:600px){
+  .acceso{padding-block:10px;gap:8px}
+  .acceso .acceso-tarjeta{padding-top:18px;padding-bottom:14px}
+  .acceso .acceso-logo{margin-bottom:10px}
+  .acceso h1{margin-bottom:12px}
+  .acceso .acceso-pie{margin-top:8px}
 }
 @media(prefers-reduced-motion:reduce){.acceso .acceso-tarjeta,.acceso .paso{animation:none}}
