@@ -35,7 +35,6 @@
   --azul: #014CFD; --azul-fuerte: #0039C7; --azul-suave: #EEF3FF; --azul-borde: #C9D8FF; --azul-sombra: rgba(1,76,253,.28);
   --vidrio: 255,255,255; --vidrio-borde: rgba(20,24,26,.08); --vidrio-luz: rgba(255,255,255,.8);
   --pill: #15161A; --pill-borde: rgba(255,255,255,.08); --pill-tx: #fff;
-  --ac-fondo: #FFFFFF; --ac-tarjeta: #FFFFFF; --ac-tinta: #15161A; --ac-tinta-2: #5B5E6B; --ac-tinta-3: #8A8D9A; --ac-borde: #E9EAF0; --ac-campo: #FFFFFF; --ac-azul: #014CFD; --ac-azul-2: #0039C7; --ac-halo: rgba(1,76,253,.16);
 }
 
 /* ── Base ─────────────────────────────────────────────────────────────── */
@@ -151,21 +150,6 @@ html:has(.portal-app), body:has(.portal-app), #root:has(.portal-app) { backgroun
 .equipo-alta { padding: 18px 20px; border-radius: var(--cp-r-3); background: var(--panel); border: 1px solid var(--borde); max-width: 640px; }
 .equipo-alta h3 { margin: 0 0 12px; font-size: 1.05rem; } .equipo-alta > div { display: flex; flex-wrap: wrap; gap: 8px; } .equipo-alta input { flex: 1 1 160px; height: 40px; padding: 0 14px; } .equipo-alta small { display: block; margin-top: 10px; color: var(--texto-3); }
 
-/* ── Acceso (login) ───────────────────────────────────────────────────── */
-.acceso { font-family: var(--cp-texto); background-color: var(--ac-fondo); background-image: radial-gradient(circle, rgba(21,21,23,.09) 1px, transparent 1.4px); background-size: 28px 28px; }
-.acceso-tarjeta { border-radius: 28px; box-shadow: 0 40px 80px -36px rgba(21,21,23,.32), 0 1px 0 rgba(255,255,255,.8) inset; border: 1px solid var(--ac-borde); }
-.acceso .acceso-marca { border-radius: 20px; background: #0B1220 url("/assets/hero/hero-office-mobile.webp") 62% center / cover no-repeat; }
-.acceso .acceso-marca::after { content: ""; position: absolute; inset: 0; z-index: 1; background: linear-gradient(0deg, rgba(7,13,26,.92) 6%, rgba(7,13,26,.35) 60%, rgba(7,13,26,.55)); }
-.acceso .acceso-lienzo { display: none; }
-.acceso-marca h2 { font-family: var(--cp-display); font-weight: 600; font-size: 26px; letter-spacing: -.04em; line-height: 1.12; }
-.acceso-marca .chico { font: 500 10.5px/1 var(--cp-mono); letter-spacing: .12em; text-transform: uppercase; opacity: .8; }
-.acceso-forma h1 { font-family: var(--cp-display); font-weight: 600; letter-spacing: -.04em; font-size: 30px; }
-.acceso .btn-acceso { background: var(--cp-tinta); border-radius: 999px; box-shadow: 0 12px 24px -12px rgba(21,21,23,.7); }
-.acceso .btn-acceso:hover { background: #2A2A2E; }
-.acceso .btn-alterno { border-radius: 999px; }
-.acceso .campo { border-radius: 14px; }
-
-
 /* ── Passwords ────────────────────────────────────────────────────────── */
 .cl-layout { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 22px; align-items: start; }
 .cl-lateral { position: sticky; top: 18px; display: grid; gap: 8px; padding: 12px; border-radius: var(--cp-r-3); background: #F7F8FB; border: 1px solid var(--borde-suave); }
@@ -274,7 +258,6 @@ html:has(.portal-app), body:has(.portal-app), #root:has(.portal-app) { backgroun
 
 /* ── Cambio de clave y entrega de accesos ─────────────────────────────── */
 .cambiar-clave { display: grid; gap: 12px; } .cambiar-clave h3 { margin: 0; } .cambiar-clave label { display: grid; gap: 6px; font-size: 12px; font-weight: 500; color: var(--texto-2); } .cambiar-clave input:not([type="checkbox"]) { width: 100%; height: 42px; padding: 0 14px; font-size: 14px; }
-.acceso .cambiar-clave { margin-top: 18px; } .acceso .cambiar-clave h3:empty { display: none; }
 .equipo-entrega { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-bottom: 18px; padding: 16px 18px; border-radius: var(--cp-r-3); background: var(--ok-bg); border: 1px solid var(--ok-bd); animation: cp-pop .4s var(--cp-resorte); }
 .equipo-entrega > div { flex: 1 1 260px; } .equipo-entrega p { margin: 4px 0 0; font-size: 13px; color: var(--texto-2); } .equipo-entrega code { padding: 9px 14px; border-radius: 10px; background: #fff; border: 1px solid var(--ok-bd); font: 600 14px/1 var(--cp-mono); user-select: all; }
 .enlace-btn { border: 0; background: none; padding: 0; color: var(--azul); font: inherit; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
@@ -296,7 +279,6 @@ html:has(.portal-app), body:has(.portal-app), #root:has(.portal-app) { backgroun
 .srv-estado { height: 34px; padding: 0 10px; font-size: 12.5px; font-weight: 600; } .srv-estado.e-activa { background: var(--ok-bg); color: var(--ok-tx); border-color: var(--ok-bd); } .srv-estado.e-revisar { background: var(--info-bg); color: var(--info-tx); border-color: var(--info-bd); } .srv-estado.e-desactivar { background: var(--warn-bg); color: var(--warn-tx); border-color: var(--warn-bd); } .srv-estado.e-cancelada { background: var(--gris-bg); color: var(--gris-tx); }
 .srv-acc { display: flex; gap: 2px; }
 @media (max-width: 980px) { .srv-resumen { grid-template-columns: repeat(2, minmax(0, 1fr)); } .srv-fila { grid-template-columns: auto minmax(0, 1fr) auto; } .srv-costo { display: none; } .srv-estado { grid-column: 2 / 3; } }
-.acceso .cambiar-clave { width: 100%; }
 
 /* ── Ventanas antiguas (EditorCliente, cobros, reuniones…) con el mismo acabado que Dialogos.tsx ── */
 .portal-app .velo { z-index: 85; background: rgba(21,22,26,.32); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); animation: dlg-fondo .2s ease both; }

@@ -1,348 +1,137 @@
-/* ═══════════════════ PANTALLA DE ACCESO ═══════════════════
-   Reconstruida midiendo la referencia, no a ojo.
-
-   PROPORCIONES DEL ORIGINAL (imagen de 735 px de ancho)
-     tarjeta ......... 659 × 425  → relación 1,55
-     panel de color .. 297 × 403  → 45 % del ancho de la tarjeta
-     margen del panel  12 px arriba, izquierda y abajo; a la derecha NO
-     formulario ...... 200 px de contenido en un panel de 350 → 57 %
-
-   Todo lo de abajo sale de esas medidas escaladas a 880 px, que es donde la
-   tarjeta se ve del mismo tamaño relativo en una pantalla de escritorio.
-
-   TIPOGRAFÍA: San Francisco. `-apple-system` la toma del sistema en Mac y
-   iPhone; en Windows y Android cae a la del sistema, que es lo correcto —
-   cargar una tipografía de 300 kB para un login es cobrarle al usuario el
-   capricho. */
+/* ═══════════════════ PANTALLAS DE ENTRADA ═══════════════════
+   Login, verificación en 2 pasos y cambio de contraseña (auth/Marco.tsx).
+   Foto a pantalla completa y tarjeta blanca centrada. El portal es siempre claro: no hay versión oscura.
+   Los selectores llevan `.acceso` delante para ganarle al CSS del ERP (estilo.css, portal.css). */
 
 :root{
-  --ac-fondo:#F1F0FE;
-  --ac-tarjeta:#FFFFFF;
-  --ac-tinta:#0B0B0F;
-  --ac-tinta-2:#6B6B76;
-  --ac-tinta-3:#9A9AA6;
-  --ac-borde:#E8E8EF;
-  --ac-campo:#FCFCFD;
-  --ac-azul:#4F39F6;
-  --ac-azul-2:#3D28D9;
-  --ac-halo:rgba(79,57,246,.16);
-}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
-  --ac-fondo:#08080C; --ac-tarjeta:#121218; --ac-tinta:#F2F2F6;
-  --ac-tinta-2:#9B9BA8; --ac-tinta-3:#6E6E7C; --ac-borde:#26262F;
-  --ac-campo:#17171E; --ac-azul:#7C6BFF; --ac-azul-2:#9384FF;
-  --ac-halo:rgba(124,107,255,.24);
-}}
-:root[data-theme="dark"]{
-  --ac-fondo:#08080C; --ac-tarjeta:#121218; --ac-tinta:#F2F2F6;
-  --ac-tinta-2:#9B9BA8; --ac-tinta-3:#6E6E7C; --ac-borde:#26262F;
-  --ac-campo:#17171E; --ac-azul:#7C6BFF; --ac-azul-2:#9384FF;
-  --ac-halo:rgba(124,107,255,.24);
+  --ac-tinta:#151517; --ac-tinta-2:#5C5C63; --ac-tinta-3:#77777F;
+  --ac-borde:#DDDDDF; --ac-azul:#014CFD; --ac-halo:rgba(1,76,253,.16);
 }
 
 .acceso{
+  position:relative;isolation:isolate;
   min-height:100vh;min-height:100dvh;
-  display:grid;place-items:center;padding:28px;
-  background:var(--ac-fondo);
-  color:var(--ac-tinta);
-  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text",
-              "Segoe UI",system-ui,sans-serif;
-  -webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;
+  padding:32px 20px;
+  background:#0B0B0D url("/condor/one/casos/santiago-andes-1600.webp") 70% 40% / cover no-repeat;
+  color:var(--ac-tinta);font-family:var(--cp-texto);
+  -webkit-font-smoothing:antialiased;
+}
+.acceso.acceso-interno{background-image:url("/condor/one/casos/santiago-amanecer-1600.webp")}
+.acceso::before{
+  content:"";position:absolute;inset:0;z-index:-1;
+  background:linear-gradient(180deg,rgba(8,9,12,.12),rgba(8,9,12,.5));
 }
 
-.acceso-tarjeta{
-  width:100%;max-width:880px;
-  display:grid;grid-template-columns:45% 1fr;
-  min-height:568px;                  /* 880 / 1,55 — la proporción del original */
-  background:var(--ac-tarjeta);
-  border-radius:22px;
-  padding:14px 0 14px 14px;          /* el panel respira a la izquierda y no a la derecha, como el original */
-  box-shadow:0 24px 60px -24px rgba(28,25,80,.28), 0 1px 3px rgba(28,25,80,.05);
-  animation:ac-entra .55s cubic-bezier(.22,1,.36,1) both;
+.acceso .acceso-tarjeta{
+  width:100%;max-width:424px;
+  padding:40px 40px 34px;
+  background:#fff;border-radius:28px;
+  box-shadow:0 40px 90px -30px rgba(0,0,0,.65);
+  text-align:center;
+  animation:ac-entra .5s cubic-bezier(.16,1,.3,1) both;
 }
-@keyframes ac-entra{
-  from{opacity:0;transform:translateY(14px) scale(.992)}
-  to{opacity:1;transform:none}
-}
+@keyframes ac-entra{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
 
-/* ───────────── PANEL DE COLOR ───────────── */
-.acceso .acceso-marca{
-  width:auto;flex:initial;           /* anula `aside{width:220px}` del ERP */
-  position:relative;isolation:isolate;overflow:hidden;
-  border-radius:14px;
-  height:100%;                      /* se estira con la tarjeta; la proporción
-                                       la fija `min-height` de la tarjeta */
-  padding:26px;
-  display:flex;flex-direction:column;justify-content:space-between;
-  color:#fff;background:#2A1CA8;
+.acceso .acceso-logo{display:inline-block;margin-bottom:26px;border-radius:8px}
+.acceso .acceso-logo img{display:block}
+.acceso h1{
+  margin:0 0 10px;font-family:var(--cp-display);font-weight:600;
+  font-size:28px;line-height:1.14;letter-spacing:-.035em;text-wrap:balance;color:var(--ac-tinta);
 }
-.acceso-marca-top{position:relative;z-index:2}
-.acceso-marca-pie{position:relative;z-index:2}
-.acceso-marca .chico{
-  font-size:13px;font-weight:450;margin:0 0 9px;opacity:.94;
-  letter-spacing:-.005em;
-}
-.acceso-marca h2{
-  margin:0;font-size:21px;line-height:1.32;font-weight:700;text-wrap:balance;
-  letter-spacing:normal;
-  text-shadow:0 1px 14px rgba(20,10,60,.2);
-}
+.acceso .acceso-bajada{margin:0 0 26px;font-size:14.5px;line-height:1.5;color:var(--ac-tinta-2);text-wrap:pretty}
+.acceso .acceso-bajada b{color:var(--ac-tinta);font-weight:600;overflow-wrap:anywhere}
 
-/* ── LA AURORA ──
-   Cinco lavados de color que se mueven, se escalan y rotan. El blur alto y
-   `screen` los funden: no se ven cinco manchas, se ve una sola luz que
-   cambia.
+.acceso form{width:100%;margin:0}
+.acceso .paso{display:block;animation:ac-paso .3s cubic-bezier(.16,1,.3,1) both}
+@keyframes ac-paso{from{opacity:0;transform:translateX(10px)}to{opacity:1;transform:none}}
 
-   ES CSS Y NO UN SHADER WEBGL, A PROPÓSITO. Un shader daría más detalle,
-   pero hay que cargarlo, puede fallar donde no haya WebGL, y en un teléfono
-   deja la GPU trabajando y se come la batería en una pantalla donde nadie
-   pasa más de quince segundos. Estas capas se animan solo con `transform` y
-   `opacity`, que el navegador resuelve en el compositor —sin repintar—, así
-   que van a 60 fps. Y al ser vectoriales se ven nítidas en 4K: no hay
-   píxeles que estirar, se dibujan al tamaño de la pantalla.
-
-   PARA QUE NO SE NOTE EL BUCLE: las cinco duraciones son números primos
-   (17, 23, 29, 31, 37 s). Como no son múltiplos entre sí, el patrón completo
-   recién se repite a las ~5 horas. */
-.acceso-lienzo{position:absolute;inset:-30%;z-index:0;filter:blur(54px) saturate(1.45)}
-.acceso-lienzo span{
-  position:absolute;border-radius:50%;mix-blend-mode:screen;
-  will-change:transform,opacity;
-}
-.acceso-lienzo .m1{                    /* índigo profundo, el peso de abajo-izquierda */
-  width:88%;height:78%;bottom:-6%;left:-16%;
-  background:radial-gradient(closest-side,#1B10A8 0%,rgba(27,16,168,0) 70%);
-  animation:ac-1 23s ease-in-out infinite;
-}
-.acceso-lienzo .m2{                    /* violeta de arriba a la derecha */
-  width:82%;height:74%;top:-12%;right:-14%;
-  background:radial-gradient(closest-side,#C79BFF 0%,rgba(199,155,255,0) 72%);
-  animation:ac-2 31s ease-in-out infinite;
-}
-.acceso-lienzo .m3{                    /* celeste que abre el centro */
-  width:78%;height:66%;top:34%;right:-18%;
-  background:radial-gradient(closest-side,#9FD4FF 0%,rgba(159,212,255,0) 72%);
-  animation:ac-3 17s ease-in-out infinite;
-}
-.acceso-lienzo::before{                /* azul eléctrico, el que da la vibración */
-  content:"";position:absolute;border-radius:50%;mix-blend-mode:screen;
-  width:70%;height:70%;top:18%;left:6%;
-  background:radial-gradient(closest-side,#4667FF 0%,rgba(70,103,255,0) 70%);
-  animation:ac-4 29s ease-in-out infinite;
-}
-.acceso-lienzo::after{                 /* el claro casi blanco de abajo-derecha */
-  content:"";position:absolute;border-radius:50%;mix-blend-mode:screen;
-  width:62%;height:56%;bottom:-8%;right:-10%;
-  background:radial-gradient(closest-side,#EAF3FF 0%,rgba(234,243,255,0) 68%);
-  animation:ac-5 37s ease-in-out infinite;
-}
-@keyframes ac-1{
-  0%,100%{transform:translate3d(0,0,0) scale(1) rotate(0deg);opacity:.95}
-  38%{transform:translate3d(12%,-10%,0) scale(1.18) rotate(24deg);opacity:.78}
-  70%{transform:translate3d(-6%,8%,0) scale(1.06) rotate(-14deg);opacity:1}
-}
-@keyframes ac-2{
-  0%,100%{transform:translate3d(0,0,0) scale(1.04) rotate(0deg);opacity:.82}
-  44%{transform:translate3d(-16%,14%,0) scale(1.24) rotate(-26deg);opacity:1}
-  76%{transform:translate3d(9%,-7%,0) scale(.95) rotate(15deg);opacity:.7}
-}
-@keyframes ac-3{
-  0%,100%{transform:translate3d(0,0,0) scale(1) rotate(0deg);opacity:.9}
-  50%{transform:translate3d(-14%,-16%,0) scale(1.22) rotate(30deg);opacity:.62}
-}
-@keyframes ac-4{
-  0%,100%{transform:translate3d(0,0,0) scale(1.08) rotate(0deg);opacity:.9}
-  46%{transform:translate3d(16%,12%,0) scale(.9) rotate(-20deg);opacity:.66}
-}
-@keyframes ac-5{
-  0%,100%{transform:translate3d(0,0,0) scale(1) rotate(0deg);opacity:.85}
-  55%{transform:translate3d(-12%,-14%,0) scale(1.2) rotate(18deg);opacity:.6}
-}
-
-/* ───────────── FORMULARIO ───────────── */
-.acceso-forma{
-  display:flex;align-items:center;justify-content:center;
-  padding:24px 0;
-}
-.acceso-forma form{width:100%;max-width:268px}   /* 57 % del panel, como el original */
-
-.acceso-forma h1{
-  margin:0 0 9px;
-  font-size:28px;line-height:1.18;font-weight:700;letter-spacing:normal;
-  word-spacing:.02em;
-  text-wrap:balance;
-  color:var(--ac-tinta);
-}
-.acceso-bajada{
-  margin:0 0 22px;
-  font-size:13px;line-height:1.5;color:var(--ac-tinta-2);letter-spacing:-.003em;
-  text-wrap:pretty;
-}
-
-.acceso .rotulo{
-  display:block;margin:0 0 6px;
-  font-size:13px;font-weight:600;letter-spacing:-.008em;color:var(--ac-tinta);
-}
-.campo-grupo + .campo-grupo{margin-top:14px}
-
-.acceso .campo{
-  width:100%;height:40px;padding:0 13px;
-  border:1px solid var(--ac-borde);border-radius:8px;
-  background:var(--ac-campo);color:var(--ac-tinta);
-  font:inherit;font-size:13px;letter-spacing:-.005em;outline:none;
-  transition:border-color .16s ease, box-shadow .16s ease, background .16s ease;
+.acceso .campo-grupo{text-align:left}
+.acceso .campo-grupo + .campo-grupo{margin-top:16px}
+.acceso .rotulo{display:block;margin:0 0 7px;font-size:13.5px;font-weight:600;color:var(--ac-tinta)}
+.acceso .campo,.acceso .cambiar-clave input:not([type="checkbox"]){
+  width:100%;height:48px;padding:0 16px;
+  border:1px solid var(--ac-borde);border-radius:14px;background:#fff;color:var(--ac-tinta);
+  font:inherit;font-size:16px;outline:none;                /* 16px: bajo eso iOS hace zoom al enfocar */
+  transition:border-color .16s,box-shadow .16s;
 }
 .acceso .campo::placeholder{color:var(--ac-tinta-3)}
-.acceso .campo:hover{border-color:#DADAE4}
-.acceso .campo:focus{
-  border-color:var(--ac-azul);background:var(--ac-tarjeta);
-  box-shadow:0 0 0 3.5px var(--ac-halo);
-}
+.acceso .campo:hover{border-color:#BFBFC5}
+.acceso .campo:focus,.acceso .cambiar-clave input:not([type="checkbox"]):focus{border-color:var(--ac-azul);box-shadow:0 0 0 4px var(--ac-halo)}
 
-.campo-ojo{position:relative}
-.campo-ojo .campo{padding-right:38px}
+.acceso .campo-ojo{position:relative}
+.acceso .campo-ojo .campo{padding-right:50px}
 .acceso .ojo{
-  position:absolute;right:5px;top:50%;transform:translateY(-50%);
-  width:30px;height:30px;display:grid;place-items:center;
-  border:0;background:none;color:var(--ac-tinta-3);cursor:pointer;border-radius:6px;
-  transition:color .15s;
+  position:absolute;right:2px;top:2px;width:44px;height:44px;
+  display:grid;place-items:center;border:0;border-radius:12px;background:none;color:var(--ac-tinta-3);cursor:pointer;
 }
-.acceso .ojo:hover{color:var(--ac-tinta-2)}
-
-.acceso .btn-acceso{
-  width:100%;height:40px;margin-top:20px;
-  border:0;border-radius:8px;
-  background:var(--ac-azul);color:#fff;
-  font:inherit;font-size:13px;font-weight:600;letter-spacing:-.005em;
-  cursor:pointer;
-  box-shadow:0 6px 16px -8px var(--ac-halo);
-  transition:transform .16s cubic-bezier(.32,.72,0,1), background .16s, box-shadow .2s;
-}
-.acceso .btn-acceso:hover{
-  background:var(--ac-azul-2);transform:translateY(-1px);
-  box-shadow:0 10px 22px -8px var(--ac-halo);
-}
-.acceso .btn-acceso:active{transform:translateY(0) scale(.99)}
-.acceso .btn-acceso:disabled{opacity:.55;cursor:progress;transform:none;box-shadow:none}
-
-/* El separador con la línea a cada lado, igual que en la referencia. */
-/* GRID Y NO FLEX: con `flex:1` las líneas quedaban en ancho 0 y la "o" se
-   pegaba al borde izquierdo — se vio al renderizar, en el código parecía
-   correcto. `1fr auto 1fr` reparte el sobrante sin depender de cómo se
-   resuelva el flex-basis de un elemento vacío. */
-.acceso .separador{
-  display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;
-  margin:18px 0 12px;
-  font-size:11px;color:var(--ac-tinta-3);letter-spacing:.01em;
-}
-.acceso .separador i{display:block;width:100%;height:1px;background:#DFDFEA}
-.acceso .separador span{white-space:nowrap}
-
-/* Donde el original pone los botones sociales, va la otra forma de entrar.
-   Cóndor no tiene login social: el acceso es por invitación. */
-.acceso .btn-alterno{
-  width:100%;height:38px;
-  border:1px solid var(--ac-borde);border-radius:8px;
-  background:var(--ac-tarjeta);color:var(--ac-tinta);
-  font:inherit;font-size:13px;font-weight:550;letter-spacing:-.005em;
-  cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;
-  transition:background .15s, border-color .15s, transform .16s cubic-bezier(.32,.72,0,1);
-}
-.acceso .btn-alterno:hover{background:var(--ac-campo);border-color:#DADAE4}
-.acceso .btn-alterno:active{transform:scale(.99)}
-
-.acceso .acceso-pie{
-  margin:18px 0 0;text-align:center;
-  font-size:13px;color:var(--ac-tinta-2);letter-spacing:-.005em;
-}
-.acceso .enlace-fuerte{
-  border:0;background:none;padding:0;font:inherit;font-weight:650;
-  color:var(--ac-azul);cursor:pointer;text-decoration:none;
-}
-.acceso .enlace-fuerte:hover{text-decoration:underline;text-underline-offset:3px}
+.acceso .ojo:hover{color:var(--ac-tinta)}
 
 .acceso .campo.codigo{
-  height:48px;text-align:center;
-  font-size:20px;font-weight:600;letter-spacing:.32em;
-  padding-left:calc(13px + .32em);
+  height:60px;padding:0 0 0 .34em;text-align:center;
+  font-size:26px;font-weight:600;letter-spacing:.34em;font-variant-numeric:tabular-nums;
 }
-.acceso .campo.codigo::placeholder{letter-spacing:.24em;opacity:.3}
+.acceso .campo.codigo::placeholder{color:#C9C9CF}
 
-/* Cada paso entra desde la derecha: se siente avanzar. La `key` del JSX es
-   lo que hace que la animación vuelva a correr al cambiar de paso. */
-.acceso .paso{
-  /* BLOCK Y NO FLEX. Heredaba `display:flex; align-items:flex-start` de
-     portal.css, y con eso los hijos NO se estiran: toman su ancho de
-     contenido. Medido en el navegador, el separador quedaba en 26 px en vez
-     de 268 y sus líneas en 0 — por eso la "o" aparecía pegada a la
-     izquierda. El espaciado ya lo dan los márgenes, no hacía falta flex. */
-  display:block;
-  animation:ac-paso .32s cubic-bezier(.22,1,.36,1) both;
+.acceso .btn-acceso,.acceso .btn-alterno,.acceso .cambiar-clave .btn{
+  width:100%;height:48px;display:flex;align-items:center;justify-content:center;gap:9px;
+  border-radius:999px;font:inherit;font-size:15px;font-weight:600;cursor:pointer;text-decoration:none;
+  transition:background .16s,border-color .16s,transform .16s;
 }
-@keyframes ac-paso{
-  from{opacity:0;transform:translateX(11px)}
-  to{opacity:1;transform:none}
-}
+.acceso .btn-acceso,.acceso .cambiar-clave .btn{margin-top:20px;border:0;background:var(--ac-tinta);color:#fff}
+.acceso .btn-acceso:hover:not(:disabled),.acceso .cambiar-clave .btn:hover{background:#2E2E33}
+.acceso .btn-acceso:active:not(:disabled),.acceso .btn-alterno:active{transform:scale(.985)}
+.acceso .btn-acceso:disabled{background:#E7E7EA;color:#6A6A72;cursor:default}
+.acceso .btn-alterno{border:1px solid var(--ac-borde);background:#fff;color:var(--ac-tinta)}
+.acceso .btn-alterno:hover{background:#F6F6F8}
 
-.acceso .error{
-  margin-top:14px;font-size:13px;
-  background:#FDECEB;color:#B3261E;border:1px solid #F6C9C5;
-  border-radius:8px;padding:8px 11px;
-}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .acceso .error{
-  background:#2B1512;color:#F0897C;border-color:#4E2621;
-}}
+/* Grid y no flex: con `flex:1` las líneas quedaban en ancho 0. */
+.acceso .separador{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;margin:18px 0;font-size:13px;color:var(--ac-tinta-3)}
+.acceso .separador i{display:block;height:1px;background:var(--ac-borde)}
 
-.acceso :is(button,input):focus-visible{
-  outline:2px solid var(--ac-azul);outline-offset:2px;
-}
+.acceso .acceso-pie{margin:22px 0 0;font-size:14px;color:var(--ac-tinta-2);text-align:center}
+.acceso .enlace-fuerte{display:inline-block;padding:4px 2px;border:0;background:none;font:inherit;font-weight:600;color:var(--ac-azul);cursor:pointer;text-decoration:none}
+.acceso .enlace-fuerte:hover{text-decoration:underline;text-underline-offset:3px}
+.acceso .acceso-nota{margin:18px 0 0;font-size:13.5px;line-height:1.5;color:var(--ac-tinta-2);text-wrap:pretty}
 
-/* ───────────── MÓVIL ─────────────
-   El panel de color se va: en un teléfono robaría medio alto de pantalla, y
-   ahí lo que se necesita es el formulario. */
-@media(max-width:860px){
-  /* BLOCK Y NO GRID. `place-items:center` del bloque de escritorio fija
-     align- y justify-items a la vez; anular solo `align-items` dejaba el
-     centrado vertical actuando y el formulario arrancaba a ~200 px del borde.
-     Sin grid no hay nada que centrar. */
-  .acceso{display:block;padding:0}
-  .acceso-tarjeta{
-    /* BLOCK Y NO GRID. Con el panel de color oculto queda una sola fila, y
-       el grid la centraba verticalmente: el formulario arrancaba a ~220 px
-       del borde en un teléfono. Sin grid, el contenido fluye desde arriba y
-       no hay nada que centrar. */
-    display:block;
-    max-width:none;border-radius:0;padding:0;box-shadow:none;
-    min-height:100vh;min-height:100dvh;
-  }
-  /* `.acceso .acceso-marca` (0,2,0) — la regla que anula el `aside` del ERP —
-     le ganaba a `.acceso-marca{display:none}` (0,1,0) y el panel seguía
-     ocupando 174 px en el teléfono, invisible pero empujando el formulario
-     hacia abajo. Al subir la especificidad de una regla base hay que subir
-     también la de los media queries que la anulan. */
-  .acceso .acceso-marca{display:none}
-  /* `align-content` y no `align-items`: el contenedor es flex y lo que hay
-     que anclar arriba es la línea entera, no cada hijo. Con 12vh el contenido
-     arrancaba a ~290 px del borde en un teléfono; 44 px fijos dejan el título
-     a la vista apenas se abre. */
-  /* `align-self` sobre el item y no `align-content` sobre el grid: con el
-     panel de color en display:none la tarjeta queda con UNA fila de 548 px en
-     un alto de 844, y el grid la centraba — el formulario arrancaba a 218 px
-     del borde. Anclar el item arriba es lo que de verdad manda. */
-  .acceso-forma{display:block;padding:44px 24px 32px}
-  .acceso-forma form{margin:0 auto}
-  .acceso-forma form{max-width:360px}
-  .acceso-forma h1{font-size:28px}
-  .acceso-bajada{font-size:13px;margin-bottom:24px}
-  .rotulo{font-size:13px}
-  /* 16px o más: bajo eso iOS hace zoom al enfocar y descuadra la pantalla. */
-  .acceso .campo{height:46px;font-size:16px}
-  .acceso .campo.codigo{height:56px;font-size:24px;letter-spacing:.26em}
-  .btn-acceso,.btn-alterno{height:46px;font-size:15px}
+/* La otra puerta, fuera de la tarjeta: visible, pero sin competir con el botón. */
+.acceso .acceso-fuera a{
+  display:inline-flex;align-items:center;min-height:44px;padding:0 20px;border-radius:999px;
+  background:rgba(12,13,16,.55);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
+  color:#fff;font-size:14px;font-weight:500;text-decoration:none;transition:background .16s;
 }
+.acceso .acceso-fuera a:hover{background:rgba(12,13,16,.8)}
 
-@media(prefers-reduced-motion:reduce){
-  .acceso-tarjeta,.paso{animation:none}
-  .acceso-lienzo span,.acceso-lienzo::before,.acceso-lienzo::after{animation:none}
-  .btn-acceso:hover,.btn-alterno:active{transform:none}
+/* ── 2 pasos ── */
+.acceso .acceso-qr{display:block;margin:0 auto 14px;width:184px;height:184px;padding:10px;background:#fff;border:1px solid var(--ac-borde);border-radius:20px}
+.acceso .acceso-abrir-app{display:none}
+.acceso .acceso-clave{margin:0 0 22px;font-size:13.5px;color:var(--ac-tinta-2)}
+.acceso .acceso-clave summary{display:inline-block;padding:6px 8px;font-weight:600;color:var(--ac-azul);cursor:pointer;list-style:none;border-radius:8px}
+.acceso .acceso-clave summary::-webkit-details-marker{display:none}
+.acceso .acceso-clave p{margin:8px 0}
+.acceso .acceso-clave code{display:block;margin-bottom:8px;padding:12px 14px;border-radius:14px;background:#F6F6F8;color:var(--ac-tinta);font:500 14px/1.6 var(--cp-mono);user-select:all}
+.acceso .campo-grupo:has(.codigo) .rotulo{text-align:center}
+
+/* ── Elegir contraseña ── */
+.acceso .cambiar-clave{width:100%;text-align:left;gap:14px}
+.acceso .cambiar-clave h3:empty{display:none}
+.acceso .cambiar-clave label{font-size:13.5px;font-weight:600;color:var(--ac-tinta)}
+.acceso .cambiar-clave .ficha-check{font-weight:500;color:var(--ac-tinta-2)}
+.acceso .cambiar-clave .btn{margin-top:4px}
+
+.acceso .error{margin:16px 0 0;padding:11px 14px;border:1px solid #F6C9C5;border-radius:14px;background:#FDECEB;color:#A3221B;font-size:13.5px;line-height:1.45;text-align:left}
+
+.acceso :is(a,button,input,summary):focus-visible{outline:2px solid var(--ac-azul);outline-offset:2px}
+.acceso .acceso-fuera a:focus-visible{outline-color:#fff}
+
+@media(max-width:480px){
+  .acceso{padding:16px 14px;gap:14px}
+  .acceso .acceso-tarjeta{padding:30px 22px 26px;border-radius:24px}
+  .acceso .acceso-logo{margin-bottom:20px}
+  .acceso h1{font-size:26px}
 }
+/* En un teléfono el QR no sirve: está en la misma pantalla. */
+@media(pointer:coarse) and (max-width:600px){
+  .acceso .acceso-abrir-app{display:flex;margin-bottom:8px}
+}
+@media(prefers-reduced-motion:reduce){.acceso .acceso-tarjeta,.acceso .paso{animation:none}}

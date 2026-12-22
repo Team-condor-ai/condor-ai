@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { MarcoAcceso } from "./Marco";
 import { entrarConClave, entrarConCodigo, pedirCodigo } from "./sesion";
 
 type Paso = "entrar" | "verificar";
@@ -27,6 +28,11 @@ type Paso = "entrar" | "verificar";
  * ---------------------------------------------------------------------------
  * El mensaje tras pedir el código es el mismo exista o no. Decir "ese correo
  * no está registrado" convierte el login en un verificador de cartera.
+ *
+ * CLIENTES PRIMERO, EQUIPO ABAJO (22-dic-2026)
+ * ---------------------------------------------------------------------------
+ * La entrada normal es la del cliente; el equipo usa «Acceso interno», que vive en /acceso#interno para poder
+ * guardarlo en favoritos. Las dos puertas validan igual: el rol lo decide la base, no el enlace que se usó.
  */
 const MIN_CODIGO = 6;
 const MAX_CODIGO = 10;
@@ -60,6 +66,7 @@ function Sobre() {
 }
 
 export function Login() {
+  const [interno, setInterno] = useState(() => window.location.hash === "#interno");
   const [paso, setPaso] = useState<Paso>("entrar");
   const [email, setEmail] = useState("");
   const [clave, setClave] = useState("");
@@ -67,6 +74,12 @@ export function Login() {
   const [verClave, setVerClave] = useState(false);
   const [cargando, setCargando] = useState(false);
   const [error, setError] = useState("");
+
+  useEffect(() => {
+    const alCambiar = () => { setInterno(window.location.hash === "#interno"); setError(""); };
+    window.addEventListener("hashchange", alCambiar);
+    return () => window.removeEventListener("hashchange", alCambiar);
+  }, []);
 
   async function envolver(fn: () => Promise<void>) {
     setCargando(true);
@@ -100,7 +113,7 @@ export function Login() {
   }
 
   const titulo =
-    paso === "verificar" ? "Revisa tu correo" : "Entra a tu portal";
+    paso === "verificar" ? "Revisa tu correo" : interno ? "Acceso interno" : "Entra a tu cuenta";
 
   const bajada =
     paso === "verificar" ? (
@@ -109,37 +122,23 @@ export function Login() {
         par de minutos (revisa spam), pídele al equipo una clave temporal y entra con contraseña.
       </>
     ) : (
-      "Tus planes, tus pagos y tus documentos, todo en un solo lugar."
+      interno ? "Para el equipo de Cóndor." : "Revisa tu plan, tus comprobantes y escríbele al equipo."
     );
 
   return (
-    <div className="acceso">
-      <div className="acceso-tarjeta">
-        <aside className="acceso-marca">
-          <div className="acceso-lienzo" aria-hidden="true">
-            <span className="m1" />
-            <span className="m2" />
-            <span className="m3" />
-          </div>
-          <div className="acceso-marca-top">
-            <img className="acceso-isotipo" src="/condor/marca/condor-logo-horizontal-blanco.svg" alt="condor.ai" width="132" height="28" />
-          </div>
-          <div className="acceso-marca-pie">
-            <p className="chico">Acceso a Cóndor</p>
-            <h2>Tu proyecto con Cóndor, a la vista.</h2>
-          </div>
-        </aside>
-
-        <div className="acceso-forma">
+    <MarcoAcceso
+      titulo={titulo}
+      bajada={bajada}
+      interno={interno}
+      pie={paso === "entrar" && (interno
+        ? <a href="#clientes">Volver al acceso de clientes</a>
+        : <a href="#interno">Acceso interno</a>)}
+    >
           <form onSubmit={enviar} noValidate>
-
-            <h1>{titulo}</h1>
-            <p className="acceso-bajada">{bajada}</p>
-
             {paso === "entrar" && (
               <div key="entrar" className="paso">
                 <div className="campo-grupo">
-                  <label className="rotulo" htmlFor="ac-email">Tu correo</label>
+                  <label className="rotulo" htmlFor="ac-email">Correo</label>
                   <input
                     id="ac-email"
                     className="campo"
@@ -148,7 +147,7 @@ export function Login() {
                     autoComplete="email"
                     inputMode="email"
                     spellCheck={false}
-                    placeholder="tu@correo.cl"
+                    placeholder={interno ? "Tu correo del equipo" : "nombre@empresa.cl"}
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                   />
@@ -197,12 +196,12 @@ export function Login() {
                   Enviarme un código al correo
                 </button>
 
-                <p className="acceso-pie">
+                {!interno && <p className="acceso-pie">
                   ¿No tienes acceso todavía?{" "}
                   <a className="enlace-fuerte" href="mailto:contacto@condorai.cl">
                     Escríbenos
                   </a>
-                </p>
+                </p>}
               </div>
             )}
 
@@ -250,10 +249,8 @@ export function Login() {
               </div>
             )}
 
-            {error && <p className="error">{error}</p>}
+            {error && <p className="error" role="alert">{error}</p>}
           </form>
-        </div>
-      </div>
-    </div>
+    </MarcoAcceso>
   );
 }
