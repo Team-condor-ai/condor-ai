@@ -84,15 +84,6 @@ const enlaceL = (x) => `<a href="${ruta(x.clave)}"><img src="${logoProd(x.clave)
 export const bentoF = () => `<div class="bento">${baldosa("servers", "w4")}${baldosa("computers", "w4")}${baldosa("office", "w4")}</div>`;
 export const presenta = () => `<section class="pre"><div class="env">
   <h2 class="enciende" id="frase">Somos una empresa chilena, el único partner tecnológico que tu empresa necesita.</h2>
-  <div class="ln-cab ap"><h3>Soluciones digitales</h3><p>Páginas web, contenido, publicidad, CRM y software a medida.</p></div>
-  <div class="ln">${DIGITALES.map((d) => `<div class="ln-p ln-${d.id} ap"><h4>${d.nombre}</h4><p>${d.desc}</p><div class="pre-l">${d.l.map(enlaceL).join("")}</div>${d.id === "tecnologia" ? `<ul>${["Cotizadores", "Aplicaciones para tu equipo", "Integraciones", "Agentes de IA"].map((x) => `<li>${x}</li>`).join("")}</ul>` : ""}</div>`).join("")}</div>
-  <a class="ln-one lam p-one ap" href="/soluciones/one/">
-    <img src="${logoProd("one")}" alt="" width="64" height="64">
-    <div><h4>Cóndor One</h4><p>Varios servicios en un solo proyecto, a mejor precio que por separado.</p></div>
-    <span class="btn blanco">Conocer más ${flecha}</span>
-  </a>
-  <div class="ln-cab ap"><h3>Soluciones físicas</h3><p>Servidores, computadores y tecnología para oficinas.</p></div>
-  <div class="ln-p ln-fis ap"><div class="pre-l tres">${FISICAS.map(enlaceL).join("")}</div></div>
 </div></section>`;
 
 export const CREA = [
@@ -113,7 +104,7 @@ const deCaso = (c) => carta({ n: c.cliente, logo: c.logo, rubro: c.rubro.split("
 const deTrabajo = (t) => carta({ n: t.n, logo: `/condor/clientes/${t.logo}`, rubro: t.t, img: t.img, url: t.url, fuera: true, alto: t.alto, l: [t.linea] });
 export const panelesCasos = () => `<div class="cjs"><div class="cj-n"><button type="button" aria-label="Casos anteriores">←</button><button type="button" aria-label="Más casos">→</button></div><div class="cj-l">${CASOS.map(deCaso).join("")}</div></div>`;
 export const otrosTrabajos = () => `<div class="cjs grilla cj2"><div class="cj-l">${TRABAJOS_MAS.map(deTrabajo).join("")}</div></div>`;
-export const grillaCasos = () => `<div class="cjs grilla"><div class="cj-l">${CASOS.map(deCaso).join("")}</div></div>`;
+export const grillaCasos = () => `<div class="cjs grilla cj2"><div class="cj-l">${CASOS.map(deCaso).join("")}</div></div>`;
 
 export const respaldo = (titulo = "Cóndor en cifras", bajada = "") => `<section class="sec pega"><div class="env">${cab2(titulo, bajada)}
   <div class="cifras-g">${CIFRAS.map(([n, u, t]) => `<div class="ap"><b data-cuenta>${n} <small>${u}</small></b><span>${t}</span></div>`).join("")}</div></div></section>`;
@@ -170,14 +161,10 @@ const AREA = { alberto: "Ventas, clientes y finanzas", orkut: "Sistemas e integr
 
 export function equipo() {
   const cuerpo = `
-<section class="eq-b">
-  <img class="eq-mapa" src="${R}/casos/santiago.jpg" alt="Vista en 3D de Santiago oriente" width="2400" height="1140" fetchpriority="high">
-  <div class="env"><h1>Nuestro equipo</h1><p class="bajada">Más de quince personas en Santiago, con clientes en siete países.</p></div>
+<section class="eq-b lam p-one">
+  <div class="env"><h1>Nuestro equipo</h1><p class="bajada">Más de quince personas en Santiago, con clientes en siete países. Estas son las seis que dirigen cada área.</p></div>
+  <div class="eq-r">${EQUIPO.map((p, i) => `<article style="--i:${i}"><img src="/condor/equipo/retrato-${p.slug === "orkut" ? "joaquin" : p.slug}.jpg" alt="${esc(p.nombre)}" width="880" height="1100"${i < 3 ? ' fetchpriority="high"' : ""}><div><h2>${esc(p.nombre)}</h2><p>${p.rol}</p>${AREA[p.slug] ? `<span>${AREA[p.slug]}</span>` : ""}</div></article>`).join("")}</div>
 </section>
-<section class="sec"><div class="env">
-  ${cab2("Liderazgo")}
-  <div class="gente">${EQUIPO.map((p, i) => `<article class="ge ap" style="--i:${i}"><img src="/condor/equipo/retrato-${p.slug === "orkut" ? "joaquin" : p.slug}.jpg" alt="${esc(p.nombre)}" width="880" height="1100" loading="lazy"><h3>${esc(p.nombre)}</h3><b>${p.rol}</b>${AREA[p.slug] ? `<span>${AREA[p.slug]}</span>` : ""}</article>`).join("")}</div>
-</div></section>
 <section class="sec gris"><div class="env">${cab2("Tecnologías con las que trabajamos", "Usamos y conectamos las principales plataformas del mercado.")}${pared()}</div></section>
 <div style="height:var(--sep)"></div>
 ${respaldo()}
@@ -185,7 +172,7 @@ ${crea()}
 ${franjaMarcas("Confían en Cóndor")}
 <div style="height:var(--sep)"></div>
 ${fin({ msg: "Hola, quiero conversar con el equipo de Cóndor." })}`;
-  return doc({ titulo: "Equipo — Quiénes están detrás de Cóndor AI", desc: "Conoce al equipo de Cóndor AI: dirección, tecnología, marketing, operaciones y área comercial. Un partner tecnológico en Santiago con clientes en siete países.", ruta: "/equipo/", cuerpo, actual: "equipo" });
+  return doc({ titulo: "Equipo — Quiénes están detrás de Cóndor AI", desc: "Conoce al equipo de Cóndor AI: dirección, tecnología, marketing, operaciones y área comercial. Un partner tecnológico en Santiago con clientes en siete países.", ruta: "/equipo/", cuerpo, clara: true, actual: "equipo" });
 }
 
 /* ══════════════ CONTACTO (como el de Neisstech: título, formulario + canales, mapa) ══════════════ */

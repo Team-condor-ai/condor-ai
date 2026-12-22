@@ -60,6 +60,25 @@ export const CASOS = [
     cierre: "Un canal digital operativo, medido y mejorado durante todo el proyecto.",
     numeros: [["220", "productos en línea"], ["15", "campañas en Meta"], ["1 min", "entre cada actualización de stock"], ["5", "guías de compra publicadas"]],
   },
+  {
+    slug: "howden", cliente: "Howden", logo: "/condor/clientes/howden.png", rubro: "Corretaje de seguros · Chile",
+    foto: `${C}/howden-foto.jpg`, tenue: true, tCifras: "La plataforma", linea: "software", lineas: ["software", "content"],
+    titulo: "Howden Track: los seguros colectivos en una sola plataforma",
+    corto: "Formularios, solicitudes y nóminas en una sola plataforma",
+    desc: "Howden Track es la plataforma a medida que Cóndor desarrolló para Howden Chile: lee formularios de incorporación, ordena las solicitudes de los asegurados y compara las nóminas de cada mes.",
+    metricas: [["3", "módulos en una plataforma"], ["9", "tipos de alerta al revisar un formulario"], ["7", "tipos de diferencia entre nóminas"]],
+    periodo: "Plataforma desarrollada entre mayo y julio de 2026. Las pantallas de esta página usan datos de ejemplo.",
+    resumen: "Howden es una corredora de seguros. En los seguros colectivos, cada empresa asegurada envía formularios de incorporación, solicitudes de sus trabajadores y una nómina que cambia todos los meses. Howden Track reúne esas tres tareas en un mismo lugar.",
+    antes: ["Formularios en PDF revisados uno por uno", "Solicitudes repartidas entre correos y planillas", "Nóminas comparadas manualmente cada mes"],
+    hicimos: [
+      { linea: "software", t: "Lectura de formularios", d: "La plataforma lee formularios digitales y manuscritos, extrae los datos y avisa si falta una firma, un RUT o una fecha. El resultado se exporta a Excel.", img: `${C}/howden-formularios.jpg`, tipo: "web", dom: "Howden Track" },
+      { linea: "software", t: "Bandeja de solicitudes", d: "El asegurado ingresa su consulta o siniestro en un formulario web. El equipo la recibe con responsable, estado y prioridad.", img: `${C}/howden-tickets.jpg`, tipo: "web", dom: "Howden Track" },
+      { linea: "software", t: "Comparación de nóminas", d: "Compara la nómina del mes con la anterior y muestra incorporaciones, bajas no informadas, cobros duplicados y cambios de prima. Una persona aprueba, rechaza o escala cada diferencia.", img: `${C}/howden-nominas.jpg`, tipo: "web", dom: "Howden Track" },
+      { linea: "software", t: "Asistente de IA", d: "Track responde preguntas sobre formularios, solicitudes y nóminas en el mismo panel, y pide confirmación antes de hacer un cambio.", img: `${C}/howden.jpg`, tipo: "web", dom: "Howden Track" },
+    ],
+    cierre: "Tres tareas de la operación diaria, con sus datos y sus responsables en un mismo sistema.",
+    numeros: [["3", "roles con permisos propios"], ["4", "estados para seguir cada solicitud"], ["2", "formatos para exportar"], ["1", "asistente de IA integrado"]],
+  },
 ];
 
 /* Trabajos sin métricas medidas: se muestran como trabajo entregado. */
