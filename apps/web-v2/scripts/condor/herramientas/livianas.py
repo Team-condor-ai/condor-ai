@@ -4,7 +4,7 @@
 import glob, os
 from PIL import Image
 P = "public/condor/one/"
-for f in glob.glob(P + "blog/*.jpg") + glob.glob(P + "casos/*.jpg") + glob.glob(P + "sites/*.jpg"):
+for f in glob.glob(P + "blog/*.jpg") + glob.glob(P + "casos/*.jpg") + glob.glob(P + "sites/*.jpg") + glob.glob(P + "img/ads/*.jpg") + glob.glob(P + "img/lumina/*.jpg") + glob.glob(P + "app/*.jpg") + glob.glob(P + "linea/*.jpg"):
     if "-largo" in f: continue
     im = Image.open(f).convert("RGB")
     for w in (800, 1600):

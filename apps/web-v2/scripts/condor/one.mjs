@@ -9,7 +9,8 @@ import { esc } from "./plantilla.mjs";
 
 const publico = (f) => new URL("../../public/" + f, import.meta.url);
 const ver = (f) => createHash("sha1").update(readFileSync(publico(f))).digest("hex").slice(0, 8);
-const V = { css: ver("condor/one/one.css"), v3: ver("condor/one/v3.css"), js: ver("condor/one/one.js"), v3js: ver("condor/one/v3.js") };
+const V = { css: ver("condor/one/one.css"), v3: ver("condor/one/v3.css"), js: ver("condor/one/one.js"), v3js: ver("condor/one/v3.js"), lin: ver("condor/one/lineas.js") }
+export const LINEAS_JS = `\n<script src="/condor/one/lineas.js?v=${V.lin}" defer></script>`
 export const R = "/condor/one";
 
 import { I, ic, svg, SOLUCIONES, FISICAS, ruta, barra, VB } from "./barra.mjs";
@@ -137,8 +138,8 @@ const DESCARGA = `<dialog class="dl" id="descarga" aria-labelledby="dl-t"><form 
 const SENAL = '<svg viewBox="0 0 66 14" aria-hidden="true"><g fill="currentColor"><rect x="0" y="8" width="3" height="5" rx="1"/><rect x="4.7" y="5.6" width="3" height="7.4" rx="1"/><rect x="9.4" y="3" width="3" height="10" rx="1"/><rect x="14.1" y="0.4" width="3" height="12.6" rx="1"/><path d="M29.5 2.7c2.3 0 4.4.9 6 2.4l1.2-1.3A10.4 10.4 0 0 0 29.5 1c-2.8 0-5.3 1.1-7.2 2.8l1.2 1.3a8.6 8.6 0 0 1 6-2.4Zm0 4c1.2 0 2.3.5 3.2 1.2l1.2-1.3a6.5 6.5 0 0 0-8.8 0l1.2 1.3c.9-.7 2-1.2 3.2-1.2Zm0 3.7-2 2 2 .6 2-.6-2-2Z"/><rect x="43" y="1" width="19" height="11.5" rx="3.6" fill="none" stroke="currentColor" stroke-opacity=".45"/><rect x="44.7" y="2.7" width="15.6" height="8.1" rx="2.1"/><path d="M63.5 5v3.6c.8-.3 1.3-1 1.3-1.800s-.5-1.5-1.3-1.800Z" opacity=".5"/></g></svg>';
 const barraE = (cls = "") => `<div class="st ${cls}"><b>9:41</b>${SENAL}</div>`;
 export const iph = (dentro, cls = "", attr = "") => `<div class="iph ${cls}"${attr}><i></i><i></i><i></i><i></i><div class="iph-m"><div class="iph-p">${dentro}<span class="dyn"></span></div></div></div>`;
-export const app = (n, alt = "", cls = "") => iph(`<img class="full" src="${R}/app/iphone-${n}.jpg" alt="${esc(alt)}" loading="lazy">`, cls);
-export const ipad = (n, alt = "", cls = "", id = "") => `<div class="ipa ${cls}"${id ? ` id="${id}"` : ""}><div class="ipa-m"><img src="${R}/app/ipad-${n}.jpg" alt="${esc(alt)}" loading="lazy"></div></div>`;
+export const app = (n, alt = "", cls = "") => iph(`<img class="full" ${fuente(`${R}/app/iphone-${n}.jpg`, "290px")} alt="${esc(alt)}" loading="lazy">`, cls);
+export const ipad = (n, alt = "", cls = "", id = "") => `<div class="ipa ${cls}"${id ? ` id="${id}"` : ""}><div class="ipa-m"><img ${fuente(`${R}/app/ipad-${n}.jpg`, "(max-width:900px) 94vw, 700px")} alt="${esc(alt)}" loading="lazy"></div></div>`;
 const AV = { Howden: ["/condor/clientes/howden.png", "#fff"], Neisstech: ["/condor/clientes/neisstech-iso.svg", "#fff"], Tecnobox: ["/condor/clientes/tecnobox.png", "#fff"], Lumina: [`${R}/sites/lumina-iso.svg`, "#fff"] };
 const av = (c) => `<i class="av"><img src="${AV[c][0]}" alt=""></i>`;
 const tr = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
@@ -148,9 +149,9 @@ const tabs = (cls = "") => `<div class="tb-i ${cls}">${T.casa}${T.lupa}${T.nuevo
 export const reel = (r) => `<div class="rl">${r.t === "vid" ? `<video src="${r.src}" poster="${r.poster}" muted loop playsinline preload="none" data-auto></video>` : `<img src="${r.src}" alt="Video vertical de ${r.cuenta}" loading="lazy">`}${barraE("cl")}<div class="rl-d">${T.cora}${T.com}${T.env}${T.mas}</div><div class="rl-b">${av(r.cuenta)}<b>${r.cuenta.toLowerCase()}</b><em>Seguir</em></div>${tabs("os")}</div>`;
 export const telReels = (cls = "", lista = REELS) => iph(reel(lista[0]), cls);
 /* Historia patrocinada */
-export const historia = (src, cuenta, cls = "") => iph(`<div class="hs"><img src="${src}" alt="Anuncio de ${cuenta} en historias" loading="lazy">${barraE("cl")}<div class="hs-p"><b></b></div><div class="hs-c">${av(cuenta)}<span><b>${cuenta.toLowerCase()}</b>Publicidad</span></div><div class="hs-b"><span>Más información</span></div></div>`, cls);
+export const historia = (src, cuenta, cls = "") => iph(`<div class="hs"><img ${fuente(src, "300px")} alt="Anuncio de ${cuenta} en historias" loading="lazy">${barraE("cl")}<div class="hs-p"><b></b></div><div class="hs-c">${av(cuenta)}<span><b>${cuenta.toLowerCase()}</b>Publicidad</span></div><div class="hs-b"><span>Más información</span></div></div>`, cls);
 /* Publicación en el inicio de Instagram */
-const post = (src, cuenta, texto, ad) => `<div class="po"><div class="po-c">${av(cuenta)}<span><b>${cuenta.toLowerCase()}</b>${ad ? "Publicidad" : ""}</span>${T.mas}</div><img src="${src}" alt="Publicación de ${cuenta}" loading="lazy">${ad ? '<div class="po-cta">Más información<i>›</i></div>' : ""}<div class="po-i">${T.cora}${T.com}${T.env}${T.guarda}</div><p><b>${cuenta.toLowerCase()}</b> ${texto}</p></div>`;
+const post = (src, cuenta, texto, ad) => `<div class="po"><div class="po-c">${av(cuenta)}<span><b>${cuenta.toLowerCase()}</b>${ad ? "Publicidad" : ""}</span>${T.mas}</div><img ${fuente(src, "290px")} alt="Publicación de ${cuenta}" loading="lazy">${ad ? '<div class="po-cta">Más información<i>›</i></div>' : ""}<div class="po-i">${T.cora}${T.com}${T.env}${T.guarda}</div><p><b>${cuenta.toLowerCase()}</b> ${texto}</p></div>`;
 const cabIG = `<div class="ig-h"><img src="${R}/marcas/ig-letras.svg" alt="Instagram">${T.cora}${T.env}</div>`;
 export const telPost = (cls = "", { src = `${R}/img/lumina/c1-01.jpg`, cuenta = "Lumina", texto = "Tus cámaras graban todo. Ahora también avisan.", ad = false } = {}) => iph(`<div class="ig">${barraE()}${cabIG}${post(src, cuenta, texto, ad)}${tabs()}</div>`, cls);
 export const telFeed = (cls = "") => telPost(cls, { src: `${R}/img/ads/tecnobox-E1-v2.jpg`, cuenta: "Tecnobox", texto: "Basta de lo mismo de siempre.", ad: true });
@@ -158,9 +159,9 @@ export const telImg = (src, alt, cls = "") => historia(src, /tecnobox/.test(src)
 /* Celular del escenario de Cóndor One: reel y, encima, el inicio con anuncios que baja */
 export const telEscena = () => iph(`<div id="reels-main">${reel(REELS[1])}</div><div class="ig" id="feed" style="opacity:0">${barraE()}${cabIG}<div class="ig-s"><div id="pista-feed">${FEED.map((f) => post(f.src, f.q, "", true)).join("")}</div></div>${tabs()}</div>`, "", ' id="tel-main"');
 export const navegador = (lista, id = "") => `<div class="web" data-rota${id ? ` id="${id}"` : ""}><div class="cromo"><i></i><i></i><i></i><span><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><em style="font-style:normal">${lista[0].dom}</em></span></div><div class="vista">${lista.map((w, i) => `<img class="${i ? "" : "on"}" ${fuente(webImg(w, false), "(max-width:900px) 92vw, 700px")} data-url="${w.dom}" alt="Sitio de ${esc(w.n)}"${i ? ' loading="lazy"' : ' fetchpriority="high"'}>`).join("")}<div class="dots">${lista.map((_, i) => `<b${i ? "" : ' class="on"'}></b>`).join("")}</div></div></div>`;
-export const marco = (clave, lista, pie) => `<div><div class="ipa"><div class="ipa-m marco" data-marco="${clave}">${lista.map(([s, a], i) => `<img${i ? "" : ' class="on"'} src="${s}" alt="${esc(a)}" loading="lazy">`).join("")}</div></div><div class="pie-cap"><span>${pie}</span><div class="dots" data-dots="${clave}">${lista.map((_, i) => `<b${i ? "" : ' class="on"'}></b>`).join("")}</div></div></div>`;
+export const marco = (clave, lista, pie) => `<div><div class="ipa"><div class="ipa-m marco" data-marco="${clave}">${lista.map(([s, a], i) => `<img${i ? "" : ' class="on"'} ${fuente(s, "(max-width:900px) 94vw, 900px")} alt="${esc(a)}" loading="lazy">`).join("")}</div></div><div class="pie-cap"><span>${pie}</span><div class="dots" data-dots="${clave}">${lista.map((_, i) => `<b${i ? "" : ' class="on"'}></b>`).join("")}</div></div></div>`;
 export const cab = (eti, titulo, bajada = "") => `<div class="eti ap">${eti}</div><h2 class="ap">${titulo}</h2>${bajada ? `<p class="bajada ap">${bajada}</p>` : ""}`;
-export const cinta = (cls, lista, tipo) => `<div class="cinta ${cls}">${lista.map((s) => `<div class="${tipo}"><img src="${s}" alt="" loading="lazy"></div>`).join("")}</div>`;
+export const cinta = (cls, lista, tipo) => `<div class="cinta ${cls}">${lista.map((s) => `<div class="${tipo}"><img ${fuente(s, "300px")} alt="" loading="lazy"></div>`).join("")}</div>`;
 export const cintaWebs = (lista) => `<div class="cinta c">${lista.map((w) => `<a class="pw" href="${w.url}" target="_blank" rel="noopener"><img ${fuente(webImg(w, false), "(max-width:700px) 80vw, 480px")} alt="Sitio de ${esc(w.n)}" loading="lazy"><span>${esc(w.n)}</span></a>`).join("")}</div>`;
 const chipMarca = (m) => !m.logo ? "" : m.texto
   ? `<span class="mc"><img src="${m.logo}" alt="" style="height:${Math.round(m.alto * 0.8)}px" loading="lazy"><b>${esc(m.n)}</b></span>`

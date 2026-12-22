@@ -21,7 +21,7 @@ export const mosaico = () => `<div class="mosaico" aria-hidden="true"><div class
 export const cab2 = (titulo, bajada = "", eti = "") => `<div class="cab2"><div>${eti ? `<div class="eti ap">${eti}</div>` : ""}<h2 class="ap">${titulo}</h2></div>${bajada ? `<p class="bajada ap">${bajada}</p>` : ""}</div>`;
 
 export const fin = ({ titulo = "Agenda una reunión", texto = "Cuéntanos qué necesita tu empresa y te decimos cómo lo haríamos.", msg = "Hola, quiero conversar sobre mi empresa con Cóndor.", clave = "one" } = {}) => `<section class="fin"><div class="env"><div class="fin-c p-${clave} ap">
-  <img class="fin-f" src="${R}/casos/santiago-cierre.jpg" alt="" loading="lazy">
+  <img class="fin-f" ${fuente(`${R}/casos/santiago-amanecer.jpg`)} alt="" loading="lazy">
   <div class="fin-t"><h2>${titulo}</h2><p>${texto}</p>
   <div class="acciones"><a class="btn blanco" href="/agendar/">Agendar ${flecha}</a><a class="btn wa b" href="${wsp(msg)}" target="_blank" rel="noopener">${WSP_B}WhatsApp</a></div></div>
 </div></div></section>`;
@@ -50,7 +50,7 @@ const EXTRA = { servers: ["nas", "switch"], computers: ["laptop", "headset"], of
 const equipoF = (k) => `<img class="hw hw-${k}" src="${eqi(k)}" alt="">${EXTRA[k].map((x) => `<img class="hx hx-${x}" src="${eqi(x)}" alt="">`).join("")}`;
 /* Equipos y accesorios que se arman, instalan o entregan */
 const EQUIPOS = { rack1u: "Servidores", laptop: "Notebooks", computers: "Computadores", nas: "Almacenamiento", keyboard: "Teclados", mouse: "Mouse", headset: "Audífonos", webcam: "Cámaras", switch: "Equipos de red", dock: "Conexiones y adaptadores", office: "Salas de reuniones", servers: "Racks" };
-export const equipos = (l = ["rack1u", "laptop", "nas", "switch", "keyboard", "mouse", "headset", "webcam"]) => `<div class="eqs">${l.map((k) => `<div class="eq ap"><img src="${eqi(k)}" alt="${EQUIPOS[k]}" loading="lazy"><b>${EQUIPOS[k]}</b></div>`).join("")}</div>`;
+export const equipos = (l = ["rack1u", "laptop", "nas", "switch", "keyboard", "mouse", "headset", "webcam"]) => `<div class="eqs">${l.map((k) => `<div class="eq ap"><img ${fuente(`${R}/linea/eq-${k}.jpg`, "(max-width:640px) 46vw, 320px")} alt="${EQUIPOS[k]}" loading="lazy"><b>${EQUIPOS[k]}</b></div>`).join("")}</div>`;
 export const visual = {
   sites: () => navegador([WEBS[0], WEBS[2], WEBS[3], WEBS[1]]),
   content: () => `${telPost("a")}${telReels("b", [REELS[1]])}`,
@@ -72,11 +72,11 @@ const TITULOS = {
   computers: ["Computadores para empresas", "Equipos configurados y listos para usar."],
   office: ["Tecnología para oficinas", "Redes, WiFi, salas de reuniones y equipamiento."],
 };
-const baldosa = (clave, ancho, grande = "") => { const s = LINEAS.find((x) => x.clave === clave); const [t, d] = TITULOS[clave];
-  const txt = `${cabBt(clave, "Cóndor " + s.nombre)}<h3>${t}</h3><p>${d}</p>`;
-  return `<a class="bt lam p-${clave} ${ancho} ${grande} ap" href="${ruta(clave)}">${grande ? `<div class="bt-l">${txt}</div>` : txt}<div class="bt-v">${visual[clave]()}</div></a>`; };
+/* Tarjeta de línea: foto completa y el texto encima. En One la foto va a todo el ancho. */
+const baldosa = (clave, ancho) => { const s = LINEAS.find((x) => x.clave === clave); const [t, d] = TITULOS[clave];
+  return `<a class="bt bt-f p-${clave} ${ancho} ap" href="${ruta(clave)}"><img class="bt-i" ${fuente(`${R}/linea/${clave}-tarjeta.jpg`, ancho === "w7" ? "(max-width:1100px) 94vw, 760px" : "(max-width:1100px) 94vw, 540px")} alt="" loading="lazy">${cabBt(clave, "Cóndor " + s.nombre)}<h3>${t}</h3><p>${d}</p></a>`; };
 export const bento = () => `<div class="bento">
-  <a class="bt lam p-one w12 grande ap" href="/soluciones/one/"><div class="bt-l">${cabBt("one", "Cóndor One").replace(flecha, "")}<h3>Un sistema, todas tus áreas.</h3><p>Página web, contenido, publicidad y atención de clientes, juntos y a mejor precio que por separado.</p><span class="btn blanco">Conocer Cóndor One ${flecha}</span></div><div class="bt-v">${visual.one()}</div></a>
+  <a class="bt bt-f bt-one p-one w12 ap" href="/soluciones/one/"><img class="bt-i" ${fuente(`${R}/linea/one-foto.jpg`, "(max-width:1100px) 180vw, 1300px")} alt="" loading="lazy">${cabBt("one", "Cóndor One").replace(flecha, "")}<h3>Un sistema, todas tus áreas.</h3><p>Página web, contenido, publicidad y atención de clientes, juntos y a mejor precio que por separado.</p><span class="btn blanco">Conocer Cóndor One ${flecha}</span></a>
   ${baldosa("sites", "w7")}${baldosa("content", "w5")}${baldosa("ads", "w5")}${baldosa("track", "w7")}${baldosa("arm", "w7")}${baldosa("software", "w5")}
 </div>`;
 
@@ -218,10 +218,9 @@ export function contacto() {
   </aside>
 </div></section>
 <section class="fin"><div class="env"><div class="fin-c p-one ap">
-  <img class="fin-f" src="${R}/casos/santiago-cierre.jpg" alt="Vista en 3D de Santiago oriente" loading="lazy">
+  <img class="fin-f" ${fuente(`${R}/casos/santiago-amanecer.jpg`)} alt="Santiago y la cordillera al amanecer" loading="lazy">
   <div class="fin-t"><h2>Oficina en Las Condes, Santiago</h2><p>Reuniones presenciales o por videollamada.</p>
   <div class="acciones"><a class="btn blanco" href="/agendar/">Agendar reunión ${flecha}</a></div></div>
-  <small class="fin-at">© OpenStreetMap, OpenMapTiles, OpenFreeMap</small>
 </div></div></section>`;
   return doc({ titulo: "Contacto en Santiago de Chile: WhatsApp y correo | Cóndor AI", desc: `Cuéntanos el desafío de tu empresa. Escríbenos por el formulario, por WhatsApp al ${WSP_VISIBLE} o a ${CORREO}. Oficina en Las Condes, Santiago.`, ruta: "/contacto/", cuerpo, actual: "contacto", scripts: '\n<script src="/condor/one/contacto.js" defer></script>' });
 }

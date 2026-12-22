@@ -2,18 +2,21 @@
 import { SITIO } from "./datos.mjs";
 import { esc } from "./plantilla.mjs";
 import { svg, ic, SOLUCIONES, FISICAS, LINEAS, ruta, logoProd } from "./barra.mjs";
-import { fuente, waLista, waChat, doc, R, X, OK, WEBS, webImg, REELS, VERTICALES, CARRUSELES, telReels, telEscena, app, ipad, navegador, marco, cab, cinta } from "./one.mjs";
+import { fuente, LINEAS_JS, waLista, waChat, doc, R, X, OK, WEBS, webImg, REELS, VERTICALES, CARRUSELES, telReels, telEscena, app, ipad, navegador, marco, cab, cinta } from "./one.mjs";
 import { flecha, cab2, fin, bento, bentoF, equipos, crea, visual, editor } from "./inicio.mjs";
 import { CASOS } from "./casos.mjs";
+import { contexto, demostracion, tira, recibes, comparar, trabajo, medir, preguntas } from "./lineas.mjs";
 import { ARTICULOS } from "./articulos.mjs";
 
 const S = (k) => (k === "one" ? { clave: "one", nombre: "One" } : LINEAS.find((x) => x.clave === k));
-const hero = (k, { h1, bajada, cta2 }) => `<section class="ph lam p-${k}"><div class="env">
+/* Cada línea abre con una foto a todo el ancho. En las digitales, las pantallas muestran trabajo real. */
+const ALT = { one: "Monitor, teléfono y tablet con la página web, el contenido y el ARM", sites: "Página web de Neisstech en un monitor", content: "Publicación de Lumina en un teléfono", ads: "Anuncios de Tecnobox y Neisstech en dos teléfonos", track: "Conversación atendida por WhatsApp en un teléfono", arm: "Cóndor ARM en una tablet", software: "Sistema interno frente a una bodega", servers: "Servidores instalados en un rack", computers: "Estación de trabajo en una oficina", office: "Sala de reuniones equipada" };
+const hero = (k, { h1, bajada, cta2 }) => `<section class="ph ph-f p-${k}"><img class="ph-i" ${fuente(`${R}/linea/${k}-foto.jpg`)} alt="${ALT[k]}" fetchpriority="high"><div class="env">
   <div class="ph-t"><div class="migas"><a href="/">Inicio</a><span>/</span><a href="/soluciones/">Soluciones</a><span>/</span><span>${S(k).nombre}</span></div>
     <div class="ph-n"><img src="${logoProd(k)}" alt="" width="56" height="56">Cóndor ${S(k).nombre}</div>
     <h1>${h1}</h1><p class="bajada">${bajada}</p>
     <div class="acciones"><a class="btn blanco" href="/agendar/">Agendar una reunión ${flecha}</a><a class="btn vidrio" href="${cta2[0]}">${cta2[1]}</a></div></div>
-  <div class="ph-v">${visual[k]()}</div>
+  
 </div></section>`;
 const lista = (k, titulo, texto, items) => `<section class="sec p-${k}" id="incluye"><div class="env lista">
   <div class="lista-f"><h2 class="ap">${titulo}</h2><p class="bajada ap">${texto}</p><div class="acciones ap"><a class="btn suave" href="/condor/pdf/brochure-condor-${k}.pdf" data-doc="Brochure Cóndor ${S(k).nombre}">${svg("descarga")}Descargar brochure</a></div></div>
@@ -23,7 +26,7 @@ export const casoAncho = (slug) => { const c = CASOS.find((x) => x.slug === slug
 const otras = (k) => `<section class="sec pega"><div class="env"><div class="cab2"><h2 class="ap">${k === "one" ? "Los servicios de Cóndor One" : "Otras soluciones"}</h2></div>
   <div class="otras">${[...(k === "one" || FISICAS.some((f) => f.clave === k) ? [] : [{ clave: "one", nombre: "One", corto: "Página web, contenido, publicidad y CRM en un solo servicio." }]), ...(FISICAS.some((f) => f.clave === k) ? FISICAS : SOLUCIONES).filter((s) => s.clave !== k)].map((s) => `<a class="ot ap" href="${ruta(s.clave)}"><img src="${logoProd(s.clave)}" alt="" width="64" height="64"><b>Cóndor ${s.nombre}</b><p>${s.corto}</p>${flecha}</a>`).join("")}</div></div></section>`;
 export const chat = (lineas, titulo = "Agente de IA") => `<div class="ch"><div class="ch-c"><img src="${R}/marcas/wa.svg" alt=""><b>${titulo}</b><small>en línea</small></div><div class="ch-b">${lineas.map(([q, t], i) => `<p class="${q}" style="--i:${i}">${t}</p>`).join("")}</div></div>`;
-const pagina = (k, { titulo, desc, cuerpo, faq = [] }) => doc({ titulo, desc, ruta: ruta(k), cuerpo, clara: true, actual: "soluciones", jsonld: JSON.stringify([{ "@context": "https://schema.org", "@type": "Service", name: "Cóndor " + S(k).nombre, description: desc, url: SITIO + ruta(k), serviceType: S(k).corto || "Marketing y ventas", image: SITIO + logoProd(k), provider: { "@id": SITIO + "/#empresa" }, areaServed: ["CL", "PE", "CO", "MX", "AR", "US", "GB"] }, ...(faq.length ? [{ "@context": "https://schema.org", "@type": "FAQPage", mainEntity: faq.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) }] : []), { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [["Inicio", "/"], ["Soluciones", "/soluciones/"], ["Cóndor " + S(k).nombre, ruta(k)]].map(([n, u], i) => ({ "@type": "ListItem", position: i + 1, name: n, item: SITIO + u })) }]) });
+const pagina = (k, { titulo, desc, cuerpo, faq = [] }) => doc({ titulo, desc, ruta: ruta(k), cuerpo, clara: true, actual: "soluciones", clase: "linea", scripts: LINEAS_JS, jsonld: JSON.stringify([{ "@context": "https://schema.org", "@type": "Service", name: "Cóndor " + S(k).nombre, description: desc, url: SITIO + ruta(k), serviceType: S(k).corto || "Marketing y ventas", image: SITIO + logoProd(k), provider: { "@id": SITIO + "/#empresa" }, areaServed: ["CL", "PE", "CO", "MX", "AR", "US", "GB"] }, ...(faq.length ? [{ "@context": "https://schema.org", "@type": "FAQPage", mainEntity: faq.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) }] : []), { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [["Inicio", "/"], ["Soluciones", "/soluciones/"], ["Cóndor " + S(k).nombre, ruta(k)]].map(([n, u], i) => ({ "@type": "ListItem", position: i + 1, name: n, item: SITIO + u })) }]) });
 /* Guías del blog que resuelven dudas de cada servicio: enlaces internos útiles para quien compra. */
 const GUIAS = { one: ["whatsapp-business-o-crm", "anuncios-en-meta-mensajes-o-ventas"], sites: ["cuanto-cuesta-una-pagina-web-en-chile", "que-preparar-antes-de-hacer-tu-web", "que-pasa-si-dejas-de-pagar-tu-web"], ads: ["anuncios-en-meta-mensajes-o-ventas", "tienda-abierta-no-es-tienda-que-vende"], track: ["primer-mensaje-respuesta", "te-escribieron-anoche", "whatsapp-business-o-crm"], arm: ["planilla-de-clientes-se-queda-corta", "whatsapp-business-o-crm"], software: ["medula-el-cerebro-de-tu-empresa", "planilla-de-clientes-se-queda-corta"] };
 const guias = (k) => { const l = (GUIAS[k] || []).map((s) => ARTICULOS.find((a) => a.slug === s)).filter(Boolean); return l.length ? `<div class="guias ap"><b>Guías relacionadas</b>${l.map((a) => `<a href="/blog/${a.slug}/">${esc(a.titulo)}</a>`).join("")}</div>` : ""; };
@@ -75,96 +78,41 @@ export const EXPLICA = {
     para: ["Empresas con procesos que hoy dependen de planillas", "Equipos que repiten la misma información en varios sistemas", "Empresas que necesitan una herramienta que no existe en el mercado"],
     pasos: [["Levantamiento", "Estudiamos el proceso y definimos qué debe hacer el software."], ["Diseño", "Preparamos un prototipo para que lo pruebes y lo corrijas."], ["Desarrollo", "Construimos por etapas, con avances que puedes revisar."], ["Entrega y soporte", "Lo publicamos, capacitamos a tu equipo y damos soporte."]] },
 };
-const consiste = (k) => { const e = EXPLICA[k]; return `<section class="sec" id="que-es"><div class="env qe p-${k}"><div><h2 class="ap">¿En qué consiste?</h2>${e.que.map((t) => `<p class="ap">${t}</p>`).join("")}</div><div class="qe-p ap"><h3>Para quién es</h3><ul class="ok">${e.para.map((t) => `<li>${t}</li>`).join("")}</ul></div></div></section>`; };
+/* Entrada editorial: la primera idea en grande, el detalle y para quién es debajo, en la misma columna. */
+const consiste = (k) => { const e = EXPLICA[k], [lead, ...resto] = e.que; return `<section class="sec lee p-${k}" id="que-es"><div class="env g12"><h2 class="ap">¿En qué consiste?</h2><div class="lee-c"><p class="lee-g ap">${lead}</p><div class="lee-d">${resto.map((t) => `<p class="ap">${t}</p>`).join("")}<div class="ap"><h3>Para quién es</h3><ul>${e.para.map((x) => `<li>${x}</li>`).join("")}</ul></div></div></div></div></section>`; };
 const pasosDe = (k) => `<section class="sec"><div class="env p-${k}"><div class="cab2"><h2 class="ap">Cómo trabajamos</h2></div><ol class="ps">${EXPLICA[k].pasos.map(([t, d]) => `<li class="ap"><h3>${t}</h3><p>${d}</p></li>`).join("")}</ol></div></section>`;
 
-const FAQ1 = [["¿Tengo que contratar los cuatro servicios?", "No. Puedes contratar solo los que necesitas y agregar los demás más adelante."], ["¿Puedo mantener mi página o mi CRM actual?", "Sí. Revisamos lo que ya tienes y definimos contigo si conviene conectarlo o reemplazarlo."], ["¿Con quién me comunico?", "Con un responsable asignado a tu empresa, por WhatsApp, correo o reunión."]];
 /* ══ Cóndor One ══ */
+/* Un cliente, de principio a fin. Cada etapa: qué hace la persona, qué hacemos nosotros y qué queda anotado. */
+const CAMINO = [
+  ["content", "Ve una publicación", "Conoce a tu empresa por un reel, un carrusel o una historia.", "Creamos el contenido y lo publicamos según un calendario que apruebas cada mes.", "La red social y la publicación que lo trajo."],
+  ["ads", "Ve un anuncio", "Días después le aparece una oferta concreta en Instagram, Facebook o Google.", "Definimos el público, diseñamos los anuncios y ajustamos la inversión cada semana.", "La campaña, el anuncio y el costo del contacto."],
+  ["sites", "Entra a tu página", "Revisa qué haces, mira tus trabajos y encuentra cómo contactarte.", "Diseñamos la página, la mantenemos en línea y hacemos los cambios que pides.", "El servicio que consultó y el formulario que completó."],
+  ["track", "Escribe por WhatsApp", "Pregunta un domingo en la noche y recibe respuesta en el momento.", "Un agente de inteligencia artificial responde, pide los datos necesarios y agenda la reunión.", "La conversación completa, sus datos y la hora de la reunión."],
+  ["arm", "Compra", "Tu vendedor llega a la reunión sabiendo qué necesita esa persona.", "Dejamos el sistema configurado y capacitamos a tu equipo para usarlo.", "La cotización, el resultado y de dónde vino la venta."],
+];
+const camino = () => `<section class="cam" id="recorrido"><div class="env">
+  <div class="g12 cam-h"><h2 class="ap">El recorrido de un cliente</h2><p class="lee-g ap">Una persona rara vez compra la primera vez que te ve. Cóndor One la acompaña en cada etapa.</p></div>
+  <div class="cam-g"><div class="cam-v" aria-hidden="true"><div>${CAMINO.map(([k], i) => `<img class="p-${k}${i ? "" : " on"}" ${fuente(`${R}/linea/${k}-tarjeta.jpg`, "(max-width:1000px) 1px, 700px")} alt="" loading="lazy">`).join("")}</div></div>
+  <ol class="cam-l">${CAMINO.map(([k, t, d, h, r], i) => `<li class="p-${k}${i ? "" : " on"}"><img class="p-${k}" ${fuente(`${R}/linea/${k}-tarjeta.jpg`, "(max-width:1000px) 92vw, 1px")} alt="" loading="lazy"><h3>${t}</h3><p class="cam-d">${d}</p><dl><div><dt>Qué hacemos</dt><dd>${h}</dd></div><div><dt>Qué queda registrado</dt><dd>${r}</dd></div></dl>${k === "arm" ? "" : `<a class="cam-a" href="${ruta(k)}"><img src="${logoProd(k)}" alt="" width="34" height="34">Cóndor ${S(k).nombre} ${flecha}</a>`}</li>`).join("")}</ol></div>
+  <div class="cam-f ap"><p>Con ese resultado decidimos el contenido, los anuncios y los cambios de la página del mes siguiente.</p></div>
+</div></section>`;
 export function one() {
-  const fases = [
-    { n: "01", v: "Sitio web", s: SOLUCIONES[0], verbo: "Páginas web para empresas", pts: ["Diseño y desarrollo", "Hosting y soporte", "Hasta 4 ajustes por semana"] },
-    { n: "02", v: "Redes sociales", s: SOLUCIONES[1], verbo: "Contenido para redes sociales", pts: ["Reels, carruseles, posts e historias", "Calendario mensual", "Diseño, edición y publicación"] },
-    { n: "03", v: "Publicidad", s: SOLUCIONES[2], verbo: "Publicidad en Meta y Google", pts: ["Estrategia y anuncios", "Campañas en Instagram, Facebook y Google", "Informe mensual de resultados"] },
-    { n: "04", v: "Ventas", s: SOLUCIONES[3], verbo: "Atención y seguimiento por WhatsApp", pts: ["Mensajes en un solo lugar", "Agente que responde y agenda", "Seguimiento de cada cliente"] },
-  ];
-  const panel = (f) => `<div class="eti">${f.n} · ${f.v}</div><div class="grande">${f.s.nombre}</div><div class="verbo">${f.verbo}</div><ul>${f.pts.map((p) => `<li>${p}</li>`).join("")}</ul><a class="enlace" href="${ruta(f.s.clave)}">Ver Cóndor ${f.s.nombre} →</a>`;
   const cuerpo = `
-${hero("one", { h1: "Un sistema, todas tus áreas.", bajada: "Página web, contenido, publicidad y CRM en un solo servicio.", cta2: ["#que-es", "Conocer el servicio"] })}
+${hero("one", { h1: "Un sistema, todas tus áreas.", bajada: "Página web, contenido, publicidad y CRM en un solo servicio.", cta2: ["#recorrido", "Ver cómo funciona"] })}
 ${consiste("one")}
-<section class="intro-sis" id="une"><div class="env">
-  ${cab("Cóndor One", 'Los cuatro servicios')}
-</div></section>
-
-<section class="esc" id="sistema" aria-label="Los cuatro servicios de Cóndor One">
-  <div class="esc-in" id="esc-in">
-    <div class="sol-ov" id="sol-ov"><div><div class="eti">Cóndor One</div><h2>Los cuatro servicios</h2></div></div>
-    <div class="esc-izq">${fases.map((f) => `<div class="panel">${panel(f)}</div>`).join("")}</div>
-    <div class="esc-der">
-      ${navegador(WEBS.slice(0, 4), "web-main")}
-      ${telEscena()}
-      ${ipad("04-negocio", "Un negocio en el ARM", "", "tablet")}
-    </div>
-    <div class="nav-esc" aria-hidden="true"><span id="nn">01</span><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i></div>
-  </div>
-</section>
-<section class="esc-movil"><div class="env">
-  ${cab("Cóndor One", 'Los cuatro servicios')}
-  ${fases.map((f, i) => `<div class="em-fase"><div class="panel">${panel(f)}</div><div class="em-vis">${[
-    `<img src="${R}/sites/neisstech.jpg" alt="" loading="lazy">`,
-    `<img src="${R}/img/ads/neisstech-hovmand-e1-gimnasio_9x16.jpg" alt="" loading="lazy" class="v">`,
-    `<img src="${R}/img/ads/tecnobox-E1-v2.jpg" alt="" loading="lazy" class="v">`,
-    `<img src="${R}/app/ipad-04-negocio.jpg" alt="" loading="lazy">`][i]}</div></div>`).join("")}
-</div></section>
-
-<section class="arm oscuro" id="arm"><div class="env">
-  ${cab("Cómo se conecta", 'Todos tus clientes en un solo lugar', "Las personas que llegan desde la página web, las redes y los anuncios quedan registradas en el CRM. Un agente de IA las atiende y las asigna a tu equipo.")}
-  <div class="flujo ap">
-    <svg class="fl-svg" viewBox="0 0 1000 400" preserveAspectRatio="none" aria-hidden="true">
-      <g fill="none" stroke="#5b8bff" stroke-width="2" stroke-dasharray="6 8" opacity=".7"><path d="M262 200 L 372 200"/><path d="M628 200 C 690 200, 690 56, 738 56"/><path d="M628 200 L 738 200"/><path d="M628 200 C 690 200, 690 344, 738 344"/></g>
-      <g fill="#fff"><circle r="5"><animateMotion dur="2.6s" repeatCount="indefinite" path="M262 200 L 372 200"/></circle><circle r="5"><animateMotion dur="2.6s" begin="1.3s" repeatCount="indefinite" path="M262 200 L 372 200"/></circle><circle r="5"><animateMotion dur="2.6s" begin=".4s" repeatCount="indefinite" path="M628 200 C 690 200, 690 56, 738 56"/></circle><circle r="5"><animateMotion dur="2.6s" begin=".9s" repeatCount="indefinite" path="M628 200 L 738 200"/></circle><circle r="5"><animateMotion dur="2.6s" begin="1.6s" repeatCount="indefinite" path="M628 200 C 690 200, 690 344, 738 344"/></circle></g>
-    </svg>
-    <div class="fl-ent"><span class="mono">Entra</span><b>Interesados</b><small>de la web, las redes y los anuncios</small></div>
-    <div class="fl-ag"><div class="pulso">${svg("bot")}</div><b>Agente de IA</b><div class="verbos"><span>Recibe</span><span>Reparte</span><span>Analiza</span></div></div>
-    <div class="fl-areas">
-      <div class="area"><i></i><div><b>Creativa</b><small>contenido y anuncios</small></div></div>
-      <div class="area"><i></i><div><b>Organizacional</b><small>quién hace qué</small></div></div>
-      <div class="area"><i></i><div><b>Ventas</b><small>seguimiento y cierre</small></div></div>
-    </div>
-    <div class="fl-vuelta">Los resultados de ventas se usan para mejorar la página, el contenido y los anuncios</div>
-  </div>
-  <div class="arm-g2">
-    <div class="arm-pts">
-      <div class="pt ap"><b>Origen de cada venta</b><span>Qué publicación, qué anuncio y qué página.</span></div>
-      <div class="pt ap"><b>Responsable asignado</b><span>Cada interesado tiene un responsable y una próxima acción.</span></div>
-      <div class="pt ap"><b>Cotizaciones</b><span>Del primer mensaje a la propuesta, en el mismo lugar.</span></div>
-    </div>
-    <div class="ap">${marco("arm", [[`${R}/app/ipad-03-pipeline.jpg`, "Pipeline del ARM"], [`${R}/app/ipad-04-negocio.jpg`, "Un negocio en el ARM"], [`${R}/app/ipad-05-cotizacion.jpg`, "Cotización en el ARM"]], "Capturas reales del ARM que hoy usa el equipo comercial de Neisstech.")}</div>
-  </div>
-</div></section>
-
-<section class="versus" id="versus"><div class="env">
-  ${cab("Comparación", 'Diferencias con contratar por separado')}
-  <div class="vs">
-    <div class="lado trad"><h3>Varios proveedores</h3><ul>
-      <li>${X}Un proveedor para cada servicio</li>
-      <li>${X}Información repartida en distintos sistemas</li>
-      <li>${X}Informes separados, difíciles de comparar</li>
-      <li>${X}Consultas sin seguimiento</li></ul></div>
-    <div class="lado one"><h3>Cóndor One</h3><ul>
-      <li>${OK}Un solo equipo para los cuatro servicios</li>
-      <li>${OK}Toda la información en un solo CRM</li>
-      <li>${OK}Un informe con consultas y ventas</li>
-      <li>${OK}Seguimiento de cada cliente hasta la venta</li></ul></div>
-  </div>
-</div></section>
-
-${pasosDe("one")}
+${contexto("one")}
+${camino()}
+${tira("one")}
+${recibes("one")}
+${comparar("one")}
+${trabajo("one")}
+${medir("one")}
 ${casoAncho("neisstech")}
-<section class="sec pega"><div class="env"><div class="inv"><h2 class="ap">Cómo se cotiza</h2><div class="inv-l">${[["Qué necesitas", "Sites, Content, Ads y Track, o las piezas que te falten."], ["Cuánto necesitas", "Canales, volumen de contenido y número de campañas."], ["Cómo vendes hoy", "El tamaño de tu equipo comercial y tu proceso actual."]].map(([t, d]) => `<div class="ap"><b>${t}</b><p>${d}</p></div>`).join("")}</div></div></div></section>
-${faqHtml(FAQ1, "one")}
-${otras("one")}
+<section class="sec pega"><div class="env g12"><h2 class="ap">Cómo se cotiza</h2><ul class="filas">${[["Qué necesitas", "Sites, Content, Ads y Track, o las piezas que te falten."], ["Cuánto necesitas", "Canales, volumen de contenido y número de campañas."], ["Cómo vendes hoy", "El tamaño de tu equipo comercial y tu proceso actual."]].map(([t, d]) => `<li class="ap"><h3>${t}</h3><p>${d}</p></li>`).join("")}</ul></div></section>
+${faqHtml(preguntas("one"), "one")}
 ${fin({ titulo: "Cotiza Cóndor One", msg: "Hola, quiero conversar sobre Cóndor One." })}`;
-  return pagina("one", { titulo: "Cóndor One: página web, contenido, anuncios y CRM en un servicio", desc: "Cóndor One une tu sitio web, contenido, anuncios y seguimiento comercial con un mismo equipo. Una propuesta y un solo equipo a cargo.", cuerpo, faq: FAQ1 });
+  return pagina("one", { titulo: "Cóndor One: página web, contenido, anuncios y CRM en un servicio", desc: "Cóndor One une tu sitio web, contenido, anuncios y seguimiento comercial con un mismo equipo. Una propuesta y un solo equipo a cargo.", cuerpo, faq: preguntas("one") });
 }
 
 /* ══ Índice ══ */
@@ -196,65 +144,93 @@ const PAG = {
     ["office", "Tecnología para oficinas", "Redes, WiFi, salas de reuniones y equipamiento, con instalación incluida.", "Redes, WiFi y salas de reuniones para oficinas | Cóndor Office", "Equipamos oficinas en Chile con redes, WiFi, pantallas, salas de reuniones y puestos de trabajo. Evaluación, instalación y soporte en un solo servicio."],
   ].map(([k, h1, bajada, titulo, desc]) => [k, () => ({ titulo, desc, cuerpo: `${hero(k, { h1, bajada, cta2: ["#que-es", "Conocer el servicio"] })}
 ${consiste(k)}
+${contexto(k)}
+${demostracion(k)}
 <section class="sec pega"><div class="env">${cab2("Equipos")}${equipos({ servers: ["rack1u", "servers", "nas", "switch"], computers: ["computers", "laptop", "keyboard", "mouse", "headset", "webcam", "dock", "nas"], office: ["office", "switch", "webcam", "headset"] }[k])}</div></section>
-<div class="sec-gris">${lista(k, "Qué incluye", "Desde la evaluación hasta el soporte.", INCLUYE[k])}</div>
-${pasosDe(k)}` })])),
+${recibes(k)}
+${comparar(k)}
+${trabajo(k)}
+${medir(k)}` })])),
   sites: () => ({
     titulo: "Diseño de páginas web para empresas en Chile | Cóndor Sites", desc: "Diseñamos, publicamos y mantenemos la web de tu empresa. Con hosting, soporte y hasta 4 ajustes por semana. Mira sitios reales en línea.",
     cuerpo: `${hero("sites", { h1: "Páginas web para empresas", bajada: "Diseño, desarrollo, hosting y soporte en un solo servicio.", cta2: ["#que-es", "Conocer el servicio"] })}
 ${consiste("sites")}
+${contexto("sites")}
+${demostracion("sites")}
 <section class="sec" id="sitios"><div class="env">
   <div class="cab2"><h2 class="ap">Sitios en línea</h2><p class="bajada ap">Pasa el mouse para recorrerlos o haz clic para visitarlos.</p></div>
   <div class="casos-web">${WEBS.slice(0, 7).map((w, i) => `<a class="caso-web ap${i === 0 ? " grande" : ""}" href="${w.url}" target="_blank" rel="noopener"><div class="web"><div class="cromo"><i></i><i></i><i></i><span>${w.dom}</span></div><div class="vista"><img class="on${w.largo ? " largo" : ""}" src="${webImg(w)}" alt="Sitio web de ${esc(w.n)}" loading="lazy"></div></div><div class="txt"><div><b>${esc(w.n)}</b><small>${esc(w.tipo)}</small></div><span class="ir">Visitar</span></div></a>`).join("")}</div>
 </div></section>
-<div class="sec-gris">${lista("sites", "Qué incluye", "Todo lo que necesitas para tener tu página web funcionando.", INCLUYE.sites)}</div>
-${pasosDe("sites")}
+${recibes("sites")}
+${comparar("sites")}
+${tira("sites")}
+${trabajo("sites")}
+${medir("sites")}
 ${casoAncho("neisstech")}` }),
 
   content: () => ({
     titulo: "Contenido para redes sociales: reels, carruseles y posts | Cóndor", desc: "Producimos la parrilla completa del mes con la voz de tu marca: reels editados, carruseles, posts e historias. La apruebas antes de que salga. Mira piezas reales.",
     cuerpo: `${hero("content", { h1: "Contenido para redes sociales", bajada: "Reels, carruseles, posts e historias. Creamos y publicamos el contenido de tu empresa todos los meses.", cta2: ["#que-es", "Conocer el servicio"] })}
 ${consiste("content")}
+${contexto("content")}
+${demostracion("content")}
+${tira("content")}
 <section class="sec cintas" id="piezas"><div class="env"><div class="cab2"><h2 class="ap">Trabajos recientes</h2><p class="bajada ap">Neisstech, Tecnobox, Howden y Lumina.</p></div></div>
   ${cinta("a", VERTICALES, "p9")}${cinta("b", CARRUSELES, "p45")}</section>
 <section class="sec pega p-content"><div class="env duo"><div class="duo-v lam p-content">${telReels("", [REELS[1]])}</div><div><h2 class="ap">Videos para Instagram y TikTok</h2><p class="bajada ap">Escribimos el guion, dirigimos la grabación y editamos el video. Este es uno que hicimos para Howden.</p>
   <ul class="ok ap"><li>Guion y dirección</li><li>Edición con subtítulos y gráficos</li><li>Portada y formato para cada red</li></ul></div></div></section>
-<div class="sec-gris">${lista("content", "Qué incluye", "Todo lo necesario para mantener activas las redes de tu empresa.", INCLUYE.content)}</div>
-${pasosDe("content")}` }),
+${recibes("content")}
+${comparar("content")}
+${trabajo("content")}
+${medir("content")}` }),
 
   ads: () => ({
     titulo: "Agencia de Meta Ads y Google Ads que mide ventas | Cóndor Ads", desc: "Estrategia, creativos y campañas en Meta y Google optimizadas cada semana. Cada mes sabes cuánto invertiste, cuántos interesados llegaron y cuánto costó cada uno.",
     cuerpo: `${hero("ads", { h1: "Publicidad en Meta y Google", bajada: "Creamos y administramos tus campañas en Instagram, Facebook y Google. Cada mes recibes un informe con la inversión y los resultados.", cta2: ["#que-es", "Conocer el servicio"] })}
 ${consiste("ads")}
+${contexto("ads")}
+${demostracion("ads")}
+${tira("ads")}
 <section class="sec cintas"><div class="env"><div class="cab2"><h2 class="ap">Creativos recientes</h2><p class="bajada ap">Cada pieza se diseña para su ubicación: historias, reels y feed.</p></div></div>${cinta("a", VERTICALES.slice(0, 6), "p9")}</section>
 ${casoAncho("neisstech")}
-<div class="sec-gris">${lista("ads", "Qué incluye", "Todo lo necesario para administrar tu publicidad.", INCLUYE.ads)}</div>
-${pasosDe("ads")}` }),
+${recibes("ads")}
+${comparar("ads")}
+${trabajo("ads")}
+${medir("ads")}` }),
 
   track: () => ({
     titulo: "Atención por WhatsApp con inteligencia artificial | Cóndor Track", desc: "Un agente de inteligencia artificial responde los mensajes de WhatsApp, Instagram y Facebook de tu empresa, agenda reuniones y hace seguimiento a cada cliente.",
     cuerpo: `${hero("track", { h1: "Atención y seguimiento por WhatsApp", bajada: "Un agente de inteligencia artificial responde a tus clientes, agenda reuniones y hace seguimiento, a cualquier hora.", cta2: ["#que-es", "Conocer el servicio"] })}
 ${consiste("track")}
-<section class="sec p-track" id="como"><div class="env"><div class="cab2"><h2 class="ap">Cómo funciona</h2><p class="bajada ap">Ejemplo de una consulta recibida fuera de horario.</p></div>
-  <div class="tk3">${[["1", "El cliente escribe", "Desde WhatsApp, Instagram, Facebook o tu página web.", waChat("", "Tu empresa", [["yo", "Hola, ¿hacen instalaciones en Rancagua?"]])], ["2", "El agente responde y agenda", "Contesta, pide los datos necesarios y propone una hora.", waChat("", "Tu empresa")], ["3", "Tu equipo da seguimiento", "Cada conversación queda con su estado y su responsable.", waLista("")]].map(([n, t, d, v]) => `<div class="ap"><div class="tk3-v lam p-track">${v}</div><h3>${t}</h3><p>${d}</p></div>`).join("")}</div></div></section>
-<div class="sec-gris">${lista("track", "Qué incluye", "Todo lo necesario para atender y dar seguimiento a tus clientes.", INCLUYE.track)}</div>
-${pasosDe("track")}
+${contexto("track")}
+${demostracion("track")}
+${tira("track")}
+${recibes("track")}
+${comparar("track")}
+${trabajo("track")}
+${medir("track")}
 ${casoAncho("delta-force")}` }),
 
   arm: () => ({
     titulo: "CRM con inteligencia artificial para ventas en Chile | Cóndor ARM", desc: "Un CRM con un agente de IA que responde al instante, agenda y sigue a cada interesado hasta la venta. En la web, iPhone y iPad. Conoce Cóndor ARM.",
     cuerpo: `${hero("arm", { h1: "CRM con inteligencia artificial", bajada: "Clientes, negocios, agenda y cotizaciones en una sola aplicación, para web, iPhone y iPad.", cta2: ["#que-es", "Conocer el servicio"] })}
 ${consiste("arm")}
-<section class="sec p-arm" id="como"><div class="env"><div class="cab2"><h2 class="ap">Así es la aplicación</h2><p class="bajada ap">Pantallas reales, con datos de ejemplo.</p></div><div class="ap arm-g">${marco("arm-p", [[`${R}/app/ipad-03-pipeline.jpg`, "Negocios por etapa"], [`${R}/app/ipad-04-negocio.jpg`, "Ficha del negocio"], [`${R}/app/ipad-05-cotizacion.jpg`, "Cotización"], [`${R}/app/ipad-02-calendario.jpg`, "Calendario"], [`${R}/app/ipad-06-contactos.jpg`, "Contactos"]], "Negocios, ficha del cliente, cotizaciones, calendario y contactos.")}</div></div></section>
+${contexto("arm")}
+${demostracion("arm")}
+${tira("arm")}
 <section class="sec pega p-arm"><div class="env duo inv"><div><h2 class="ap">Disponible en iPhone, iPad y web</h2><p class="bajada ap">La misma información en todos los dispositivos, para actualizar un negocio o enviar una cotización desde cualquier lugar.</p></div><div class="duo-v lam p-arm dos">${app("03-pipeline", "Pipeline en iPhone")}${app("05-cotizacion", "Cotización en iPhone")}</div></div></section>
-<div class="sec-gris">${lista("arm", "Qué incluye", "Todo lo necesario para atender y dar seguimiento a tus clientes.", INCLUYE.arm)}</div>
-${pasosDe("arm")}
+${recibes("arm")}
+${comparar("arm")}
+${trabajo("arm")}
+${medir("arm")}
 ${casoAncho("neisstech")}` }),
 
   software: () => ({
     titulo: "Desarrollo de software a medida en Chile: apps y cotizadores | Cóndor", desc: "Apps, cotizadores y plataformas a la medida de tu operación, conectadas a lo que ya usas. Conoce el ARM, los cotizadores en 3D de Neisstech y otros proyectos reales.",
     cuerpo: `${hero("software", { h1: "Desarrollo de software a medida", bajada: "Aplicaciones, cotizadores y plataformas para tu empresa, conectados a los sistemas que ya usas.", cta2: ["#que-es", "Conocer el servicio"] })}
 ${consiste("software")}
+${contexto("software")}
+${demostracion("software")}
 <section class="sec" id="proyectos"><div class="env">
   <div class="cab2"><h2 class="ap">Proyectos</h2></div>
   <div class="pys">
@@ -267,13 +243,18 @@ ${consiste("software")}
     </div>
   </div>
 </div></section>
-<div class="sec-gris">${lista("software", "Qué desarrollamos", "Cada proyecto comienza por entender el proceso.", INCLUYE.software)}</div>
-${pasosDe("software")}` }),
+${recibes("software")}
+${comparar("software")}
+${tira("software")}
+${trabajo("software")}
+${medir("software")}` }),
 };
 
+/* Preguntas propias del sitio que el brochure no trae. */
+const MAS = { sites: [2], content: [2], ads: [1, 2], track: [0, 1], arm: [1, 2], servers: [2], computers: [0], office: [2] };
 const CIERRES = { servers: "Cotiza tu servidor", computers: "Cotiza tus computadores", office: "Cotiza la tecnología de tu oficina", sites: "Cotiza tu página web", content: "Cotiza el contenido de tus redes", ads: "Cotiza tu publicidad", track: "Cotiza la atención por WhatsApp", arm: "Cotiza tu CRM", software: "Cotiza tu software" };
 export function solucion(k) {
-  const p = PAG[k](), titulo = CIERRES[k], faq = FAQS[k];
+  const p = PAG[k](), titulo = CIERRES[k], faq = preguntas(k, (MAS[k] || []).map((i) => FAQS[k][i]));
   return pagina(k, { titulo: p.titulo, desc: p.desc, faq, cuerpo: `${p.cuerpo}\n${faqHtml(faq, k)}\n${otras(k)}\n${fin({ titulo, clave: k, msg: `Hola, me interesa Cóndor ${S(k).nombre}.` })}` });
 }
 export const RUTAS_SOLUCIONES = ["/soluciones/", "/soluciones/one/", ...LINEAS.map((s) => ruta(s.clave))];
