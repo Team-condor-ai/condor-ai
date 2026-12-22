@@ -42,6 +42,7 @@ import { EQUIPO_CONDOR } from "./staff/tipos";
 import { Leads } from "./staff/Leads";
 import { Equipo } from "./staff/Equipo";
 import { Biblioteca } from "./staff/Biblioteca";
+import { AvisoCerebro } from "./staff/cerebro/AvisoCerebro";
 import { Cursos } from "./staff/cursos/Cursos";
 import { CURSOS_EN_PAUSA } from "./staff/cursos/pausa";
 import { Dashboard } from "./staff/Dashboard";
@@ -174,6 +175,7 @@ function Marco({
           >
             {Ico.menu()}
           </button>
+          {buscador && <AvisoCerebro />}
           {children}
         </div>
       </main>

@@ -46,3 +46,19 @@
 .cb-tip small { font-size: 11px; color: rgba(230, 236, 255, .5); margin-top: 3px; }
 @media (max-width: 640px) { .cb-mapa { height: 70vh; border-radius: 20px; } .cb-leyenda { right: 14px; bottom: 62px; } .cb-zoom { grid-auto-flow: column; right: 14px; } }
 @media (prefers-reduced-motion: reduce) { .cb-zoom button, .cb-leyenda button { transition: none; } }
+
+/* Aviso fijo: tu Claude todavía no usa el cerebro (aparece en todo el portal del equipo hasta la primera consulta) */
+.cb-aviso { display: flex; align-items: center; gap: 14px; margin: 14px 36px 0; padding: 14px 18px; border-radius: var(--cp-r-2, 14px); background: #FFF6E5; border: 1px solid #F2C46D; color: #4A3200; }
+.cb-aviso-ico { flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: #F2A900; color: #2A1B00; font: 700 15px/1 var(--cp-texto); }
+.cb-aviso-txt { flex: 1; min-width: 0; font-size: 13.5px; line-height: 1.5; }
+.cb-aviso-txt strong { font-weight: 600; }
+.cb-aviso .btn { flex: none; text-decoration: none; white-space: nowrap; }
+@media (max-width: 720px) { .cb-aviso { margin: 10px 14px 0; flex-wrap: wrap; } .cb-aviso .btn { width: 100%; text-align: center; } }
+/* Estado del equipo en el panel Conectar */
+.cb-equipo { margin-top: 14px; padding: 12px 14px; border: 1px solid var(--borde); border-radius: var(--cp-r-2, 14px); background: var(--gris-bg); }
+.cb-equipo ul { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 4px; }
+.cb-equipo li { display: flex; justify-content: space-between; gap: 12px; font-size: 13px; }
+.cb-equipo li em { font-style: normal; color: var(--texto-3); }
+.cb-equipo li.ok em { color: #137A4B; }
+.cb-equipo li.a-medias em { color: #9A6A00; }
+.cb-equipo li.falta em { color: #B3261E; }

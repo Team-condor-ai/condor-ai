@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { sb, FUNCIONES, SUPABASE_ANON } from "../../lib/supabase";
 import { Ico } from "../../disenio/iconos";
 import { Cajon } from "../../disenio/Dialogos";
 import { useConfirmacion } from "../../disenio/Confirmacion";
 import { Mapa } from "./Mapa";
+import { pedirEstadoCerebro } from "./estadoCerebro";
 import { type Borrador, type NotaCompleta, type NotaFila, type Resultado, CARPETAS, COLS, TIPOS, revisar } from "./tipos";
 
 const hace = (f: string) => new Date(f).toLocaleDateString("es-CL", { day: "numeric", month: "short", year: "numeric" });
@@ -22,7 +24,8 @@ export function Cerebro() {
   const [res, setRes] = useState<Resultado[] | null>(null);
   const [abierta, setAbierta] = useState<NotaCompleta | null>(null);
   const [editando, setEditando] = useState<NotaCompleta | "nueva" | null>(null);
-  const [conectar, setConectar] = useState(false);
+  const [params, setParams] = useSearchParams();
+  const [conectar, setConectar] = useState(() => params.get("conectar") === "1");
   const [aviso, setAviso] = useState("");
   const [enlaces, setEnlaces] = useState<[string, string][]>([]);
   const [vista, setVista] = useState<"mapa" | "lista">(() => (localStorage.getItem("cerebro:vista") === "lista" ? "lista" : "mapa"));
@@ -147,7 +150,7 @@ export function Cerebro() {
         <Editor nota={editando === "nueva" ? null : editando} onCerrar={() => setEditando(null)}
           onGuardado={(msg) => { setEditando(null); setAbierta(null); setAviso(msg); void cargar(); }} />
       )}
-      {conectar && <Conectar onCerrar={() => setConectar(false)} />}
+      {conectar && <Conectar onCerrar={() => { setConectar(false); if (params.has("conectar")) { const p = new URLSearchParams(params); p.delete("conectar"); setParams(p, { replace: true }); } }} />}
     </>
   );
 }
@@ -239,7 +242,9 @@ function Conectar({ onCerrar }: { onCerrar: () => void }) {
     return j;
   }, []);
 
+  const [equipo, setEquipo] = useState<{ email: string; nombre: string; tiene: boolean; ultimo_uso: string | null }[] | null>(null);
   useEffect(() => { llamar("GET").then(setEstado).catch((e) => setError(String(e.message ?? e))); }, [llamar]);
+  useEffect(() => { pedirEstadoCerebro(true).then((j) => setEquipo((j as { equipo: NonNullable<typeof equipo> }).equipo)).catch(() => { /* el estado del equipo es un extra */ }); }, [token]);
 
   async function generar() {
     if (estado?.tiene && !(await confirmar("Generar un token nuevo", "El token anterior deja de servir en el acto: tendrás que reconectar tu Claude con el nuevo.", "Generar"))) return;
@@ -268,6 +273,22 @@ function Conectar({ onCerrar }: { onCerrar: () => void }) {
         <button type="button" className="btn" onClick={() => void copiar(comando, "c")}>{copiado === "c" ? "Copiado" : "Copiar comando"}</button>
       </>}
       {error && <p className="error" role="alert">{error}</p>}
+      {equipo && (() => {
+        const listos = equipo.filter((p) => p.ultimo_uso).length;
+        return (
+          <div className="cb-equipo">
+            <p className="rotulo-mini"><strong>{listos} de {equipo.length}</strong> del equipo ya usan el cerebro desde su Claude.</p>
+            <ul>
+              {equipo.map((p) => (
+                <li key={p.email} className={p.ultimo_uso ? "ok" : p.tiene ? "a-medias" : "falta"}>
+                  <span>{p.nombre}</span>
+                  <em>{p.ultimo_uso ? `conectado · último uso ${hace(p.ultimo_uso)}` : p.tiene ? "tiene token, aún no lo usa" : "sin conectar"}</em>
+                </li>
+              ))}
+            </ul>
+          </div>
+        );
+      })()}
       <p className="rotulo-mini" style={{ marginTop: 14 }}><strong>Skills del equipo.</strong> Con tu Claude ya conectado, instala todas las skills en tu PC (necesita Node; toma tu token solo y guarda un respaldo si ya tenías alguna igual):</p>
       <pre className="cb-cuerpo">{instSkills}</pre>
       <button type="button" className="btn" onClick={() => void copiar(instSkills, "s")}>{copiado === "s" ? "Copiado" : "Copiar (PowerShell)"}</button>{" "}

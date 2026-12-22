@@ -6,6 +6,7 @@
 // sola vez (se guarda su hash); si se pierde, se rota.
 //
 // GET  -> { tiene: boolean, creado_en, ultimo_uso }   (nunca devuelve el token)
+// GET ?equipo=1 -> { equipo: [{ email, nombre, tiene, ultimo_uso }] }  quién del equipo ya conectó su Claude (sin tokens)
 // POST -> genera uno nuevo, anula el anterior y lo devuelve esta única vez
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
@@ -31,6 +32,16 @@ Deno.serve(async (req) => {
   const { data: admin } = await sb.from("admins").select("email").eq("email", user.email).maybeSingle();
   if (!admin) return json({ error: "solo el equipo" }, 403);
 
+  if (req.method === "GET" && new URL(req.url).searchParams.get("equipo") === "1") {
+    const [{ data: admins }, { data: toks }] = await Promise.all([
+      sb.from("admins").select("email, nombre").order("nombre"),
+      sb.from("cerebro_tokens").select("email, creado_en, ultimo_uso"),
+    ]);
+    const por = new Map((toks ?? []).map((x: { email: string; creado_en: string; ultimo_uso: string | null }) => [x.email, x]));
+    return json({ equipo: (admins ?? []).map((a: { email: string; nombre: string | null }) => {
+      const k = por.get(a.email); return { email: a.email, nombre: a.nombre ?? a.email.split("@")[0], tiene: !!k, ultimo_uso: k?.ultimo_uso ?? null };
+    }) });
+  }
   if (req.method === "GET") {
     const { data } = await sb.from("cerebro_tokens").select("creado_en, ultimo_uso").eq("email", user.email).maybeSingle();
     return json({ tiene: !!data, creado_en: data?.creado_en ?? null, ultimo_uso: data?.ultimo_uso ?? null });
