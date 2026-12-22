@@ -23,7 +23,9 @@ export default defineConfig(({ command, mode }) => {
   // 404.html y acceso/index.html salen de ella). En `vite dev` NO se agrega: Vite inyecta scripts en
   // línea para recargar en caliente y la CSP los bloquearía.
   // Por qué cada excepción:
+  //   'wasm-unsafe-eval'  → los PDF (cotizaciones y comprobantes) usan WebAssembly. No permite eval().
   //   connect-src https:  → el inicio del cliente comprueba si SU sitio responde (cualquier dominio).
+  //   connect-src data:   → la librería de los PDF lee con fetch() su WebAssembly incrustado.
   //   img-src https:      → fotos y logos guardados como URL de otros sitios.
   //   media-src/worker blob: → hls.js arma el video de los cursos con MediaSource y un worker.
   //   frame-src           → videos de cursos en YouTube, Vimeo o Loom.
@@ -31,12 +33,12 @@ export default defineConfig(({ command, mode }) => {
   const supabase = new URL(env.VITE_SUPABASE_URL?.trim() || 'https://rqpmtczyzjlpecurlekb.supabase.co')
   const cspPortal = [
     "default-src 'self'",
-    "script-src 'self'",
+    "script-src 'self' 'wasm-unsafe-eval'",
     "style-src 'self' 'unsafe-inline' https://api.fontshare.com https://fonts.googleapis.com",
     "font-src 'self' data: https://cdn.fontshare.com https://fonts.gstatic.com",
     "img-src 'self' data: blob: https:",
     `media-src 'self' blob: ${supabase.origin}`,
-    `connect-src 'self' https: wss://${supabase.host}`,
+    `connect-src 'self' data: https: wss://${supabase.host}`,
     'frame-src https://www.youtube.com https://www.youtube-nocookie.com https://player.vimeo.com https://www.loom.com',
     "worker-src 'self' blob:",
     "object-src 'none'",
