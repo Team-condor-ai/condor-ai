@@ -1,0 +1,7 @@
+{
+  "name": "condor-pruebas-rls",
+  "private": true,
+  "type": "module",
+  "scripts": { "test": "node --test --test-reporter=spec rls.test.mjs funciones.test.mjs" },
+  "devDependencies": { "@electric-sql/pglite": "0.3.16" }
+}
