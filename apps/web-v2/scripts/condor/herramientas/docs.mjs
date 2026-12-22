@@ -15,7 +15,7 @@ const CSS = `@import url("https://fonts.googleapis.com/css2?family=Inter:opsz,wg
 h1,h2,h3,h4{font-family:Inter,sans-serif;text-wrap:balance}
 .pg{padding:44px 56px 0}.cz{display:flex;justify-content:space-between;align-items:center;height:22px;font-size:11.5px;color:var(--g)}.cz img{height:17px}.cz b{color:#16171b;font-weight:600}
 .pn{position:absolute;left:56px;right:56px;bottom:34px;display:flex;justify-content:space-between;font-size:11.5px;line-height:16px;color:var(--g)}.pn b{color:#16171b;font-weight:600}
-.pg h2{font-weight:800;font-size:42px;line-height:44px;letter-spacing:-.042em;margin:52px 0 0;max-width:14em}.pg h2+.in{margin-top:14px}.in{font-size:15.5px;line-height:23px;color:var(--g);max-width:36em}
+.pg h2{font-weight:800;font-size:42px;line-height:44px;letter-spacing:-.042em;margin:52px 0 0;max-width:none}.pg h2+.in{margin-top:14px}.in{font-size:15.5px;line-height:23px;color:var(--g);max-width:36em}
 .fl{display:grid;grid-template-columns:158px 1fr;column-gap:24px;border-top:1px solid #16171b;padding-top:14px;margin-top:34px}.fl>h3{font-size:13.5px;line-height:20px;font-weight:700}
 .lead{font-size:25px;line-height:32px;letter-spacing:-.024em;font-weight:500;text-wrap:pretty}.tx p{color:#33353b;font-size:14.5px;line-height:22px}.tx p+p{margin-top:12px}
 .pr li{padding:9px 0;border-bottom:1px solid var(--ln);font-size:14.5px}.pr li:first-child{padding-top:0}.pr li:last-child{border:0}
