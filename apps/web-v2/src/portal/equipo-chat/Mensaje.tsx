@@ -124,8 +124,10 @@ export type AccionesMensaje = {
  * avatar por una línea curva (`.eq-cita-linea`), al estilo de Discord. Al hacer clic, la lista salta al
  * mensaje original y lo resalta un momento.
  */
-export function Mensaje({ m, persona, equipo, yo, vida, acciones, onIrACita, onAmpliar, resaltado }: {
+export function Mensaje({ m, seguido, persona, equipo, yo, vida, acciones, onIrACita, onAmpliar, resaltado }: {
   m: MensajeEquipo;
+  /** Sigue a otro mensaje del mismo autor: sin avatar ni cabecera (la hora sale al pasar el cursor). */
+  seguido?: boolean;
   persona?: Persona;
   equipo: Persona[];
   yo: string;
@@ -160,7 +162,7 @@ export function Mensaje({ m, persona, equipo, yo, vida, acciones, onIrACita, onA
 
   return (
     <div id={`eq-msg-${m.id}`}
-      className={`eq-msg${mio ? " mio" : ""}${m.pendiente ? " pendiente" : ""}${meMenciona ? " mencionado" : ""}${resaltado ? " resaltado" : ""}${m.responde_a ? " con-cita" : ""}`}>
+      className={`eq-msg${mio ? " mio" : ""}${m.pendiente ? " pendiente" : ""}${meMenciona ? " mencionado" : ""}${resaltado ? " resaltado" : ""}${m.responde_a ? " con-cita" : ""}${seguido ? " seguido" : ""}`}>
       {m.responde_a && (
         <button type="button" className="eq-cita" onClick={() => onIrACita(m.responde_a!)}
           title="Ir al mensaje original">
@@ -178,14 +180,16 @@ export function Mensaje({ m, persona, equipo, yo, vida, acciones, onIrACita, onA
         </button>
       )}
 
-      <Avatar email={m.autor_email} persona={persona} chico />
+      {seguido
+        ? <time className="eq-hora-lado" dateTime={m.creado_en} title={completa(m.creado_en)}>{m.pendiente ? "…" : hora(m.creado_en)}</time>
+        : <Avatar email={m.autor_email} persona={persona} chico />}
       <div className="eq-msg-cuerpo">
-        <div className="eq-msg-cab">
+        {!seguido && <div className="eq-msg-cab">
           <b>{persona?.completo ?? m.autor_email.split("@")[0]}</b>
           <span className="eq-cargo">{cargoDe(persona?.completo)}</span>
           <time dateTime={m.creado_en} title={completa(m.creado_en)}>{m.pendiente ? "Enviando…" : hora(m.creado_en)}</time>
           {m.editado_en && !eliminado && <small className="eq-editado" title={`Editado: ${completa(m.editado_en)}`}>editado</small>}
-        </div>
+        </div>}
         {eliminado ? <p className="eq-eliminado">Mensaje eliminado</p> : <>
           {m.previaLocal
             ? <button type="button" className="eq-foto" onClick={() => onAmpliar(m.previaLocal!)}><img src={m.previaLocal} alt={m.imagen_nombre ?? "Foto"} /></button>
