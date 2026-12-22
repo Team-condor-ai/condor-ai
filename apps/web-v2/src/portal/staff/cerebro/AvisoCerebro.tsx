@@ -28,7 +28,7 @@ export function AvisoCerebro() {
           ? " Sin esto trabaja sin las reglas, los errores y las skills compartidas, y lo que aprende no le llega a nadie más. Son dos minutos."
           : " Pega el comando en tu terminal y comprueba con «claude mcp list» que diga Connected. Este aviso se va solo cuando tu Claude haga su primera consulta."}</span>
       </div>
-      <Link className="btn solido" to="/acceso/biblioteca?tab=cerebro&conectar=1">{sinToken ? "Conectar ahora" : "Ver el comando"}</Link>
+      <Link className="btn solido" to="/acceso/cerebro?conectar=1">{sinToken ? "Conectar ahora" : "Ver el comando"}</Link>
     </div>
   );
 }

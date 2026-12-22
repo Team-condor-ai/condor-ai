@@ -5,7 +5,7 @@
 //   ... --solo=08-skills/ --solo="00-condor/Nota.md"                   (solo las rutas que empiecen así)
 //   CEREBRO_TOKEN=cc_... node scripts/importar-cerebro.mjs "<carpeta del vault>"
 //
-// El token sale del portal (Biblioteca → Cerebro → Conectar mi Claude). Se pasa por entorno,
+// El token sale del portal (Equipo → Cerebro → Conectar mi Claude). Se pasa por entorno,
 // nunca por argumento, para que no quede en el historial de la terminal.
 // Se puede repetir sin riesgo: sube por ruta (si ya existe, la actualiza y guarda la versión anterior).
 // No sube: 08-skills, _personal, _privado, .obsidian, .git, ni archivos sueltos de la raíz.
@@ -19,7 +19,7 @@ const solo = process.argv.filter((a) => a.startsWith("--solo=")).map((a) => a.sl
 const URL_FN = process.env.CEREBRO_URL || "https://rqpmtczyzjlpecurlekb.supabase.co/functions/v1/mcp-cerebro/importar";
 const TOKEN = process.env.CEREBRO_TOKEN;
 if (!raiz) { console.error("Uso: node importar-cerebro.mjs <carpeta del vault> [--seco]"); process.exit(1); }
-if (!seco && !TOKEN) { console.error("Falta CEREBRO_TOKEN (sácalo del portal: Biblioteca → Cerebro → Conectar mi Claude)."); process.exit(1); }
+if (!seco && !TOKEN) { console.error("Falta CEREBRO_TOKEN (sácalo del portal: Equipo → Cerebro → Conectar mi Claude)."); process.exit(1); }
 
 const CARPETAS = ["00-condor", "01-metodo-y-aprendizajes", "02-errores", "03-reglas-de-trabajo", "04-cerebros", "05-medula", "06-estudio-video", "08-skills", "09-clientes"];
 const SALTAR = ["06-estudio-video/01 Max y la marca/", "06-estudio-video/09 Referentes/Referencias de Max/"]; // lo que el .gitignore del vault también deja fuera

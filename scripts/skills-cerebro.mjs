@@ -38,7 +38,7 @@ function token() {
     if (!t) for (const p of Object.values(j.projects ?? {})) { t = rev(p?.mcpServers); if (t) break; }
     if (t) return t;
   } catch { /* sigue */ }
-  return fallo("No encontré tu token del cerebro.\nConecta tu Claude desde el portal (Biblioteca → Cerebro → Conectar mi Claude) o define CEREBRO_TOKEN.");
+  return fallo("No encontré tu token del cerebro.\nConecta tu Claude desde el portal (Equipo → Cerebro → Conectar mi Claude) o define CEREBRO_TOKEN.");
 }
 
 async function api(ruta, opciones = {}) {

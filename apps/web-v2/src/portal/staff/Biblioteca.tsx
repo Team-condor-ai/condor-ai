@@ -1,13 +1,11 @@
-import { useSearchParams } from "react-router-dom";
+import { Navigate, useSearchParams } from "react-router-dom";
 import { Ico } from "../disenio/iconos";
 import { Cursos } from "./cursos/Cursos";
 import { Explorador } from "./boveda/Explorador";
 import { Servicios } from "./Servicios";
-import { Cerebro } from "./cerebro/Cerebro";
 import { CURSOS_EN_PAUSA } from "./cursos/pausa";
 
 const TABS = [
-  { id: "cerebro", texto: "Cerebro", ico: "buscar" },
   { id: "cursos", texto: "Cursos", ico: "plan" },
   { id: "passwords", texto: "Passwords", ico: "candado" },
   { id: "archivos", texto: "Archivos", ico: "documentos" },
@@ -26,6 +24,8 @@ export function Biblioteca({ tabInicial = CURSOS_EN_PAUSA ? "passwords" : "curso
   const pedida = params.get("tab") as Tab | null;
   const tab: Tab = TABS_VISIBLES.some((t) => t.id === pedida) ? (pedida as Tab) : tabInicial;
   const ir = (t: Tab) => setParams(new URLSearchParams({ tab: t }));
+  // El Cerebro ya no es una pestaña de la Biblioteca: tiene su propia entrada en el grupo Equipo (enlaces y marcadores viejos siguen sirviendo).
+  if (params.get("tab") === "cerebro") return <Navigate to={`/acceso/cerebro${params.get("conectar") === "1" ? "?conectar=1" : ""}`} replace />;
 
   return (
     <>
@@ -40,7 +40,6 @@ export function Biblioteca({ tabInicial = CURSOS_EN_PAUSA ? "passwords" : "curso
             </button>
           ))}
         </div>
-        {tab === "cerebro" && <Cerebro />}
         {tab === "cursos" && !CURSOS_EN_PAUSA && <Cursos editable />}
         {tab === "passwords" && <Explorador key="claves" seccion="claves" />}
         {tab === "archivos" && <Explorador key="archivos" seccion="archivos" />}

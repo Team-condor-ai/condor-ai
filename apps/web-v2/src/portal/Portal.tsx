@@ -42,6 +42,7 @@ import { EQUIPO_CONDOR } from "./staff/tipos";
 import { Leads } from "./staff/Leads";
 import { Equipo } from "./staff/Equipo";
 import { Biblioteca } from "./staff/Biblioteca";
+import { Cerebro } from "./staff/cerebro/Cerebro";
 import { AvisoCerebro } from "./staff/cerebro/AvisoCerebro";
 import { Cursos } from "./staff/cursos/Cursos";
 import { CURSOS_EN_PAUSA } from "./staff/cursos/pausa";
@@ -93,6 +94,7 @@ const MENU_STAFF: Grupo[] = [
     entradas: [
       { a: "/acceso/organizacion/tablero", texto: "Tareas", icono: "tablero" },
       { a: "/acceso/organizacion/calendario", texto: "Calendario", icono: "reuniones" },
+      { a: "/acceso/cerebro", texto: "Cerebro", icono: "grafo" },
       { a: "/acceso/equipo", texto: "Personas", icono: "clientes" },
       { a: "/acceso/mi-cuenta", texto: "Mi cuenta", icono: "ajustes" },
     ] },
@@ -254,6 +256,10 @@ function PortalContenido() {
           <Route path="equipo" element={<Equipo />} />
           <Route path="mi-cuenta" element={<><div className="barra"><h1>Mi cuenta</h1></div><div className="cuerpo"><MiPerfil /><div className="bloque"><CambiarClave /></div></div></>} />
           <Route path="claves" element={<Biblioteca tabInicial="passwords" />} />
+          <Route path="cerebro" element={<>
+            <div className="barra"><div><p className="rotulo-mini">La memoria compartida del equipo</p><h1>Cerebro</h1></div></div>
+            <div className="cuerpo"><Cerebro /></div>
+          </>} />
           <Route path="biblioteca" element={<Biblioteca />} />
           <Route path="*" element={<Navigate to="/acceso/dashboard" replace />} />
         </Routes>
