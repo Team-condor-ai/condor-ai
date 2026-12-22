@@ -37,7 +37,7 @@ const TODOS = [
 </ul>
 <div class="caja"><p><strong>Un chequeo rápido.</strong> Revisa tus últimas diez consultas: ¿cuánto tardaste en responder la primera? ¿Cuántas quedaron sin un segundo mensaje? No necesitas un número exacto; necesitas saber si tu respuesta depende de tu horario.</p></div>
 <p>Esto es, en simple, lo que hace un CRM. No es una herramienta para empresas grandes: es una forma de que ninguna consulta dependa de la memoria de una sola persona.</p>
-${invita("Mira cómo quedaría en tu negocio", "Cuéntanos cómo llegan hoy tus clientes y armamos el recorrido contigo.", "/productos/crm/", "Conocer Cóndor CRM")}`,
+${invita("Mira cómo quedaría en tu negocio", "Cuéntanos cómo llegan hoy tus clientes y armamos el recorrido contigo.", "/soluciones/track/", "Conocer Cóndor Track")}`,
   },
   {
     slug: "web-profesional-2026",
@@ -70,7 +70,7 @@ ${invita("Mira cómo quedaría en tu negocio", "Cuéntanos cómo llegan hoy tus 
 <li><strong>Que esté al día.</strong> Una web con horarios viejos es peor que no tener web.</li>
 </ol>
 <div class="caja"><p><strong>Para pensar:</strong> si hoy alguien que no te conoce busca tu nombre, ¿qué encuentra? Hazlo tú ahora, desde el celular.</p></div>
-${invita("Que alguien se encargue de la web", "En Cóndor Sites diseñamos, publicamos y mantenemos tu sitio. Tú te preocupas de tu negocio.", "/productos/sites/", "Ver Cóndor Sites")}`,
+${invita("Que alguien se encargue de la web", "En Cóndor Sites diseñamos, publicamos y mantenemos tu sitio. Tú te preocupas de tu negocio.", "/soluciones/sites/", "Ver Cóndor Sites")}`,
   },
   {
     slug: "tienda-abierta-no-es-tienda-que-vende",
@@ -97,7 +97,7 @@ ${invita("Que alguien se encargue de la web", "En Cóndor Sites diseñamos, publ
 
 <div class="caja"><p><strong>Antes de lanzar, responde por escrito:</strong> (1) ¿cómo paga mi cliente?, (2) ¿de dónde sale mi stock real?, (3) ¿cómo van a llegar las primeras visitas?, (4) ¿quién revisa los números y cada cuánto?</p></div>
 <p>Si alguna respuesta es «no sé», no necesitas una tienda más bonita: necesitas resolver ese punto.</p>
-${invita("Una tienda con alguien detrás", "Cóndor Ecommerce incluye construcción, pagos, stock, reporte mensual y, si quieres, la gestión de tus anuncios.", "/productos/ecommerce/", "Ver Cóndor Ecommerce")}`,
+${invita("Una tienda con alguien detrás", "En Cóndor Sites diseñamos, publicamos y mantenemos tu tienda online. Y con Cóndor Ads le traemos compradores.", "/soluciones/sites/", "Ver Cóndor Sites")}`,
   },
   {
     slug: "whatsapp-business-o-crm",
@@ -174,7 +174,7 @@ ${invita("Conoce Medula", "Ve cómo funciona el cerebro de una empresa en su pro
 <p>Antes de contratar a quien te administra la web, vale la pena una pregunta incómoda: <strong>¿qué pasa si algún día dejo de pagar?</strong> Muchas empresas la descubren tarde. Nosotros preferimos decirlo antes.</p>
 
 <h2>Cómo funciona</h2>
-<p>En Cóndor Sites y Cóndor Ecommerce, <strong>nosotros administramos el hosting</strong>: es decir, el lugar donde vive tu sitio en internet. Eso es parte del servicio y de lo que pagas.</p>
+<p>En Cóndor Sites, <strong>nosotros administramos el hosting</strong>: es decir, el lugar donde vive tu sitio en internet. Eso es parte del servicio y de lo que pagas.</p>
 <p>Si el servicio se deja de pagar, <strong>el sitio se da de baja</strong>. Así de simple. No lo dejamos funcionando gratis indefinidamente, porque el hosting y su mantención tienen un costo real.</p>
 
 <h2>Lo que no pasa: que te quedes sin tu trabajo</h2>
@@ -222,7 +222,7 @@ ${invita("¿Quieres conocer las condiciones completas?", "Todo queda por escrito
 
 <h2>El error de casi todo negocio local</h2>
 <p>Reclamar la ficha, poner el nombre y el teléfono… y abandonarla. Es una tarea que parece de una vez, pero es <strong>un espacio que se cuida</strong>. La buena noticia: con poco esfuerzo constante ya haces más que muchos.</p>
-${invita("Que tu web esté a la altura de tu ficha", "Cuando alguien te encuentra en el mapa, lo siguiente es mirar tu sitio.", "/productos/sites/", "Ver Cóndor Sites")}`,
+${invita("Que tu web esté a la altura de tu ficha", "Cuando alguien te encuentra en el mapa, lo siguiente es mirar tu sitio.", "/soluciones/sites/", "Ver Cóndor Sites")}`,
   },
   {
     slug: "que-preparar-antes-de-hacer-tu-web",
@@ -287,7 +287,7 @@ ${invita("Llega con lo que tengas", "En la primera reunión vemos qué hay y qu�
 <p>Tiene cuatro cosas: usa su nombre y su rubro, responde en una frase lo que pidió, propone un paso y ofrece opciones concretas. No necesita más.</p>
 <div class="caja"><p><strong>Plantilla simple:</strong> (1) Saludo con su nombre. (2) Una frase que muestre que entendiste. (3) Una sola pregunta o propuesta. (4) Dos opciones de horario.</p></div>
 <p>Y si te escriben a las 11 de la noche, lo ideal es que esa primera respuesta salga igual, aunque tú estés durmiendo. Ahí es donde un sistema hace la diferencia.</p>
-${invita("Que la primera respuesta salga siempre", "Cóndor CRM responde al instante, agenda y sigue la conversación, de día o de noche.", "/productos/crm/", "Conocer Cóndor CRM")}`,
+${invita("Que la primera respuesta salga siempre", "Cóndor Track responde al instante, agenda y sigue la conversación, de día o de noche.", "/soluciones/track/", "Conocer Cóndor Track")}`,
   },
   {
     slug: "planilla-de-clientes-se-queda-corta",

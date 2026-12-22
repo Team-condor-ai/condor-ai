@@ -1,9 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://condorai.cl/</loc></url>
-  <url><loc>https://condorai.cl/productos/crm/</loc></url>
-  <url><loc>https://condorai.cl/productos/ecommerce/</loc></url>
-  <url><loc>https://condorai.cl/productos/sites/</loc></url>
+  <url><loc>https://condorai.cl/soluciones/</loc></url>
+  <url><loc>https://condorai.cl/soluciones/sites/</loc></url>
+  <url><loc>https://condorai.cl/soluciones/content/</loc></url>
+  <url><loc>https://condorai.cl/soluciones/ads/</loc></url>
+  <url><loc>https://condorai.cl/soluciones/track/</loc></url>
+  <url><loc>https://condorai.cl/soluciones/software/</loc></url>
   <url><loc>https://condorai.cl/equipo/</loc></url>
   <url><loc>https://condorai.cl/blog/</loc></url>
   <url><loc>https://condorai.cl/contacto/</loc></url>

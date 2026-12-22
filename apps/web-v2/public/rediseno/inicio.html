@@ -1,14 +1,14 @@
 <!DOCTYPE html>
-<html lang="es" class="sin-js">
+<html lang="es">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Cóndor AI — Web, tienda online y CRM para tu negocio</title>
-<meta name="description" content="Te escribieron. ¿Quién respondió? Creamos tu web, tu tienda online y el sistema que atiende, agenda y da seguimiento a cada cliente que llega.">
+<title>Cóndor One — Web, contenido, anuncios y ventas en un solo sistema | Cóndor AI</title>
+<meta name="description" content="Cóndor One une tu web, tu contenido, tus anuncios y tu seguimiento comercial con un mismo equipo. Cada interesado, seguido hasta la venta.">
 <meta name="theme-color" content="#ffffff">
 <link rel="canonical" href="https://condorai.cl/">
-<meta property="og:title" content="Cóndor AI — Web, tienda online y CRM para tu negocio">
-<meta property="og:description" content="Te escribieron. ¿Quién respondió? Creamos tu web, tu tienda online y el sistema que atiende, agenda y da seguimiento a cada cliente que llega.">
+<meta property="og:title" content="Cóndor One — Web, contenido, anuncios y ventas en un solo sistema | Cóndor AI">
+<meta property="og:description" content="Cóndor One une tu web, tu contenido, tus anuncios y tu seguimiento comercial con un mismo equipo. Cada interesado, seguido hasta la venta.">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="es_CL">
 <meta property="og:url" content="https://condorai.cl/">
@@ -19,179 +19,225 @@
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <link rel="preload" href="/condor/fuentes/InterDisplay-SemiBold.ttf" as="font" type="font/ttf" crossorigin>
 <link rel="preload" href="/condor/fuentes/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/condor/tokens.css?v=7fb74482">
-<link rel="stylesheet" href="/condor/estilo.css?v=d15b6126">
-<script>document.documentElement.classList.remove("sin-js")</script>
+<link rel="stylesheet" href="/condor/one/one.css?v=babb0c62">
+<script>document.documentElement.classList.add("js")</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"Cóndor AI","url":"https://condorai.cl","logo":"https://condorai.cl/condor/marca/condor-isotipo.svg","email":"contacto@condorai.cl","telephone":"+56 9 8898 9824","sameAs":["https://www.instagram.com/condor.ai/","https://www.tiktok.com/@condor_ai","https://www.linkedin.com/company/condorai-development/","https://www.facebook.com/p/Condor-ai-61589812719000/"]}</script>
 </head>
 <body>
 <a class="salto" href="#contenido">Saltar al contenido</a>
-<header class="nav-fijo">
-  <div class="nav acrilico denso">
-    <a class="marca" href="/" aria-label="Cóndor AI, inicio"><img src="/condor/marca/condor-logo-horizontal.svg" alt="condor.ai" width="112" height="24"></a>
-    <nav class="nav-links" aria-label="Principal"><a href="/productos/crm/">CRM</a><a href="/productos/ecommerce/">Ecommerce</a><a href="/productos/sites/">Sites</a><a href="/#trabajos">Trabajos</a><a href="/equipo/">Equipo</a><a href="/blog/">Blog</a></nav>
-    <div class="nav-der">
-      <a class="acceso" href="/acceso">Clientes</a>
-      <a class="btn chico" href="/agendar/">Agendar reunión</a>
-      <button class="burger" type="button" aria-label="Abrir menú" aria-expanded="false" aria-controls="cajon"><span></span></button>
-    </div>
+<div id="progreso" aria-hidden="true"></div>
+<header class="barra">
+  <a class="lg" href="/" aria-label="Cóndor AI, inicio"><img src="/condor/marca/condor-logo-horizontal.svg" alt="condor.ai" width="98" height="21"></a>
+  <nav aria-label="Principal">
+    <a href="/" aria-current="page">Cóndor One</a>
+    <div class="desp"><button type="button" aria-expanded="false" aria-haspopup="true">Soluciones<svg viewBox="0 0 12 12"><path d="m2 4 4 4 4-4"/></svg></button><div class="menu-sol" role="menu">
+  <a class="one" href="/" role="menuitem"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5 3 7l9 4.5L21 7z"/><path d="m3 12 9 4.5 9-4.5M3 17l9 4.5 9-4.5"/></svg></span><span><b>Cóndor One</b><small>Los cuatro servicios en un solo sistema, con un solo equipo.</small></span></a>
+  <a href="/soluciones/sites/" role="menuitem"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="4" width="19" height="14" rx="2.5"/><path d="M2.5 8h19M8 21h8M12 18v3"/></svg></span><span><b>Cóndor Sites</b><small>Tu web, diseñada, publicada y mantenida.</small></span></a><a href="/soluciones/content/" role="menuitem"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="m10.5 9.5 4 2.5-4 2.5z"/></svg></span><span><b>Cóndor Content</b><small>Reels, carruseles y posts con la voz de tu marca.</small></span></a><a href="/soluciones/ads/" role="menuitem"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1Z"/><path d="M15 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/></svg></span><span><b>Cóndor Ads</b><small>Campañas en Meta y Google que traen interesados.</small></span></a><a href="/soluciones/track/" role="menuitem"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M8.5 6H15a3 3 0 0 1 0 6H9a3 3 0 0 0 0 6h6.5"/></svg></span><span><b>Cóndor Track</b><small>Cada interesado, seguido hasta la venta.</small></span></a><a href="/soluciones/software/" role="menuitem"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 8-4 4 4 4M16 8l4 4-4 4M13.5 5l-3 14"/></svg></span><span><b>Cóndor Software</b><small>Apps, cotizadores y plataformas para tu operación.</small></span></a>
+  <a href="/soluciones/" role="menuitem"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="13" height="13" rx="2.5"/><path d="M8 21h11a2 2 0 0 0 2-2V8"/></svg></span><span><b>Ver todas</b><small>Las soluciones, una al lado de la otra.</small></span></a>
+</div></div>
+    <a href="/#trabajo">Trabajos</a>
+    <a href="/equipo/">Equipo</a>
+    <a href="/blog/">Blog</a>
+  </nav>
+  <div class="der">
+    <a class="acc" href="/acceso">Clientes</a>
+    <a class="cta" href="/agendar/">Agendar</a>
+    <button class="burger" type="button" aria-label="Abrir menú" aria-expanded="false" aria-controls="cajon"><span></span></button>
   </div>
 </header>
 <nav class="cajon" id="cajon" aria-label="Menú">
-  <a href="/productos/crm/">CRM</a><a href="/productos/ecommerce/">Ecommerce</a><a href="/productos/sites/">Sites</a><a href="/#trabajos">Trabajos</a><a href="/equipo/">Equipo</a><a href="/blog/">Blog</a>
+  <a href="/">Cóndor One</a>
+  <a href="/soluciones/">Soluciones</a>
+  <a class="sub" href="/soluciones/sites/">Cóndor Sites</a><a class="sub" href="/soluciones/content/">Cóndor Content</a><a class="sub" href="/soluciones/ads/">Cóndor Ads</a><a class="sub" href="/soluciones/track/">Cóndor Track</a><a class="sub" href="/soluciones/software/">Cóndor Software</a>
+  <a href="/#trabajo">Trabajos</a>
+  <a href="/equipo/">Equipo</a>
+  <a href="/blog/">Blog</a>
   <a href="/acceso">Acceso clientes</a>
-  <a class="btn" href="/agendar/">Agendar una reunión</a>
+  <a class="btn pri" href="/agendar/">Agendar una reunión</a>
 </nav>
 <main id="contenido">
 
-<section class="hero foto">
-  <picture class="hero-fondo" aria-hidden="true"><source media="(max-width: 760px)" srcset="/assets/hero/hero-office-mobile.webp"><img src="/assets/hero/hero-office-panorama.webp" alt="" width="1920" height="900" fetchpriority="high"></picture>
-  <div class="wrap">
-    <div class="hero-texto">
-      <p class="rotulo" style="margin-bottom:22px">Cóndor AI · Chile · Perú · Colombia · México · Argentina</p>
-      <h1>Te escribieron.<span class="azul">¿Quién respondió?</span></h1>
-      <p class="bajada">Hacemos tu web, tu tienda online y el sistema que atiende, agenda y da seguimiento a cada cliente que llega. Para que ninguno se enfríe.</p>
-      <div class="hero-acciones">
-        <a class="btn blanco" href="/agendar/">Agendar una reunión <span aria-hidden="true">→</span></a>
-        <a class="btn suave" href="#como">Ver cómo trabajamos</a>
-      </div>
-      <p class="hero-nota">Primera reunión de treinta minutos, sin compromiso.</p>
+<section class="hero" id="inicio">
+  <div class="env">
+    <div class="lockup"><img src="/condor/marca/condor-isotipo.svg" alt=""><div><span>CÓNDOR</span><b>ONE</b></div></div>
+    <h1><span class="l"><span>Un sistema,</span></span><span class="l"><span>todas tus <span class="az">áreas.</span></span></span></h1>
+    <p class="bajada">Tu web, tu contenido, tus anuncios y tu seguimiento comercial con un mismo equipo. Deja de coordinar proveedores sueltos.</p>
+    <div class="acciones"><a class="btn pri" href="/agendar/">Agendar una reunión</a><a class="btn suave" href="#problema">Ver cómo funciona</a></div>
+    <div class="modulos" aria-label="Los cuatro servicios"><a href="/soluciones/sites/"><i><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="4" width="19" height="14" rx="2.5"/><path d="M2.5 8h19M8 21h8M12 18v3"/></svg></i>Sites</a><a href="/soluciones/content/"><i><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="m10.5 9.5 4 2.5-4 2.5z"/></svg></i>Content</a><a href="/soluciones/ads/"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1Z"/><path d="M15 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/></svg></i>Ads</a><a href="/soluciones/track/"><i><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M8.5 6H15a3 3 0 0 1 0 6H9a3 3 0 0 0 0 6h6.5"/></svg></i>Track</a></div>
+  </div>
+  <div class="desliza" aria-hidden="true">Desliza<i></i></div>
+</section>
+
+<div class="marcas" aria-label="Marcas que trabajan con nosotros"><span class="t">Trabajan con nosotros</span><div class="mask"><div class="fila"><img src="/condor/clientes/delta-force.png" alt="Delta Force" style="height:37px" loading="lazy"><img src="/condor/clientes/ebi-foods.png" alt="Ebi Foods" style="height:35px" loading="lazy"><img src="/condor/clientes/neisstech.png" alt="Neisstech" style="height:24px" loading="lazy"><img src="/condor/clientes/optimizo.svg" alt="Optimizo" style="height:27px" loading="lazy"><img src="/condor/clientes/tecnobox.png" alt="Tecnobox" style="height:26px" loading="lazy"><img src="/condor/clientes/urpa-logistico.png" alt="Urpa Logístico" style="height:27px" loading="lazy"><img src="/condor/clientes/veci.png" alt="Veci" style="height:27px" loading="lazy"><img src="/condor/clientes/medula.svg" alt="Medula" style="height:24px" loading="lazy"><img src="/condor/clientes/shirushi.svg" alt="Shirushi" style="height:30px" loading="lazy"><span aria-hidden="true" style="display:contents"><img src="/condor/clientes/delta-force.png" alt="" style="height:37px" loading="lazy"><img src="/condor/clientes/ebi-foods.png" alt="" style="height:35px" loading="lazy"><img src="/condor/clientes/neisstech.png" alt="" style="height:24px" loading="lazy"><img src="/condor/clientes/optimizo.svg" alt="" style="height:27px" loading="lazy"><img src="/condor/clientes/tecnobox.png" alt="" style="height:26px" loading="lazy"><img src="/condor/clientes/urpa-logistico.png" alt="" style="height:27px" loading="lazy"><img src="/condor/clientes/veci.png" alt="" style="height:27px" loading="lazy"><img src="/condor/clientes/medula.svg" alt="" style="height:24px" loading="lazy"><img src="/condor/clientes/shirushi.svg" alt="" style="height:30px" loading="lazy"></span></div></div></div>
+
+<section class="pregunta oscuro"><div class="env">
+  <div class="p" id="frase">¿Cuántos proveedores tienes hoy para vender, y cuántos se hablan entre sí?</div>
+  <p class="sub ap">Si casi ninguno habla con los otros, tu marketing funciona en partes separadas.</p>
+</div></section>
+
+<section class="problema" id="problema"><div class="env">
+  <div class="eti ap">El problema</div><h2 class="ap">Cada parte hace lo suyo.<br><span class="az">Nadie ve el recorrido.</span></h2><p class="bajada ap">La web con uno, las redes con otro, los anuncios con un tercero y los interesados en un WhatsApp o una planilla. Cada parte hace su trabajo, pero ninguna ve lo que hacen las otras.</p>
+  <div class="islas" id="islas">
+    <div class="isla ap"><div class="ics"><span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="4" width="19" height="14" rx="2.5"/><path d="M2.5 8h19M8 21h8M12 18v3"/></svg></span></div><span class="num">Proveedor 1</span><h3>Sitio web</h3><p>Se publica una vez y queda igual, aunque tu negocio cambie.</p><span class="tag">No ve quién llega</span></div>
+    <div class="isla ap"><div class="ics"><span><img src="/condor/one/img/iconos/si-instagram.svg" alt=""></span><span><img src="/condor/one/img/iconos/si-tiktok.svg" alt=""></span></div><span class="num">Proveedor 2</span><h3>Redes sociales</h3><p>Publica contenido, pero no sabe si trae clientes.</p><span class="tag">No ve las ventas</span></div>
+    <div class="isla ap"><div class="ics"><span><img src="/condor/one/img/iconos/si-meta.svg" alt=""></span><span><img src="/condor/one/img/iconos/si-googleads.svg" alt=""></span></div><span class="num">Proveedor 3</span><h3>Anuncios</h3><p>Trae contactos, pero no ve cuáles terminan comprando.</p><span class="tag">No ve el cierre</span></div>
+    <div class="isla ap"><div class="ics"><span><img src="/condor/one/img/iconos/si-whatsapp.svg" alt=""></span></div><span class="num">Tu equipo</span><h3>Ventas</h3><p>Responde por WhatsApp y planillas, sin saber de dónde vino cada uno.</p><span class="tag">No ve el origen</span></div>
+    <div class="corte c1"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></div><div class="corte c2"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></div><div class="corte c3"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></div>
+  </div>
+  <div class="perdidas ap"><span>Datos que no se cruzan</span><span>Interesados que se pierden</span><span>Reuniones para coordinar a cada proveedor</span><span>Inversión que no se puede medir</span></div>
+</div></section>
+
+<section class="intro-sis" id="une"><div class="env">
+  <div class="eti ap">La solución</div><h2 class="ap">Todo conectado.<br><span class="az">Un solo sistema.</span></h2>
+</div></section>
+
+<section class="esc" id="sistema" aria-label="Los cuatro servicios de Cóndor One">
+  <div class="esc-in" id="esc-in">
+    <div class="sol-ov" id="sol-ov"><div><div class="eti">La solución</div><h2>Todo conectado.<br><span class="az">Un solo sistema.</span></h2></div></div>
+    <div class="esc-izq"><div class="panel"><div class="eti">01 · Atraer</div><div class="grande">Sites</div><div class="verbo">Que te encuentren.</div><ul><li>Diseño propio para tu negocio</li><li>Hosting, soporte y ajustes cada semana</li><li>Hecha para que te escriban</li></ul><a class="enlace" href="/soluciones/sites/">Ver Cóndor Sites →</a></div><div class="panel"><div class="eti">02 · Enamorar</div><div class="grande">Content</div><div class="verbo">Que quieran seguirte.</div><ul><li>Reels, carruseles, posts e historias</li><li>La parrilla completa del mes</li><li>Producida con la voz de tu marca</li></ul><a class="enlace" href="/soluciones/content/">Ver Cóndor Content →</a></div><div class="panel"><div class="eti">03 · Convertir</div><div class="grande">Ads</div><div class="verbo">Que te escriban.</div><ul><li>Estrategia y creativos</li><li>Meta Ads y Google Ads lanzados y optimizados</li><li>Análisis semanal e informe mensual</li></ul><a class="enlace" href="/soluciones/ads/">Ver Cóndor Ads →</a></div><div class="panel"><div class="eti">04 · Cerrar</div><div class="grande">Track</div><div class="verbo">Que compren.</div><ul><li>Un ARM construido para tu empresa</li><li>Cada interesado, seguido hasta la venta</li><li>Mejora continua del sistema</li></ul><a class="enlace" href="/soluciones/track/">Ver Cóndor Track →</a></div></div>
+    <div class="esc-der">
+      <div class="web" data-rota id="web-main"><div class="cromo"><i></i><i></i><i></i><span><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><em style="font-style:normal">neisstech.com</em></span></div><div class="vista"><img class="on" src="/condor/one/sites/neisstech.jpg" data-url="neisstech.com" alt="Sitio de Neisstech"><img class="" src="/condor/one/sites/urpa.jpg" data-url="urpalogistico.com" alt="Sitio de Urpa Logístico" loading="lazy"><img class="" src="/condor/one/sites/jakemate.jpg" data-url="jakemate.cl" alt="Sitio de Jakemate" loading="lazy"><img class="" src="/condor/one/sites/deltaforce.jpg" data-url="vueladeltaforce.com" alt="Sitio de Delta Force" loading="lazy"><div class="dots"><b class="on"></b><b></b><b></b><b></b></div></div></div>
+      <div class="tel" id="tel-main"><div class="pant"><div class="isla-din"></div><div class="reels" data-reels='[{"t":"img","src":"/condor/one/img/ads/neisstech-hovmand-e2-grua_9x16.jpg","cuenta":"Neisstech"},{"t":"vid","src":"/condor/one/video/howden.mp4","poster":"/condor/one/video/howden-portada.jpg","cuenta":"Howden"},{"t":"img","src":"/condor/one/img/ads/tecnobox-E1-v2.jpg","cuenta":"Tecnobox"},{"t":"img","src":"/condor/one/img/ads/neisstech-manip-e2-comparacion_9x16.jpg","cuenta":"Neisstech"},{"t":"img","src":"/condor/one/img/ads/neisstech-hovmand-e1-gimnasio_9x16.jpg","cuenta":"Neisstech"},{"t":"img","src":"/condor/one/img/ads/tecnobox-E3-v2.jpg","cuenta":"Tecnobox"}]' id="reels-main"></div><div class="feed" id="feed" style="opacity:0"><div class="cab">Publicidad</div><div class="pista" id="pista-feed"><div class="post"><div class="quien"><i></i>Tecnobox<small>Publicidad</small></div><img src="/condor/one/img/ads/tecnobox-E1-v2.jpg" alt="" loading="lazy"><div class="btnp">Más información</div></div><div class="post"><div class="quien"><i></i>Neisstech<small>Publicidad</small></div><img src="/condor/one/img/ads/neisstech-hovmand-e2-grua_9x16.jpg" alt="" loading="lazy"><div class="btnp">Más información</div></div><div class="post"><div class="quien"><i></i>Tecnobox<small>Publicidad</small></div><img src="/condor/one/img/ads/tecnobox-E3-v2.jpg" alt="" loading="lazy"><div class="btnp">Más información</div></div></div></div></div></div>
+      <div class="tablet" id="tablet"><img src="/condor/one/img/arm/ipad-04-negocio.jpg" alt="Captura real del ARM de Neisstech" loading="lazy"></div>
     </div>
-    <div class="cifras">
-      <div class="cifra"><b>+2 años</b><span>de recorrido construyendo para negocios de la región</span></div>
-      <div class="cifra"><b>+50 millones</b><span>generados a nuestros clientes</span></div>
-      <div class="cifra"><b>+15 personas</b><span>en el equipo detrás de cada proyecto</span></div>
+    <div class="nav-esc" aria-hidden="true"><span id="nn">01</span><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i></div>
+  </div>
+</section>
+<section class="esc-movil"><div class="env">
+  <div class="eti ap">La solución</div><h2 class="ap">Todo conectado.<br><span class="az">Un solo sistema.</span></h2>
+  <div class="em-fase"><div class="panel"><div class="eti">01 · Atraer</div><div class="grande">Sites</div><div class="verbo">Que te encuentren.</div><ul><li>Diseño propio para tu negocio</li><li>Hosting, soporte y ajustes cada semana</li><li>Hecha para que te escriban</li></ul><a class="enlace" href="/soluciones/sites/">Ver Cóndor Sites →</a></div><div class="em-vis"><img src="/condor/one/sites/neisstech.jpg" alt="" loading="lazy"></div></div><div class="em-fase"><div class="panel"><div class="eti">02 · Enamorar</div><div class="grande">Content</div><div class="verbo">Que quieran seguirte.</div><ul><li>Reels, carruseles, posts e historias</li><li>La parrilla completa del mes</li><li>Producida con la voz de tu marca</li></ul><a class="enlace" href="/soluciones/content/">Ver Cóndor Content →</a></div><div class="em-vis"><img src="/condor/one/img/ads/neisstech-hovmand-e1-gimnasio_9x16.jpg" alt="" loading="lazy" class="v"></div></div><div class="em-fase"><div class="panel"><div class="eti">03 · Convertir</div><div class="grande">Ads</div><div class="verbo">Que te escriban.</div><ul><li>Estrategia y creativos</li><li>Meta Ads y Google Ads lanzados y optimizados</li><li>Análisis semanal e informe mensual</li></ul><a class="enlace" href="/soluciones/ads/">Ver Cóndor Ads →</a></div><div class="em-vis"><img src="/condor/one/img/ads/tecnobox-E1-v2.jpg" alt="" loading="lazy" class="v"></div></div><div class="em-fase"><div class="panel"><div class="eti">04 · Cerrar</div><div class="grande">Track</div><div class="verbo">Que compren.</div><ul><li>Un ARM construido para tu empresa</li><li>Cada interesado, seguido hasta la venta</li><li>Mejora continua del sistema</li></ul><a class="enlace" href="/soluciones/track/">Ver Cóndor Track →</a></div><div class="em-vis"><img src="/condor/one/img/arm/ipad-04-negocio.jpg" alt="" loading="lazy"></div></div>
+</div></section>
+
+<section class="arm oscuro" id="arm"><div class="env">
+  <div class="eti ap">El corazón del sistema</div><h2 class="ap">El ARM: un CRM con<br><span class="az">un agente de IA</span> en el medio.</h2><p class="bajada ap">Un CRM guarda datos. En el ARM, un agente de IA se pone en el flujo de interesados: los recibe, los reparte y analiza todo el proceso.</p>
+  <div class="flujo ap">
+    <svg class="fl-svg" viewBox="0 0 1000 400" preserveAspectRatio="none" aria-hidden="true">
+      <g fill="none" stroke="#5b8bff" stroke-width="2" stroke-dasharray="6 8" opacity=".7"><path d="M262 200 L 372 200"/><path d="M628 200 C 690 200, 690 56, 738 56"/><path d="M628 200 L 738 200"/><path d="M628 200 C 690 200, 690 344, 738 344"/></g>
+      <g fill="#fff"><circle r="5"><animateMotion dur="2.6s" repeatCount="indefinite" path="M262 200 L 372 200"/></circle><circle r="5"><animateMotion dur="2.6s" begin="1.3s" repeatCount="indefinite" path="M262 200 L 372 200"/></circle><circle r="5"><animateMotion dur="2.6s" begin=".4s" repeatCount="indefinite" path="M628 200 C 690 200, 690 56, 738 56"/></circle><circle r="5"><animateMotion dur="2.6s" begin=".9s" repeatCount="indefinite" path="M628 200 L 738 200"/></circle><circle r="5"><animateMotion dur="2.6s" begin="1.6s" repeatCount="indefinite" path="M628 200 C 690 200, 690 344, 738 344"/></circle></g>
+    </svg>
+    <div class="fl-ent"><span class="mono">Entra</span><b>Interesados</b><small>de la web, las redes y los anuncios</small></div>
+    <div class="fl-ag"><div class="pulso"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="6" width="16" height="12" rx="5"/><circle cx="9" cy="12" r="1"/><circle cx="15" cy="12" r="1"/><path d="M12 3v3"/></svg></div><b>Agente de IA</b><div class="verbos"><span>Recibe</span><span>Reparte</span><span>Analiza</span></div></div>
+    <div class="fl-areas">
+      <div class="area"><i></i><div><b>Creativa</b><small>contenido y anuncios</small></div></div>
+      <div class="area"><i></i><div><b>Organizacional</b><small>quién hace qué</small></div></div>
+      <div class="area"><i></i><div><b>Ventas</b><small>seguimiento y cierre</small></div></div>
     </div>
+    <div class="fl-vuelta">↺ Lo que se aprende en ventas vuelve a mejorar la web, el contenido y los anuncios</div>
   </div>
-</section>
-
-<section class="marcas" aria-label="Marcas que trabajan con nosotros">
-  <p class="rotulo">Marcas que ya trabajan con nosotros</p>
-  <div class="pista-mask"><div class="pista">
-    <div class="pista-grupo"><span class="marca-chip" title="Delta Force"><img src="/condor/clientes/delta-force.png" alt="Delta Force" style="height:46px" loading="lazy"></span><span class="marca-chip" title="Ebi Foods"><img src="/condor/clientes/ebi-foods.png" alt="Ebi Foods" style="height:44px" loading="lazy"></span><span class="marca-chip texto"><b>Eternity Homes</b></span><span class="marca-chip" title="Neisstech"><img src="/condor/clientes/neisstech.png" alt="Neisstech" style="height:30px" loading="lazy"></span><span class="marca-chip" title="Optimizo"><img src="/condor/clientes/optimizo.svg" alt="Optimizo" style="height:34px" loading="lazy"></span><span class="marca-chip" title="Tecnobox"><img src="/condor/clientes/tecnobox.png" alt="Tecnobox" style="height:32px" loading="lazy"></span><span class="marca-chip" title="Urpa Logístico"><img src="/condor/clientes/urpa-logistico.png" alt="Urpa Logístico" style="height:34px" loading="lazy"></span><span class="marca-chip" title="Veci"><img src="/condor/clientes/veci.png" alt="" style="height:34px" loading="lazy"><b>Veci</b></span><span class="marca-chip texto"><b>Vitalen</b></span><span class="marca-chip" title="Medula"><img src="/condor/clientes/medula.svg" alt="" style="height:30px" loading="lazy"><b>Medula</b></span><span class="marca-chip" title="Shirushi"><img src="/condor/clientes/shirushi.svg" alt="Shirushi" style="height:38px" loading="lazy"></span></div>
-    <div class="pista-grupo" aria-hidden="true"><span class="marca-chip" title="Delta Force"><img src="/condor/clientes/delta-force.png" alt="Delta Force" style="height:46px" loading="lazy"></span><span class="marca-chip" title="Ebi Foods"><img src="/condor/clientes/ebi-foods.png" alt="Ebi Foods" style="height:44px" loading="lazy"></span><span class="marca-chip texto"><b>Eternity Homes</b></span><span class="marca-chip" title="Neisstech"><img src="/condor/clientes/neisstech.png" alt="Neisstech" style="height:30px" loading="lazy"></span><span class="marca-chip" title="Optimizo"><img src="/condor/clientes/optimizo.svg" alt="Optimizo" style="height:34px" loading="lazy"></span><span class="marca-chip" title="Tecnobox"><img src="/condor/clientes/tecnobox.png" alt="Tecnobox" style="height:32px" loading="lazy"></span><span class="marca-chip" title="Urpa Logístico"><img src="/condor/clientes/urpa-logistico.png" alt="Urpa Logístico" style="height:34px" loading="lazy"></span><span class="marca-chip" title="Veci"><img src="/condor/clientes/veci.png" alt="" style="height:34px" loading="lazy"><b>Veci</b></span><span class="marca-chip texto"><b>Vitalen</b></span><span class="marca-chip" title="Medula"><img src="/condor/clientes/medula.svg" alt="" style="height:30px" loading="lazy"><b>Medula</b></span><span class="marca-chip" title="Shirushi"><img src="/condor/clientes/shirushi.svg" alt="Shirushi" style="height:38px" loading="lazy"></span></div>
-  </div></div>
-</section>
-
-<section class="seccion" id="soluciones">
-  <div class="wrap">
-    <div class="cab-seccion revelar"><p class="rotulo">Lo que hacemos</p><h2 class="titulo">Un cliente pasa por tres momentos. Estamos en los tres.</h2><p class="bajada">Primero te encuentra, después te compra y, si todo sale bien, vuelve. Cada servicio cubre uno de esos momentos, y funcionan mejor juntos.</p></div>
-    <div class="selector-fila"><span class="rotulo">Precios para</span><div class="paises" role="radiogroup" aria-label="País de los precios"><button type="button" role="radio" aria-checked="true" data-pais="cl" data-nombre="Chile">Chile<small>CLP</small></button><button type="button" role="radio" aria-checked="false" data-pais="pe" data-nombre="Perú">Perú<small>PEN</small></button><button type="button" role="radio" aria-checked="false" data-pais="co" data-nombre="Colombia">Colombia<small>COP</small></button><button type="button" role="radio" aria-checked="false" data-pais="mx" data-nombre="México">México<small>MXN</small></button><button type="button" role="radio" aria-checked="false" data-pais="ar" data-nombre="Argentina">Argentina<small>ARS</small></button></div></div>
-    <div class="momentos"><article class="momento revelar" style="--d:0s">
-    <div class="momento-cab"><span class="num">01 · TE ENCUENTRAN</span><img class="ico" src="/condor/marca/producto-sites.svg" alt="" width="64" height="64"></div>
-    <div><h3>Cóndor Sites</h3><p class="pregunta" style="margin-top:8px">¿Tu web existe… o trabaja?</p></div>
-    <p class="tenue" style="font-size:var(--cn-t-15)">Tu sitio web, publicado y mantenido por nosotros. Quien te busca encuentra quién eres, qué haces y cómo escribirte.</p>
-    <ul><li>Diseño propio para tu negocio</li><li>Hosting y soporte incluidos</li><li>Hasta 4 ajustes menores por semana</li><li>Sin costo de creación</li></ul>
-    <div class="momento-pie"><span class="desde"><span data-p="cl">Desde $34.990 / mes<small>CLP · IVA incluido · sin costo de creación</small></span><span data-p="pe" hidden>Desde S/119 / mes<small>PEN · IGV incluido · sin costo de creación</small></span><span data-p="co" hidden>Desde $116.900 / mes<small>COP · IVA incluido · sin costo de creación</small></span><span data-p="mx" hidden>Desde $649 / mes<small>MXN · IVA incluido · sin costo de creación</small></span><span data-p="ar" hidden>Desde $49.999 / mes<small>ARS · IVA incluido · sin costo de creación</small></span></span><a class="btn chico suave" href="/productos/sites/">Ver Sites <span aria-hidden="true">→</span></a></div>
-  </article><article class="momento revelar" style="--d:0.08s">
-    <div class="momento-cab"><span class="num">02 · TE COMPRAN</span><img class="ico" src="/condor/marca/producto-ecommerce.svg" alt="" width="64" height="64"></div>
-    <div><h3>Cóndor Ecommerce</h3><p class="pregunta" style="margin-top:8px">¿Tu tienda vende o solo está abierta?</p></div>
-    <p class="tenue" style="font-size:var(--cn-t-15)">Una tienda online administrada de punta a punta: construcción, pagos, stock y, si quieres, la gestión de tus campañas.</p>
-    <ul><li>Pagos con Mercado Pago, PayPal, Webpay y más</li><li>Stock y boleta electrónica</li><li>Reporte mensual claro</li><li>Gestión de anuncios incluida en la comisión</li></ul>
-    <div class="momento-pie"><span class="desde"><span data-p="cl">Desde $54.990 / mes<small>CLP · IVA incluido + 6,7 % por venta facturada</small></span><span data-p="pe" hidden>Desde S/189 / mes<small>PEN · IGV incluido + 6,7 % por venta facturada</small></span><span data-p="co" hidden>Desde $179.900 / mes<small>COP · IVA incluido + 6,7 % por venta facturada</small></span><span data-p="mx" hidden>Desde $999 / mes<small>MXN · IVA incluido + 6,7 % por venta facturada</small></span><span data-p="ar" hidden>Desde $79.999 / mes<small>ARS · IVA incluido + 6,7 % por venta facturada</small></span></span><a class="btn chico suave" href="/productos/ecommerce/">Ver Ecommerce <span aria-hidden="true">→</span></a></div>
-  </article><article class="momento revelar" style="--d:0.16s">
-    <div class="momento-cab"><span class="num">03 · NO SE ENFRÍAN</span><img class="ico" src="/condor/marca/producto-crm.svg" alt="" width="64" height="64"></div>
-    <div><h3>Cóndor CRM</h3><p class="pregunta" style="margin-top:8px">Te escribieron. ¿Quién respondió?</p></div>
-    <p class="tenue" style="font-size:var(--cn-t-15)">El sistema que recibe cada consulta, responde al instante, agenda y da seguimiento hasta que el cliente decide.</p>
-    <ul><li>Todos los mensajes en un solo lugar</li><li>Respuesta inmediata, de día o de noche</li><li>Agenda con recordatorios</li><li>Seguimiento hasta cerrar</li></ul>
-    <div class="momento-pie"><span class="desde"><span data-p="cl">Cotización a tu medida<small>Según tu operación y tus canales</small></span><span data-p="pe" hidden>Cotización a tu medida<small>Según tu operación y tus canales</small></span><span data-p="co" hidden>Cotización a tu medida<small>Según tu operación y tus canales</small></span><span data-p="mx" hidden>Cotización a tu medida<small>Según tu operación y tus canales</small></span><span data-p="ar" hidden>Cotización a tu medida<small>Según tu operación y tus canales</small></span></span><a class="btn chico suave" href="/productos/crm/">Ver CRM <span aria-hidden="true">→</span></a></div>
-  </article></div>
-  </div>
-</section>
-
-<section class="seccion hundida" id="como">
-  <div class="wrap">
-    <div class="cab-seccion revelar"><p class="rotulo">Cómo trabajamos</p><h2 class="titulo">Primero escuchamos. Después lo dejamos por escrito.</h2><p class="bajada">Sin presentaciones de venta ni letra chica. Así se ve el camino, de la primera reunión a la entrega.</p></div>
-    <div class="pasos">
-      <div class="paso revelar"><h3>Conversamos</h3><p>Treinta minutos, por videollamada o presencial en Santiago. Nos cuentas qué te está costando tiempo o clientes.</p></div>
-      <div class="paso revelar" style="--d:.08s"><h3>Propuesta por escrito</h3><p>Alcance, plazo y valor, sin letra chica. Si no somos la empresa indicada, te lo decimos en esa misma reunión.</p></div>
-      <div class="paso revelar" style="--d:.16s"><h3>Construimos</h3><p>Diseñamos, publicamos y conectamos lo que necesitas. Ves un borrador antes de que salga al aire.</p></div>
-      <div class="paso revelar" style="--d:.24s"><h3>Te acompañamos</h3><p>Soporte, ajustes y reportes. Tu negocio sigue cambiando y tu sistema cambia con él.</p></div>
+  <div class="arm-g2">
+    <div class="arm-pts">
+      <div class="pt ap"><b>Qué trajo cada venta</b><span>Qué publicación, qué anuncio y qué página.</span></div>
+      <div class="pt ap"><b>Quién sigue a quién</b><span>Cada interesado tiene un responsable y una próxima acción.</span></div>
+      <div class="pt ap"><b>Cotiza sin salir de la app</b><span>Del primer mensaje a la propuesta, en el mismo lugar.</span></div>
     </div>
+    <div class="ap"><div><div class="marco" data-marco="arm"><img class="on" src="/condor/one/img/arm/ipad-03-pipeline.jpg" alt="Pipeline del ARM" loading="lazy"><img src="/condor/one/img/arm/ipad-04-negocio.jpg" alt="Un negocio en el ARM" loading="lazy"><img src="/condor/one/img/arm/ipad-05-cotizacion.jpg" alt="Cotización en el ARM" loading="lazy"></div><div class="pie-cap"><span>Capturas reales del ARM que hoy usa el equipo comercial de Neisstech.</span><div class="dots" data-dots="arm"><b class="on"></b><b></b><b></b></div></div></div></div>
   </div>
+</div></section>
+
+<section class="versus" id="versus"><div class="env">
+  <div class="eti ap">La diferencia</div><h2 class="ap">La agencia entrega piezas.<br><span class="az">Nosotros, un sistema.</span></h2>
+  <div class="vs">
+    <div class="lado trad"><h3>Lo de siempre</h3><ul>
+      <li><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>Un proveedor para la web, otro para redes, otro para anuncios y otro para el CRM</li>
+      <li><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>Piezas sueltas, aprobadas una por una</li>
+      <li><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>Reportes de alcance y likes</li>
+      <li><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>El interesado llega y se pierde en un WhatsApp</li></ul></div>
+    <div class="lado one"><h3>Cóndor One</h3><ul>
+      <li><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg>Web, contenido, anuncios y seguimiento en un mismo equipo</li>
+      <li><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg>Un sistema entrenado con tu marca</li>
+      <li><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg>Resultados medidos en interesados y ventas</li>
+      <li><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg>Cada interesado entra al ARM y se sigue hasta el cierre</li></ul></div>
+  </div>
+</div></section>
+
+<section class="prueba" id="trabajo">
+  <div class="env"><div class="eti ap">Trabajo real</div><h2 class="ap">Esto es lo que ya<br><span class="az">producimos.</span></h2><p class="bajada ap">Sitios, reels, anuncios y carruseles para Neisstech, Tecnobox, Howden, Lumina, Urpa, Jakemate y Delta Force.</p></div>
+  <div class="rot">Sitios en línea · toca para visitarlos</div>
+  <div class="cinta c"><a class="pw" href="https://www.neisstech.com/" target="_blank" rel="noopener"><img src="/condor/one/sites/neisstech.jpg" alt="Sitio de Neisstech" loading="lazy"><span>Neisstech</span></a><a class="pw" href="https://urpalogistico.com/" target="_blank" rel="noopener"><img src="/condor/one/sites/urpa.jpg" alt="Sitio de Urpa Logístico" loading="lazy"><span>Urpa Logístico</span></a><a class="pw" href="https://jakemate.cl/" target="_blank" rel="noopener"><img src="/condor/one/sites/jakemate.jpg" alt="Sitio de Jakemate" loading="lazy"><span>Jakemate</span></a><a class="pw" href="https://vueladeltaforce.com/" target="_blank" rel="noopener"><img src="/condor/one/sites/deltaforce.jpg" alt="Sitio de Delta Force" loading="lazy"><span>Delta Force</span></a><a class="pw" href="https://alternativosmedicos.com/" target="_blank" rel="noopener"><img src="/condor/one/sites/gii.jpg" alt="Sitio de Alternativos Médicos" loading="lazy"><span>Alternativos Médicos</span></a><a class="pw" href="https://getmedula.ai/" target="_blank" rel="noopener"><img src="/condor/one/sites/medula.jpg" alt="Sitio de Medula" loading="lazy"><span>Medula</span></a><a class="pw" href="https://lumina.optimizo.ai/" target="_blank" rel="noopener"><img src="/condor/one/sites/lumina.jpg" alt="Sitio de Lumina" loading="lazy"><span>Lumina</span></a><a class="pw" href="https://optimizo.ai/" target="_blank" rel="noopener"><img src="/condor/one/sites/optimizo.jpg" alt="Sitio de Optimizo" loading="lazy"><span>Optimizo</span></a></div>
+  <div class="rot">Reels y anuncios · formato vertical</div>
+  <div class="cinta a"><div class="p9"><img src="/condor/one/img/ads/neisstech-hovmand-e1-gimnasio_9x16.jpg" alt="" loading="lazy"></div><div class="p9"><img src="/condor/one/img/ads/tecnobox-E2-v2.jpg" alt="" loading="lazy"></div><div class="p9"><img src="/condor/one/img/ads/neisstech-hovmand-e3-45kg_9x16.jpg" alt="" loading="lazy"></div><div class="p9"><img src="/condor/one/img/ads/tecnobox-E4-v2.jpg" alt="" loading="lazy"></div><div class="p9"><img src="/condor/one/img/ads/neisstech-manip-e1-gimnasio_9x16.jpg" alt="" loading="lazy"></div><div class="p9"><img src="/condor/one/img/ads/tecnobox-E5-v2.jpg" alt="" loading="lazy"></div><div class="p9"><img src="/condor/one/video/howden-portada.jpg" alt="" loading="lazy"></div></div>
+  <div class="rot">Carruseles · Lumina</div>
+  <div class="cinta b"><div class="p45"><img src="/condor/one/img/lumina/c1-01.jpg" alt="" loading="lazy"></div><div class="p45"><img src="/condor/one/img/lumina/c1-04.jpg" alt="" loading="lazy"></div><div class="p45"><img src="/condor/one/img/lumina/c1-07.jpg" alt="" loading="lazy"></div><div class="p45"><img src="/condor/one/img/lumina/c2-02.jpg" alt="" loading="lazy"></div><div class="p45"><img src="/condor/one/img/lumina/c2-03.jpg" alt="" loading="lazy"></div><div class="p45"><img src="/condor/one/img/lumina/c2-06.jpg" alt="" loading="lazy"></div><div class="p45"><img src="/condor/one/img/lumina/c2-07.jpg" alt="" loading="lazy"></div><div class="p45"><img src="/condor/one/img/lumina/c3-01.jpg" alt="" loading="lazy"></div><div class="p45"><img src="/condor/one/img/lumina/c3-04.jpg" alt="" loading="lazy"></div><div class="p45"><img src="/condor/one/img/lumina/c3-06.jpg" alt="" loading="lazy"></div></div>
 </section>
 
-<section class="seccion" id="trabajos">
-  <div class="wrap">
-    <div class="cab-seccion revelar"><p class="rotulo">Trabajos</p><h2 class="titulo">Sitios reales, en línea hoy.</h2></div>
-    <div class="trabajos"><a class="trabajo revelar" style="--d:0s" href="https://vueladeltaforce.com/" target="_blank" rel="noopener">
-      <div class="captura"><img src="/condor/trabajos/deltaforce.jpg" alt="Sitio de Delta Force" width="1280" height="800" loading="lazy"></div>
-      <div class="trabajo-txt"><span class="rotulo">Escuela de aviación</span><h3>Delta Force</h3><p>Captación de interesados con seguimiento.</p></div><span class="ir" aria-hidden="true">↗</span></a><a class="trabajo revelar" style="--d:0.06s" href="https://tiotecnobox.cl/" target="_blank" rel="noopener">
-      <div class="captura"><img src="/condor/trabajos/tecnobox.jpg" alt="Sitio de Tecnobox" width="1280" height="800" loading="lazy"></div>
-      <div class="trabajo-txt"><span class="rotulo">Tienda online</span><h3>Tecnobox</h3><p>Catálogo, ofertas por temporada y pago propio.</p></div><span class="ir" aria-hidden="true">↗</span></a><a class="trabajo revelar" style="--d:0s" href="https://www.neisstech.com/" target="_blank" rel="noopener">
-      <div class="captura"><img src="/condor/trabajos/neisstech.jpg" alt="Sitio de Neisstech" width="1280" height="800" loading="lazy"></div>
-      <div class="trabajo-txt"><span class="rotulo">Soluciones industriales</span><h3>Neisstech</h3><p>Sitio corporativo y páginas de captación.</p></div><span class="ir" aria-hidden="true">↗</span></a><a class="trabajo revelar" style="--d:0.06s" href="https://medula.condorai.cl/" target="_blank" rel="noopener">
-      <div class="captura"><img src="/condor/trabajos/medula.jpg" alt="Sitio de Medula" width="1280" height="800" loading="lazy"></div>
-      <div class="trabajo-txt"><span class="rotulo">Sitio de producto</span><h3>Medula</h3><p>El sitio de Medula, el producto de Optimizo.</p></div><span class="ir" aria-hidden="true">↗</span></a></div>
+<section class="solus" id="soluciones"><div class="env">
+  <div class="eti ap">Soluciones</div><h2 class="ap">Juntas son Cóndor One.<br><span class="az">También por separado.</span></h2><p class="bajada ap">Cada servicio tiene su propio equipo y su propia página. Y si lo que necesitas no existe, lo construimos.</p>
+  <div class="sol-grid"><a class="sol ancha" href="/soluciones/sites/">
+  <div class="cab"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="4" width="19" height="14" rx="2.5"/><path d="M2.5 8h19M8 21h8M12 18v3"/></svg></span><span class="flecha"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div>
+  <h3><small>Que te encuentren</small>Cóndor Sites</h3>
+  <p>Tu web, diseñada, publicada y mantenida.</p>
+  <div class="vis"><img src="/condor/one/sites/neisstech.jpg" alt="" loading="lazy"></div>
+</a><a class="sol ancha" href="/soluciones/content/">
+  <div class="cab"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="m10.5 9.5 4 2.5-4 2.5z"/></svg></span><span class="flecha"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div>
+  <h3><small>Que quieran seguirte</small>Cóndor Content</h3>
+  <p>Reels, carruseles y posts con la voz de tu marca.</p>
+  <div class="vis"><img src="/condor/one/img/lumina/c2-03.jpg" alt="" loading="lazy"></div>
+</a><a class="sol" href="/soluciones/ads/">
+  <div class="cab"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1Z"/><path d="M15 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/></svg></span><span class="flecha"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div>
+  <h3><small>Que te escriban</small>Cóndor Ads</h3>
+  <p>Campañas en Meta y Google que traen interesados.</p>
+  <div class="vis"><img src="/condor/one/img/ads/tecnobox-E3-v2.jpg" alt="" loading="lazy"></div>
+</a><a class="sol" href="/soluciones/track/">
+  <div class="cab"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M8.5 6H15a3 3 0 0 1 0 6H9a3 3 0 0 0 0 6h6.5"/></svg></span><span class="flecha"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div>
+  <h3><small>Que compren</small>Cóndor Track</h3>
+  <p>Cada interesado, seguido hasta la venta.</p>
+  <div class="vis"><img src="/condor/one/img/arm/ipad-03-pipeline.jpg" alt="" loading="lazy"></div>
+</a><a class="sol oscura" href="/soluciones/software/">
+  <div class="cab"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 8-4 4 4 4M16 8l4 4-4 4M13.5 5l-3 14"/></svg></span><span class="flecha"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div>
+  <h3><small>A tu medida</small>Cóndor Software</h3>
+  <p>Apps, cotizadores y plataformas para tu operación.</p>
+  <div class="vis"><img src="/condor/one/soft/gv-3d.jpg" alt="" loading="lazy"></div>
+</a></div>
+</div></section>
+
+<section class="ciclo" id="ciclo"><div class="env">
+  <div class="eti ap">Cómo trabajamos</div><h2 class="ap">Un ciclo que<br><span class="az">mejora cada mes.</span></h2>
+  <div class="pasos" id="pasos">
+    <div class="linea-c"><i id="linea-c"></i></div>
+    <div class="paso"><div class="pn">1</div><h3>Investigamos</h3><p>Tu empresa, tus clientes y tu competencia.</p></div>
+    <div class="paso"><div class="pn">2</div><h3>Creamos y publicamos</h3><p>Web, contenido y anuncios con tu identidad, al aire todo el mes.</p></div>
+    <div class="paso"><div class="pn">3</div><h3>Medimos</h3><p>Cada interesado, en el ARM, hasta la venta.</p></div>
+    <div class="paso"><div class="pn">4</div><h3>Mejoramos</h3><p>Lo que funciona crece. Lo que no, se cambia.</p></div>
+  </div>
+  <div class="repite ap">↻ Y vuelve a empezar, con más datos</div>
+</div></section>
+
+<section class="inversion oscuro" id="inversion"><div class="env">
+  <div class="eti ap">Inversión</div>
+  <div class="inv-g ap">A la medida<br>de <span class="az">tu empresa.</span></div>
+  <p class="inv-n ap">Cóndor One no tiene un precio fijo. Cada propuesta se cotiza según el tamaño y las necesidades de tu empresa, y queda por escrito antes de empezar.</p>
+  <div class="fact">
+    <div class="fa ap"><span class="mono">Alcance</span><b>Qué necesitas</b><span>Qué servicios: Sites, Content, Ads y Track.</span></div>
+    <div class="fa ap"><span class="mono">Volumen</span><b>Cuánto necesitas</b><span>Qué canales y cuánto contenido y campañas.</span></div>
+    <div class="fa ap"><span class="mono">Proceso</span><b>Cómo vendes hoy</b><span>El tamaño de tu equipo comercial y tu proceso actual.</span></div>
+  </div>
+</div></section>
+
+<section class="cierre" id="cierre">
+  <img class="ico-fondo" src="/condor/marca/condor-isotipo.svg" alt="">
+  <div class="env">
+    <h2 class="ap">Despeguemos<br><span class="az">juntos.</span></h2>
+    <p class="ap">Partimos con una reunión de diagnóstico de tu web, tus redes, tus campañas y tu proceso comercial. Treinta minutos, sin compromiso.</p>
+    <div class="acciones ap"><a class="btn pri" href="/agendar/">Agendar una reunión <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><a class="btn suave" href="https://wa.me/56988989824?text=Hola%2C%20quiero%20conversar%20sobre%20C%C3%B3ndor%20One." target="_blank" rel="noopener">Prefiero WhatsApp</a></div>
   </div>
 </section>
-
-<section class="seccion oscura">
-  <div class="wrap">
-    <div class="cab-seccion revelar"><p class="rotulo">De frente</p><h2 class="titulo">Lo que normalmente se esconde, aquí está a la vista.</h2></div>
-    <div class="frente">
-      <article class="revelar"><h3>Precio y plazo por escrito</h3><p>Antes de empezar recibes una propuesta con alcance, plazo y valor. Nada se cobra sin que lo hayas aceptado.</p></article>
-      <article class="revelar" style="--d:.06s"><h3>Tu dominio es tuyo</h3><p>El dominio y sus accesos quedan a nombre de tu empresa. Nosotros lo conectamos, no te lo quedamos.</p></article>
-      <article class="revelar" style="--d:.12s"><h3>Si dejas de pagar</h3><p>Como nosotros administramos el hosting, el sitio se da de baja. Te entregamos la carpeta del proyecto y las credenciales de todo lo que usamos, para que lo vuelvas a publicar con quien quieras. <a href="/legal/cancelacion/">Política completa <span aria-hidden="true">→</span></a></p></article>
-      <article class="revelar" style="--d:.18s"><h3>Lo que se cotiza aparte</h3><p>Los ajustes menores van incluidos. Funciones nuevas, integraciones y rediseños completos se cotizan antes de trabajar, nunca después.</p></article>
-    </div>
-  </div>
-</section>
-
-<section class="seccion">
-  <div class="wrap">
-    <div class="cab-seccion revelar"><p class="rotulo">El equipo</p><h2 class="titulo">Cinco cabezas visibles. Más de quince personas detrás.</h2><p class="bajada">Cada proyecto lo responde una persona con nombre y cargo. Y detrás, un equipo completo que lo hace posible.</p></div>
-    <div class="revelar" style="display:flex;flex-wrap:wrap;align-items:center;gap:24px">
-      <div class="mini-equipo"><span class="foto"><img src="/condor/equipo/maximiliano.jpg" alt="Maximiliano Pino" loading="lazy"></span><span class="foto"><img src="/condor/equipo/alberto.jpg" alt="Alberto Huerta" loading="lazy"></span><span class="foto"><img src="/condor/equipo/joaquin.jpg" alt="Joaquín" loading="lazy"></span><span class="foto"><img src="/condor/equipo/kalfu.jpg" alt="Kalfu" loading="lazy"></span><span class="foto"><img src="/condor/equipo/diego.jpg" alt="Diego" loading="lazy"></span><span class="foto"><img src="/condor/equipo/ivan.jpg" alt="Iván" loading="lazy"></span></div>
-      <a class="btn suave" href="/equipo/">Conocer al equipo <span aria-hidden="true">→</span></a>
-    </div>
-  </div>
-</section>
-
-<section class="seccion hundida">
-  <div class="wrap faq">
-    <div class="revelar"><p class="rotulo" style="margin-bottom:14px">Preguntas frecuentes</p><h2 class="titulo">Antes de decidir.</h2><p class="bajada" style="margin-top:16px">Lo que más nos preguntan, sin rodeos. Si falta algo, <a href="/contacto/">escríbenos</a>.</p></div>
-    <div class="faq-lista"><details><summary>¿Cuánto demora tener mi web o mi tienda?</summary><p>El plazo depende del contenido y del alcance, y lo dejamos por escrito en la propuesta antes de empezar.</p><p>Para una tienda online, nuestro objetivo es publicar entre 7 y 10 días hábiles desde que arranca la construcción.</p></details><details><summary>¿Qué incluye el soporte?</summary><p>Los ajustes menores sobre lo que ya está publicado: textos, imágenes, horarios, datos de contacto y contenido, hasta 4 por semana. Nos escribes por el chat de tu portal, WhatsApp o correo, con el cambio completo (qué, dónde y el material), y lo resolvemos.</p><p>Las funciones nuevas, las integraciones y los rediseños completos se cotizan por separado, siempre antes de trabajar.</p></details><details><summary>¿Cómo cancelo?</summary><p>Nos avisas por escrito, por correo o WhatsApp, y te explicamos el cierre paso a paso.</p><p>Tienes la política completa en la página de <a href="/legal/cancelacion/">cancelación</a>.</p></details><details><summary>¿Qué pasa con mi web si dejo de pagar?</summary><p>Nosotros administramos el hosting, así que si el servicio se deja de pagar, el sitio se da de baja.</p><p>Pero no te quedas sin nada: te entregamos la carpeta completa del proyecto y las credenciales de todo lo que usamos como proveedor (hosting, DNS y lo demás), para que tú, o quien tú elijas, lo vuelva a publicar.</p></details><details><summary>¿El dominio es mío?</summary><p>Sí. Si ya tienes uno, lo conectamos. Si necesitas uno, te ayudamos a elegirlo y te confirmamos el costo de registro y renovación. El dominio y sus accesos quedan a nombre de tu empresa.</p></details><details><summary>¿Cómo se paga?</summary><p>Con Mercado Pago y dLocal Go: tarjeta y los medios de pago disponibles en tu país. Ves el precio en la moneda de tu país y lo confirmamos por escrito antes de cobrar.</p></details><details><summary>¿Hay contrato o permanencia mínima?</summary><p>Las condiciones de cada servicio (plazo, alcance y valor) quedan por escrito en la propuesta que aceptas. El plan mensual se paga mes a mes; el anual se paga por adelantado y tiene 25 % de descuento.</p></details><details><summary>¿Trabajan solo en Chile?</summary><p>Atendemos desde Santiago a clientes de Chile, Perú, Colombia, México y Argentina, con precios en su moneda. Si estás en otro país de la región, escríbenos y te cotizamos.</p></details><details><summary>¿Tengo que saber de tecnología?</summary><p>No. Tú nos cuentas qué hace tu negocio y qué quieres lograr; nosotros diseñamos, publicamos y administramos.</p></details></div>
-  </div>
-</section>
-
-<section class="seccion" style="padding-top:0"><div class="wrap"><div class="cierre revelar">
-  <h2>Hablemos de tu negocio.</h2>
-  <p>Treinta minutos para entender qué te está costando clientes. Sin compromiso.</p>
-  <div class="cierre-acc"><a class="btn blanco" href="/agendar/">Agendar una reunión</a><a class="enlace" href="https://wa.me/56988989824?text=Hola%2C%20quiero%20conversar%20sobre%20mi%20negocio%20con%20C%C3%B3ndor." target="_blank" rel="noopener">Prefiero WhatsApp <span aria-hidden="true">→</span></a></div>
-</div></div></section>
 </main>
-<footer class="pie">
-  <div class="wrap">
-    <div class="pie-grid">
-      <div class="pie-marca">
-        <img src="/condor/marca/condor-logo-horizontal.svg" alt="condor.ai" width="124" height="26">
-        <p>Web, tienda online y el sistema que da seguimiento a cada cliente. Desde Santiago, para Latinoamérica.</p>
-      </div>
-      <div><h4>Servicios</h4><ul>
-        <li><a href="/productos/crm/">Cóndor CRM</a></li>
-        <li><a href="/productos/ecommerce/">Cóndor Ecommerce</a></li>
-        <li><a href="/productos/sites/">Cóndor Sites</a></li></ul></div>
-      <div><h4>Empresa</h4><ul>
-        <li><a href="/equipo/">Equipo</a></li>
-        <li><a href="/#trabajos">Trabajos</a></li>
-        <li><a href="/blog/">Blog</a></li>
-        <li><a href="/contacto/">Contacto</a></li>
-        <li><a href="/acceso">Acceso clientes</a></li></ul></div>
-      <div><h4>Escríbenos</h4><ul>
-        <li><a href="mailto:contacto@condorai.cl">contacto@condorai.cl</a></li>
-        <li><a href="https://wa.me/56988989824" target="_blank" rel="noopener">+56 9 8898 9824</a></li>
-        <li><a href="/agendar/">Agendar una reunión</a></li></ul></div>
-    </div>
-    <div class="pie-base">
-      <span>© 2026 Cóndor AI · Santiago, Chile</span>
-      <span style="display:flex;flex-wrap:wrap;gap:6px 22px"><a href="/legal/privacidad/" style="color:inherit">Privacidad</a><a href="/legal/terminos/" style="color:inherit">Términos y condiciones</a><a href="/legal/cancelacion/" style="color:inherit">Política de cancelación</a></span>
-      <span class="redes"><a href="https://www.instagram.com/condor.ai/" aria-label="Instagram" title="Instagram" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.5" cy="6.5" r="1.2"/></svg></a><a href="https://www.tiktok.com/@condor_ai" aria-label="TikTok" title="TikTok" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M15 2h3c.3 2.4 1.7 3.9 4 4.2v3.1a8.1 8.1 0 0 1-4-1.2v7.2a6.7 6.7 0 1 1-5.9-6.6V12a3.4 3.4 0 1 0 2.9 3.3V2Z"/></svg></a><a href="https://www.linkedin.com/company/condorai-development/" aria-label="LinkedIn" title="LinkedIn" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M4 3a2 2 0 1 0 0 4 2 2 0 0 0 0-4ZM2.3 9h3.4v12H2.3ZM9 9h3.3v1.7C13 9.5 14.2 9 15.8 9c3.2 0 4.2 2 4.2 5v7h-3.4v-6.3c0-1.5-.3-2.8-2-2.8s-2.2 1.3-2.2 2.8V21H9Z"/></svg></a><a href="https://www.facebook.com/p/Condor-ai-61589812719000/" aria-label="Facebook" title="Facebook" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M14 22v-9h3l.5-3H14V8c0-.9.3-1.5 1.6-1.5h2V3.8c-.4-.1-1.6-.2-2.8-.2-2.8 0-4.6 1.7-4.6 4.8V10H7v3h3.2v9Z"/></svg></a></span>
-    </div>
+<footer class="pie"><div class="env">
+  <div class="pie-grid">
+    <div class="pie-marca"><img src="/condor/marca/condor-logo-horizontal-blanco.svg" alt="condor.ai" width="122" height="26"><p>Web, contenido, anuncios y seguimiento comercial en un solo sistema. Desde Santiago, para Latinoamérica.</p></div>
+    <div><h4>Soluciones</h4><ul><li><a href="/">Cóndor One</a></li><li><a href="/soluciones/sites/">Cóndor Sites</a></li><li><a href="/soluciones/content/">Cóndor Content</a></li><li><a href="/soluciones/ads/">Cóndor Ads</a></li><li><a href="/soluciones/track/">Cóndor Track</a></li><li><a href="/soluciones/software/">Cóndor Software</a></li></ul></div>
+    <div><h4>Empresa</h4><ul><li><a href="/equipo/">Equipo</a></li><li><a href="/#trabajo">Trabajos</a></li><li><a href="/blog/">Blog</a></li><li><a href="/contacto/">Contacto</a></li><li><a href="/acceso">Acceso clientes</a></li></ul></div>
+    <div><h4>Escríbenos</h4><ul><li><a href="mailto:contacto@condorai.cl">contacto@condorai.cl</a></li><li><a href="https://wa.me/56988989824" target="_blank" rel="noopener">+56 9 8898 9824</a></li><li><a href="/agendar/">Agendar una reunión</a></li></ul></div>
   </div>
-</footer>
+  <div class="pie-base">
+    <span>© 2026 Cóndor AI · Santiago, Chile</span>
+    <span class="leg"><a href="/legal/privacidad/">Privacidad</a><a href="/legal/terminos/">Términos y condiciones</a><a href="/legal/cancelacion/">Política de cancelación</a></span>
+    <span class="redes"><a href="https://www.instagram.com/condor.ai/" aria-label="Instagram" title="Instagram" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.5" cy="6.5" r="1.2"/></svg></a><a href="https://www.tiktok.com/@condor_ai" aria-label="TikTok" title="TikTok" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M15 2h3c.3 2.4 1.7 3.9 4 4.2v3.1a8.1 8.1 0 0 1-4-1.2v7.2a6.7 6.7 0 1 1-5.9-6.6V12a3.4 3.4 0 1 0 2.9 3.3V2Z"/></svg></a><a href="https://www.linkedin.com/company/condorai-development/" aria-label="LinkedIn" title="LinkedIn" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 3a2 2 0 1 0 0 4 2 2 0 0 0 0-4ZM2.3 9h3.4v12H2.3ZM9 9h3.3v1.7C13 9.5 14.2 9 15.8 9c3.2 0 4.2 2 4.2 5v7h-3.4v-6.3c0-1.5-.3-2.8-2-2.8s-2.2 1.3-2.2 2.8V21H9Z"/></svg></a><a href="https://www.facebook.com/p/Condor-ai-61589812719000/" aria-label="Facebook" title="Facebook" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M14 22v-9h3l.5-3H14V8c0-.9.3-1.5 1.6-1.5h2V3.8c-.4-.1-1.6-.2-2.8-.2-2.8 0-4.6 1.7-4.6 4.8V10H7v3h3.2v9Z"/></svg></a></span>
+  </div>
+</div></footer>
 <a class="wsp" href="https://wa.me/56988989824?text=Hola%2C%20quiero%20conversar%20sobre%20mi%20negocio%20con%20C%C3%B3ndor." target="_blank" rel="noopener" aria-label="Escribir por WhatsApp"><svg viewBox="0 0 24 24" width="28" height="28" fill="currentColor" aria-hidden="true"><path d="M12.04 2A9.9 9.9 0 0 0 3.6 17l-1.5 5 5.1-1.4A9.9 9.9 0 1 0 12.04 2Zm5.8 14c-.25.7-1.45 1.35-2 1.4-.5.05-1.15.2-3.7-.8-3.1-1.2-5.1-4.4-5.25-4.6-.15-.2-1.25-1.65-1.25-3.15s.8-2.25 1.1-2.55c.25-.3.6-.35.8-.35h.55c.2 0 .4 0 .6.45.25.55.8 1.95.85 2.1.1.15.1.3 0 .5l-.3.45c-.15.15-.3.35-.15.65.15.25.65 1.1 1.4 1.75 1 .85 1.8 1.15 2.1 1.3.25.15.45.1.6-.1.2-.25.7-.8.9-1.1.2-.3.4-.25.65-.15l2 .95c.25.15.45.2.5.3.1.15.1.7-.15 1.4Z"/></svg></a>
-<script src="/condor/app.js?v=f24bb631" defer></script>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"¿Cuánto demora tener mi web o mi tienda?","acceptedAnswer":{"@type":"Answer","text":"El plazo depende del contenido y del alcance, y lo dejamos por escrito en la propuesta antes de empezar. Para una tienda online, nuestro objetivo es publicar entre 7 y 10 días hábiles desde que arranca la construcción."}},{"@type":"Question","name":"¿Qué incluye el soporte?","acceptedAnswer":{"@type":"Answer","text":"Los ajustes menores sobre lo que ya está publicado: textos, imágenes, horarios, datos de contacto y contenido, hasta 4 por semana. Nos escribes por el chat de tu portal, WhatsApp o correo, con el cambio completo (qué, dónde y el material), y lo resolvemos. Las funciones nuevas, las integraciones y los rediseños completos se cotizan por separado, siempre antes de trabajar."}},{"@type":"Question","name":"¿Cómo cancelo?","acceptedAnswer":{"@type":"Answer","text":"Nos avisas por escrito, por correo o WhatsApp, y te explicamos el cierre paso a paso. Tienes la política completa en la página de cancelación."}},{"@type":"Question","name":"¿Qué pasa con mi web si dejo de pagar?","acceptedAnswer":{"@type":"Answer","text":"Nosotros administramos el hosting, así que si el servicio se deja de pagar, el sitio se da de baja. Pero no te quedas sin nada: te entregamos la carpeta completa del proyecto y las credenciales de todo lo que usamos como proveedor (hosting, DNS y lo demás), para que tú, o quien tú elijas, lo vuelva a publicar."}},{"@type":"Question","name":"¿El dominio es mío?","acceptedAnswer":{"@type":"Answer","text":"Sí. Si ya tienes uno, lo conectamos. Si necesitas uno, te ayudamos a elegirlo y te confirmamos el costo de registro y renovación. El dominio y sus accesos quedan a nombre de tu empresa."}},{"@type":"Question","name":"¿Cómo se paga?","acceptedAnswer":{"@type":"Answer","text":"Con Mercado Pago y dLocal Go: tarjeta y los medios de pago disponibles en tu país. Ves el precio en la moneda de tu país y lo confirmamos por escrito antes de cobrar."}},{"@type":"Question","name":"¿Hay contrato o permanencia mínima?","acceptedAnswer":{"@type":"Answer","text":"Las condiciones de cada servicio (plazo, alcance y valor) quedan por escrito en la propuesta que aceptas. El plan mensual se paga mes a mes; el anual se paga por adelantado y tiene 25 % de descuento."}},{"@type":"Question","name":"¿Trabajan solo en Chile?","acceptedAnswer":{"@type":"Answer","text":"Atendemos desde Santiago a clientes de Chile, Perú, Colombia, México y Argentina, con precios en su moneda. Si estás en otro país de la región, escríbenos y te cotizamos."}},{"@type":"Question","name":"¿Tengo que saber de tecnología?","acceptedAnswer":{"@type":"Answer","text":"No. Tú nos cuentas qué hace tu negocio y qué quieres lograr; nosotros diseñamos, publicamos y administramos."}}]}</script>
+<script src="/condor/one/lib/gsap.min.js" defer></script>
+<script src="/condor/one/lib/ScrollTrigger.min.js" defer></script>
+<script src="/condor/one/one.js?v=848f0e01" defer></script>
 </body>
 </html>

@@ -36,10 +36,9 @@ export const anual = (mensual) => Math.round(mensual * 12 * (1 - DESCUENTO_ANUAL
 
 /* ── Navegación ─────────────────────────────────────────────────────── */
 export const NAV = [
-  { href: "/productos/crm/", texto: "CRM" },
-  { href: "/productos/ecommerce/", texto: "Ecommerce" },
-  { href: "/productos/sites/", texto: "Sites" },
-  { href: "/#trabajos", texto: "Trabajos" },
+  { href: "/", texto: "Cóndor One" },
+  { href: "/soluciones/", texto: "Soluciones" },
+  { href: "/#trabajo", texto: "Trabajos" },
   { href: "/equipo/", texto: "Equipo" },
   { href: "/blog/", texto: "Blog" },
 ];

@@ -2,7 +2,8 @@
  * Genera el sitio público de condorai.cl 2.0 (23-oct-2026).
  *
  * Reemplaza a scripts/gen-sitio.mjs (el sitio de Joaquín: 4 líneas, Bárbara, Track, Media).
- * Los servicios ahora son tres: Cóndor CRM, Cóndor Ecommerce y Cóndor Sites.
+ * Dic-2026: la portada presenta Cóndor One y /soluciones/ tiene Sites, Content, Ads, Track y Software
+ * (scripts/condor/one.mjs). CRM y Ecommerce se retiraron: sus enlaces redirigen.
  *
  *   node scripts/gen-condor.mjs      (lo corre `npm run build` antes de vite)
  *
@@ -15,7 +16,8 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { SITIO } from "./condor/datos.mjs";
 import { redireccion } from "./condor/plantilla.mjs";
-import { inicio, producto, equipo, contacto, agendar } from "./condor/paginas.mjs";
+import { equipo, contacto, agendar } from "./condor/paginas.mjs";
+import { inicioOne, solucionesIndice, solucion, SOLUCIONES, RUTAS_SOLUCIONES } from "./condor/one.mjs";
 import { ARTICULOS, blogIndice, blogArticulo } from "./condor/blog.mjs";
 import { cancelacion, privacidad, terminos } from "./condor/legal.mjs";
 
@@ -28,10 +30,9 @@ const escribir = (ruta, contenido) => {
 
 /* ── Páginas vigentes ── */
 const paginas = [
-  ["rediseno/inicio.html", inicio()],
-  ["productos/sites/index.html", producto("sites")],
-  ["productos/ecommerce/index.html", producto("ecommerce")],
-  ["productos/crm/index.html", producto("crm")],
+  ["rediseno/inicio.html", inicioOne()],
+  ["soluciones/index.html", solucionesIndice()],
+  ...SOLUCIONES.map((s) => [`soluciones/${s.clave}/index.html`, solucion(s.clave)]),
   ["equipo/index.html", equipo()],
   ["contacto/index.html", contacto()],
   ["agendar/index.html", agendar()],
@@ -45,9 +46,12 @@ paginas.forEach(([ruta, html]) => escribir(ruta, html));
 
 /* ── Páginas retiradas: se conserva el enlace, no la oferta ── */
 const retiradas = {
-  "productos/index.html": "/#soluciones",
-  "productos/media/index.html": "/",
-  "productos/track/index.html": "/productos/crm/",
+  "productos/index.html": "/soluciones/",
+  "productos/sites/index.html": "/soluciones/sites/",
+  "productos/crm/index.html": "/soluciones/track/",
+  "productos/ecommerce/index.html": "/soluciones/sites/",
+  "productos/media/index.html": "/soluciones/content/",
+  "productos/track/index.html": "/soluciones/track/",
   "productos/agentes/index.html": "/",
   "productos/barbara/index.html": "/",
   "productos/barbara/plantillas-gratis/index.html": "/",
@@ -59,7 +63,7 @@ const retiradas = {
 Object.entries(retiradas).forEach(([ruta, destino]) => escribir(ruta, redireccion(destino)));
 
 /* ── SEO ── */
-const urls = ["/", "/productos/crm/", "/productos/ecommerce/", "/productos/sites/", "/equipo/", "/blog/", "/contacto/", "/agendar/",
+const urls = ["/", ...RUTAS_SOLUCIONES, "/equipo/", "/blog/", "/contacto/", "/agendar/",
   ...ARTICULOS.map((a) => `/blog/${a.slug}/`), "/legal/privacidad/", "/legal/terminos/", "/legal/cancelacion/"];
 escribir("sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `  <url><loc>${SITIO}${u}</loc></url>`).join("\n")}\n</urlset>\n`);
 escribir("robots.txt", `User-agent: *\nAllow: /\nDisallow: /acceso\n\nSitemap: ${SITIO}/sitemap.xml\n`);
