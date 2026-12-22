@@ -1,0 +1,6 @@
+/* Lámina con las dos pantallas de WhatsApp para la ficha de Track → public/condor/pdf/fuente-track.jpg */
+import { fileURLToPath } from "node:url"; import { dirname, join } from "node:path"; import { waLista, waChat } from "../one.mjs";
+const { chromium } = await import(process.env.PW || "/Users/osito/Proyectos/optimizo-ai-workspace/node_modules/playwright-core/index.mjs");
+const b = await chromium.launch({ executablePath: "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", args: ["--headless=new"] }), p = await (await b.newContext({ viewport: { width: 1640, height: 800 } })).newPage();
+await p.goto("http://localhost:4620/robots.txt"); await p.setContent(`<html><head><base href="http://localhost:4620/"><link rel="stylesheet" href="/condor/one/one.css"><link rel="stylesheet" href="/condor/one/v3.css"><style>body{margin:0}.e{width:1640px;height:800px;background:#f5f5f7;position:relative;overflow:hidden}.iph{position:absolute!important;--w:460px;top:40px}.a{left:290px}.b{left:890px}</style></head><body><div class="e">${waLista("a")}${waChat("b")}</div></body></html>`, { waitUntil: "load" });
+await p.waitForTimeout(400); await p.screenshot({ path: join(dirname(fileURLToPath(import.meta.url)), "../../../public/condor/pdf/fuente-track.jpg"), quality: 88 }); await b.close();

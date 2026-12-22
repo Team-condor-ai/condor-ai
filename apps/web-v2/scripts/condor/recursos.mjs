@@ -1,0 +1,92 @@
+/* Recursos de condorai.cl: casos de éxito, artículos y fichas/brochures. Y el marco de las páginas legales. */
+import { SITIO } from "./datos.mjs";
+import { esc } from "./plantilla.mjs";
+import { svg, LINEAS, logoProd, ruta } from "./barra.mjs";
+import { doc, R, telImg, ipad } from "./one.mjs";
+import { flecha, cab2, fin, panelesCasos } from "./inicio.mjs";
+import { chat } from "./soluciones.mjs";
+import { CASOS, TRABAJOS_MAS } from "./casos.mjs";
+import { ARTICULOS } from "./articulos.mjs";
+export { ARTICULOS, CASOS };
+
+const nom = (k) => (k === "one" ? "Cóndor One" : "Cóndor " + LINEAS.find((s) => s.clave === k).nombre);
+const migas = (l) => `<div class="migas"><a href="/">Inicio</a><span>/</span><a href="/recursos/">Recursos</a>${l.map(([n, u]) => `<span>/</span>${u ? `<a href="${u}">${n}</a>` : `<span>${n}</span>`}`).join("")}</div>`;
+const ld = (l) => ({ "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: l.map(([n, u], i) => ({ "@type": "ListItem", position: i + 1, name: n, item: SITIO + u })) });
+const port = (a) => `${R}/blog/${a.slug}.jpg`;
+const tarjeta = (a, cls = "") => `<a class="ar ${cls} ap" href="/blog/${a.slug}/"><img src="${port(a)}" alt="" width="1600" height="900" loading="lazy"><div><span>${a.categoria}, ${a.min} min</span><h3>${esc(a.titulo)}</h3>${cls ? `<p>${esc(a.extracto)}</p>` : ""}</div></a>`;
+
+export const FICHAS = [
+  { k: "brochure", n: "Brochure de Cóndor", d: "Quiénes somos, qué hacemos, cómo trabajamos y qué hemos logrado.", f: "brochure-condor-2026.pdf", p: "21 páginas" },
+  ...[["one", "Los cuatro servicios en un solo sistema."], ["sites", "Qué incluye y cómo se desarrolla."], ["content", "Formatos, parrilla mensual y proceso de aprobación."], ["ads", "Plataformas, creativos, optimización e informe."], ["track", "Canales, agente de IA y seguimiento."], ["arm", "Negocios, cotizaciones, agenda y aplicaciones."], ["software", "Qué construimos, cómo y con qué se conecta."], ["servers", "Equipos, configuración, instalación y soporte."], ["computers", "Equipos, configuración, entrega y mantención."], ["office", "Redes, salas de reuniones y equipamiento."]].map(([k, d]) => ({ k, n: "Ficha " + nom(k), d, f: `ficha-condor-${k}.pdf`, p: "4 páginas" })),
+];
+const ficha = (x, i) => `<a class="fi${i ? "" : " g"} ap" href="/condor/pdf/${x.f}" data-doc="${esc(x.n)}"><span class="fi-v lam p-${x.k === "brochure" ? "one" : x.k}"><img src="/condor/pdf/${x.f.replace(".pdf", ".jpg")}" alt="Portada de ${esc(x.n)}" loading="lazy"></span><span class="fi-t"><b>${x.n}</b><small>${x.d}</small><em>${svg("descarga")}PDF, ${x.p}</em></span></a>`;
+
+export function recursos() {
+  const dest = ARTICULOS.find((a) => a.destacado) || ARTICULOS[0], otros = ARTICULOS.filter((a) => a !== dest).slice(-3).reverse();
+  const cuerpo = `<section class="ix"><div class="env"><h1>Recursos</h1><p class="bajada">Casos de éxito, fichas técnicas y artículos para tomar mejores decisiones.</p></div></section>
+<section class="sec pega"><div class="env">${cab2("Casos de éxito")}${panelesCasos()}<div class="fila-fin"><span></span><a class="enlace" href="/recursos/casos/">Ver todos los casos ${flecha}</a></div></div></section>
+<section class="sec gris"><div class="env">${cab2("Fichas y brochures", "Información de cada servicio en PDF, para revisar y compartir.")}<div class="fis">${FICHAS.slice(0, 4).map(ficha).join("")}</div><div class="fila-fin"><span></span><a class="enlace" href="/recursos/fichas/">Ver todas las fichas ${flecha}</a></div></div></section>
+<section class="sec"><div class="env">${cab2("Artículos", "Guías prácticas sobre web, anuncios, ventas e inteligencia artificial.")}${tarjeta(dest, "g")}<div class="ars">${otros.map((a) => tarjeta(a)).join("")}</div><div class="fila-fin"><span></span><a class="enlace" href="/blog/">Ver todos los artículos ${flecha}</a></div></div></section>
+${fin()}`;
+  return doc({ titulo: "Recursos: casos de éxito, fichas y artículos | Cóndor AI", desc: "Casos de éxito con resultados, fichas técnicas y brochure de cada servicio en PDF, y guías prácticas sobre páginas web, anuncios, CRM e inteligencia artificial.", ruta: "/recursos/", cuerpo, actual: "recursos" });
+}
+export function fichas() {
+  const cuerpo = `<section class="ix"><div class="env"><h1>Fichas y brochures</h1><p class="bajada">Información de cada servicio en PDF, para revisar y compartir.</p></div></section>
+<section class="sec pega"><div class="env"><div class="fis">${FICHAS.map(ficha).join("")}</div></div></section>${fin()}`;
+  return doc({ titulo: "Fichas técnicas y brochure de servicios en PDF | Cóndor AI", desc: "Descarga el brochure de Cóndor y la ficha técnica de cada servicio: Sites, Content, Ads, Track, Software y Cóndor One. Qué incluye, cómo se trabaja y qué recibes.", ruta: "/recursos/fichas/", cuerpo, actual: "recursos" });
+}
+
+/* ── Casos ── */
+export function casos() {
+  const cuerpo = `<section class="ix"><div class="env"><h1>Casos de éxito</h1><p class="bajada">El desafío, la solución y los resultados de cada proyecto.</p></div></section>
+<section class="sec pega"><div class="env csl">${CASOS.map((c) => `<a class="cw ap" href="/recursos/casos/${c.slug}/"><img src="${c.foto}" alt="" loading="lazy"><div class="cw-t"><span>${esc(c.cliente)}, ${esc(c.rubro.toLowerCase().replace(" · ", " en ")).replace("chile", "Chile").replace("colombia", "Colombia")}</span><h2>${c.titulo}</h2><div class="cw-m">${c.metricas.map(([n, t]) => `<div><b>${n}</b><span>${t}</span></div>`).join("")}</div><span class="btn blanco">Ver el caso ${flecha}</span></div></a>`).join("")}</div></section>
+<section class="sec gris"><div class="env">${cab2("Otros proyectos")}<div class="tm">${TRABAJOS_MAS.map((t) => { const T = t.url ? "a" : "div"; return `<${T} class="tm-i ap" ${t.url ? `href="${t.url}" target="_blank" rel="noopener"` : ""}><img src="${t.img}" alt="${esc(t.t)}" loading="lazy"${t.alto ? ' class="alto"' : ""}><b>${t.n}</b><p>${t.t}</p></${T}>`; }).join("")}</div></div></section>
+<div style="height:var(--sep)"></div>${fin()}`;
+  return doc({ titulo: "Casos de éxito: resultados reales de nuestros clientes | Cóndor AI", desc: "Neisstech, Delta Force y Tecnobox: qué problema tenían, qué construimos y qué resultados se midieron. Sitios web, campañas, CRM con IA y software a medida.", ruta: "/recursos/casos/", cuerpo, actual: "recursos" });
+}
+const vis = (h) => ({
+  web: () => `<div class="cv lam p-${h.linea}"><div class="web"><div class="cromo"><i></i><i></i><i></i><span>${h.dom}</span></div><div class="vista"><img class="on" src="${h.img}" alt="${esc(h.t)}" loading="lazy"></div></div></div>`,
+  tel: () => `<div class="cv lam p-${h.linea} tres">${h.imgs.map((i) => telImg(i, h.t)).join("")}</div>`,
+  ipad: () => `<div class="cv lam p-${h.linea}">${ipad(h.img, h.t)}</div>`,
+  marco: () => `<div class="cv lam p-${h.linea}"><div class="soft-v"><img src="${h.img}" alt="${esc(h.t)}" loading="lazy"></div></div>`,
+  chat: () => `<div class="cv lam p-${h.linea} con-ch">${chat(h.chat, "Delta Force")}<small>Conversación de ejemplo</small></div>`,
+  foto: () => `<div class="cv"><img class="cv-f" src="${h.img}" alt="${esc(h.t)}" loading="lazy"></div>`,
+})[h.tipo]();
+export function caso(c) {
+  const i = CASOS.indexOf(c), sig = CASOS[(i + 1) % CASOS.length], r = `/recursos/casos/${c.slug}/`;
+  const cuerpo = `<section class="cb"><img src="${c.foto}" alt="" fetchpriority="high"><div class="env">${migas([["Casos", "/recursos/casos/"], [esc(c.cliente)]])}<h1>${c.titulo}</h1></div></section>
+<section class="cm"><div class="env"><div class="cm-n">${c.metricas.map(([n, t]) => `<div><b>${n}</b><span>${t}</span></div>`).join("")}</div><p>${c.periodo}</p></div></section>
+<section class="sec"><div class="env cr"><p class="cr-l ap">${c.resumen}</p><div class="cr-d ap"><h2>Cliente</h2><p>${esc(c.cliente)}<br>${esc(c.rubro)}</p><h2>Lo que hicimos</h2>${c.lineas.map((k) => `<a href="${ruta(k)}"><img src="${logoProd(k)}" alt="">${nom(k)}</a>`).join("")}</div></div></section>
+<section class="sec pega"><div class="env">${cab2("El desafío")}<ul class="cx">${c.antes.map((t) => `<li class="ap">${t}</li>`).join("")}</ul></div></section>
+<section class="sec pega"><div class="env">${cab2("La solución")}<div class="ch-l">${c.hicimos.map((h) => `<article class="ch-i ap"><div class="ch-t"><span><img src="${logoProd(h.linea)}" alt="">${nom(h.linea)}</span><h3>${h.t}</h3><p>${h.d}</p></div>${vis(h)}</article>`).join("")}</div></div></section>
+<section class="sec gris"><div class="env">${cab2("Resultados", c.cierre)}<div class="cifras-g">${c.numeros.map(([n, t]) => `<div class="ap"><b>${n}</b><span>${t}</span></div>`).join("")}</div></div></section>
+<section class="sec"><div class="env"><a class="cw bajo ap" href="/recursos/casos/${sig.slug}/"><img src="${sig.foto}" alt="" loading="lazy"><div class="cw-t"><span>Siguiente caso</span><h2>${sig.titulo}</h2></div></a></div></section>
+${fin({ clave: c.linea })}`;
+  return doc({ titulo: `Caso ${c.cliente}: ${c.corto.replace(/\.$/, "")} | Cóndor AI`, desc: c.desc.slice(0, 200), ruta: r, cuerpo, clara: true, actual: "recursos", og: c.foto, tipo: "article", jsonld: JSON.stringify([{ "@context": "https://schema.org", "@type": "Article", headline: c.titulo, description: c.desc, image: SITIO + c.foto, author: { "@type": "Organization", name: "Cóndor AI", url: SITIO }, publisher: { "@type": "Organization", name: "Cóndor AI", logo: { "@type": "ImageObject", url: SITIO + "/condor/marca/condor-favicon-512.png" } }, datePublished: "2026-12-21", mainEntityOfPage: SITIO + r, inLanguage: "es-CL" }, ld([["Inicio", "/"], ["Recursos", "/recursos/"], ["Casos de éxito", "/recursos/casos/"], [c.cliente, r]])]) });
+}
+
+/* ── Artículos ── */
+export function articulos() {
+  const dest = ARTICULOS.find((a) => a.destacado) || ARTICULOS[0], resto = ARTICULOS.filter((a) => a !== dest), cats = [...new Set(resto.map((a) => a.categoria))];
+  const cuerpo = `<section class="ix"><div class="env"><h1>Artículos</h1><p class="bajada">Guías prácticas sobre páginas web, anuncios, ventas e inteligencia artificial.</p></div></section>
+<section class="sec pega"><div class="env">${tarjeta(dest, "g")}<div class="fl" role="group" aria-label="Filtrar artículos"><button type="button" aria-pressed="true" data-cat="">Todos</button>${cats.map((c) => `<button type="button" aria-pressed="false" data-cat="${c}">${c}</button>`).join("")}</div><div class="ars">${resto.map((a) => tarjeta(a).replace('<a class="ar', `<a data-cat="${a.categoria}" class="ar`)).join("")}</div></div></section>
+${fin()}
+<script>document.querySelectorAll(".fl button").forEach(function(b){b.onclick=function(){document.querySelectorAll(".fl button").forEach(function(x){x.setAttribute("aria-pressed",x===b)});document.querySelectorAll(".ars .ar").forEach(function(a){a.hidden=!!b.dataset.cat&&a.dataset.cat!==b.dataset.cat})}})</script>`;
+  return doc({ titulo: "Artículos sobre páginas web, anuncios, WhatsApp e IA | Cóndor AI", desc: "Guías prácticas para vender mejor: cuánto cuesta una página web en Chile, cómo aparecer en Google Maps, cómo responder por WhatsApp y cómo medir tus anuncios en Meta.", ruta: "/blog/", cuerpo, actual: "recursos" });
+}
+export function articulo(a) {
+  const r = `/blog/${a.slug}/`, rel = a.relacionados.map((s) => ARTICULOS.find((x) => x.slug === s)).filter(Boolean), sol = a.solucion;
+  const cuerpo = `<article><header class="ah"><div class="env">${migas([["Artículos", "/blog/"], [a.categoria]])}<h1>${esc(a.titulo)}</h1><p class="bajada">${esc(a.extracto)}</p><p class="ah-m"><img src="/condor/marca/condor-favicon.svg" alt="">Equipo Cóndor, ${a.min} minutos de lectura</p></div></header>
+<div class="env"><img class="ah-i" src="${port(a)}" alt="" width="1600" height="900" fetchpriority="high"></div>
+<div class="env ac"><nav class="ai" aria-label="En este artículo"><b>En este artículo</b>${a.secciones.map((s) => `<a href="#${s.id}">${esc(s.h2)}</a>`).join("")}${a.faq?.length ? '<a href="#preguntas">Preguntas frecuentes</a>' : ""}</nav>
+<div class="pr"><p class="pr-r">${a.respuesta}</p>${a.secciones.map((s) => `<h2 id="${s.id}">${esc(s.h2)}</h2>${s.html.replace(/<table/g, '<div class="tb"><table').replace(/<\/table>/g, "</table></div>")}`).join("")}
+${a.faq?.length ? `<h2 id="preguntas">Preguntas frecuentes</h2><div class="fq">${a.faq.map((f) => `<details><summary>${esc(f.q)}<i></i></summary><p>${f.a}</p></details>`).join("")}</div>` : ""}
+<a class="pr-c lam p-${sol}" href="${ruta(sol)}"><img src="${logoProd(sol)}" alt=""><span><b>${nom(sol)}</b>${sol === "one" ? "Los cuatro servicios en un solo sistema." : LINEAS.find((s) => s.clave === sol).corto}</span>${flecha}</a></div></div></article>
+<section class="sec gris"><div class="env">${cab2("Artículos relacionados")}<div class="ars">${rel.map((x) => tarjeta(x)).join("")}</div></div></section><div style="height:var(--sep)"></div>
+${fin({ clave: sol })}`;
+  const txt = (h) => h.replace(/<[^>]+>/g, "");
+  return doc({ titulo: `${a.seoTitulo} | Cóndor`, desc: a.desc, ruta: r, cuerpo, actual: "recursos", og: port(a), tipo: "article", jsonld: JSON.stringify([{ "@context": "https://schema.org", "@type": "BlogPosting", headline: a.titulo, description: a.desc, keywords: a.clave, articleSection: a.categoria, image: SITIO + port(a), author: { "@type": "Organization", name: "Cóndor AI", url: SITIO + "/equipo/" }, publisher: { "@type": "Organization", name: "Cóndor AI", logo: { "@type": "ImageObject", url: SITIO + "/condor/marca/condor-favicon-512.png" } }, dateModified: "2026-12-21", mainEntityOfPage: SITIO + r, inLanguage: "es-CL" }, ...(a.faq?.length ? [{ "@context": "https://schema.org", "@type": "FAQPage", mainEntity: a.faq.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: txt(f.a) } })) }] : []), ld([["Inicio", "/"], ["Artículos", "/blog/"], [a.titulo, r]])]) });
+}
+
+/* ── Legales ── */
+export const legal = ({ titulo, desc, ruta: r, bajada, html, fecha }) => doc({ titulo: `${titulo} | Cóndor AI`, desc, ruta: r, cuerpo: `<header class="ah lg"><div class="env"><div class="migas"><a href="/">Inicio</a><span>/</span><span>${titulo}</span></div><h1>${titulo}</h1><p class="bajada">${bajada}</p><p class="ah-m">Última actualización: ${fecha}</p></div></header><div class="env"><div class="pr solo">${html}</div></div>` });

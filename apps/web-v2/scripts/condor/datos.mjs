@@ -2,8 +2,8 @@
    Lo que no está confirmado por Max NO se inventa: se marca como «cotiza». */
 
 export const SITIO = "https://condorai.cl";
-export const WSP = "56988989824";
-export const WSP_VISIBLE = "+56 9 8898 9824";
+export const WSP = "56979731483"; // número de Cóndor desde el 21-dic-2026 (Max)
+export const WSP_VISIBLE = "+56 9 7973 1483";
 export const CORREO = "contacto@condorai.cl"; // Max, 25-oct: un solo correo para todo
 export const FECHA_LEGAL = "25 de octubre de 2026";
 
@@ -95,8 +95,8 @@ export const EQUIPO = [
     texto: "Marca y contenido: cómo se ve y cómo habla Cóndor, los guiones, el video y los textos de cada mensaje." },
   { slug: "diego", nombre: "Diego", rol: "COO", nivel: 3, foto: "/condor/equipo/diego.jpg",
     texto: "Operaciones: implementa cada cliente en el sistema y se encarga del soporte después. Trabaja junto al CTO." },
-  { slug: "ivan", nombre: "Iván", rol: "Trafficker", nivel: 3, foto: "/condor/equipo/ivan.jpg",
-    texto: "Tráfico de pago: monta, mide y optimiza las campañas que traen clientes a Cóndor." },
+  { slug: "ivan", nombre: "Iván", rol: "CCO", nivel: 3, foto: "/condor/equipo/ivan.jpg",
+    texto: "Dirección comercial: lleva la relación con cada cliente nuevo, desde la primera conversación hasta la propuesta, y las campañas que traen a Cóndor sus propios clientes." },
 ];
 
 /* ── Marcas (Max, 23-oct). `alto` = altura en px para que todas pesen parecido.

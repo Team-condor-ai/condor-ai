@@ -15,6 +15,9 @@ export const I = {
   track: '<circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M8.5 6H15a3 3 0 0 1 0 6H9a3 3 0 0 0 0 6h6.5"/>',
   software: '<path d="m8 8-4 4 4 4M16 8l4 4-4 4M13.5 5l-3 14"/>',
   one: '<path d="M12 2.5 3 7l9 4.5L21 7z"/><path d="m3 12 9 4.5 9-4.5M3 17l9 4.5 9-4.5"/>',
+  cora: '<path d="M12 20s-7.5-4.6-7.5-10.2A4.2 4.2 0 0 1 12 7.2a4.2 4.2 0 0 1 7.5 2.6C19.5 15.4 12 20 12 20z"/>',
+  envia: '<path d="M21 3 10 14M21 3l-7 18-4-7-7-4z"/>',
+  descarga: '<path d="M12 4v11M7 11l5 5 5-5M5 20h14"/>',
   flecha: '<path d="M5 12h14M13 6l6 6-6 6"/>',
   pantalla: '<path d="M3 5.5A1.5 1.5 0 0 1 4.5 4h15A1.5 1.5 0 0 1 21 5.5v10a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 15.5Zm5 14.5h8"/><path d="M3 8.5h18"/>',
   servidor: '<rect x="3" y="4" width="18" height="6" rx="1.5"/><rect x="3" y="14" width="18" height="6" rx="1.5"/><path d="M7 7h.01M7 17h.01"/>',
@@ -44,47 +47,85 @@ export const ic = (n, cls = "ic") => `<span class="${cls}"><svg viewBox="0 0 24 
 export const svg = (n) => `<svg viewBox="0 0 24 24" aria-hidden="true">${I[n]}</svg>`;
 /* ── Las cinco soluciones (el orden es el recorrido del cliente) ── */
 export const SOLUCIONES = [
-  { clave: "sites", nombre: "Sites", fase: "Que te encuentren", corto: "Tu web, diseñada, publicada y mantenida.", icono: "sites", img: `${R}/sites/neisstech.jpg` },
-  { clave: "content", nombre: "Content", fase: "Que quieran seguirte", corto: "Reels, carruseles y posts con la voz de tu marca.", icono: "content", img: `${R}/img/lumina/c2-03.jpg` },
-  { clave: "ads", nombre: "Ads", fase: "Que te escriban", corto: "Campañas en Meta y Google que traen interesados.", icono: "ads", img: `${R}/img/ads/tecnobox-E3-v2.jpg` },
-  { clave: "track", nombre: "Track", fase: "Que compren", corto: "Cada interesado, seguido hasta la venta.", icono: "track", img: `${R}/img/arm/ipad-03-pipeline.jpg` },
-  { clave: "software", nombre: "Software", fase: "A tu medida", corto: "Apps, cotizadores y plataformas para tu operación.", icono: "software", img: `${R}/soft/gv-3d.jpg` },
+  { clave: "sites", nombre: "Sites", fase: "Que te encuentren", corto: "Páginas web para empresas.", icono: "sites", img: `${R}/sites/neisstech.jpg` },
+  { clave: "content", nombre: "Content", fase: "Que quieran seguirte", corto: "Contenido para redes sociales.", icono: "content", img: `${R}/img/lumina/c2-03.jpg` },
+  { clave: "ads", nombre: "Ads", fase: "Que te escriban", corto: "Publicidad en Meta y Google.", icono: "ads", img: `${R}/img/ads/tecnobox-E3-v2.jpg` },
+  { clave: "track", nombre: "Track", fase: "Ventas", corto: "Atención y seguimiento por WhatsApp.", icono: "track", img: `${R}/img/arm/ipad-03-pipeline.jpg` },
+  { clave: "arm", nombre: "ARM", fase: "Ventas", corto: "CRM con inteligencia artificial.", icono: "bot", img: `${R}/app/ipad-03-pipeline.jpg` },
+  { clave: "software", nombre: "Software", fase: "A tu medida", corto: "Desarrollo de software a medida.", icono: "software", img: `${R}/soft/gv-3d.jpg` },
 ];
 export const ruta = (c) => `/soluciones/${c}/`;
 
+/* Soluciones físicas (Max, 21-dic-2026): servidores, computadores y tecnología para oficinas */
+export const FISICAS = [
+  { clave: "servers", nombre: "Servers", corto: "Servidores para empresas.", icono: "servidor" },
+  { clave: "computers", nombre: "Computers", corto: "Computadores para empresas.", icono: "pantalla" },
+  { clave: "office", nombre: "Office", corto: "Tecnología para oficinas.", icono: "mundo" },
+];
+/* Las tres líneas digitales (Max, 21-dic-2026: divididas visualmente) */
+const de = (...k) => k.map((c) => SOLUCIONES.find((s) => s.clave === c));
+export const DIGITALES = [
+  { id: "marketing", nombre: "Marketing", desc: "Para que te conozcan y te contacten.", l: de("sites", "content", "ads") },
+  { id: "ventas", nombre: "Ventas", desc: "Para atender y dar seguimiento a tus clientes.", l: de("track", "arm") },
+  { id: "tecnologia", nombre: "Tecnología", desc: "Para desarrollar las herramientas que necesitas.", l: de("software") },
+];
+export const LINEAS = [...SOLUCIONES, ...FISICAS];
+
 /* ── Barra única (todas las páginas) ── */
-const menuSol = () => `<div class="cb-menu" role="menu">
-  <a class="one" href="/soluciones/one/" role="menuitem">${ic("one")}<span><b>Cóndor One</b><small>Los cuatro servicios en un solo sistema, con un solo equipo.</small></span></a>
-  ${SOLUCIONES.map((s) => `<a href="${ruta(s.clave)}" role="menuitem">${ic(s.icono)}<span><b>Cóndor ${s.nombre}</b><small>${s.corto}</small></span></a>`).join("")}
-  <a href="/soluciones/" role="menuitem">${ic("capas")}<span><b>Ver todas</b><small>Las soluciones, una al lado de la otra.</small></span></a>
+export const logoProd = (clave) => `/condor/marca/producto-${clave}.svg`;
+const yo = (actual, k) => (actual === k ? ' aria-current="page"' : "");
+const flechaSvg = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+const caret = '<svg class="caret" viewBox="0 0 12 12" aria-hidden="true"><path d="m2 4 4 4 4-4"/></svg>';
+
+/* Menú de Soluciones: Cóndor One destacado a la izquierda y las cinco líneas con su logo de producto. */
+const linea = (s) => `<a href="${ruta(s.clave)}" role="menuitem"><img src="${logoProd(s.clave)}" alt="" width="40" height="40"><span><b>Cóndor ${s.nombre}</b><small>${s.corto}</small></span></a>`;
+const menuSol = () => `<div class="cb-menu cb-menu-sol" role="menu">
+  <a class="cb-one" href="/soluciones/one/" role="menuitem">
+    <img src="${logoProd("one")}" alt="" width="52" height="52">
+    <span class="cb-mono">Solución integral</span>
+    <b>Cóndor One</b>
+    <small>Página web, contenido, publicidad y CRM en un solo servicio.</small>
+    <span class="cb-ir">Conocer Cóndor One ${flechaSvg}</span>
+  </a>
+  <div class="cb-lineas">
+    <div><span class="cb-mono">Marketing</span>${DIGITALES[0].l.map(linea).join("")}</div>
+    <div><span class="cb-mono">Ventas</span>${DIGITALES[1].l.map(linea).join("")}<span class="cb-mono">Tecnología</span>${DIGITALES[2].l.map(linea).join("")}</div>
+    <div><span class="cb-mono">Soluciones físicas</span>${FISICAS.map(linea).join("")}</div>
+  </div>
+  <a class="cb-pie" href="/soluciones/" role="menuitem">Ver todas las soluciones ${flechaSvg}</a>
 </div>`;
+
+const persona = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/></svg>';
 
 export const barra = (actual = "") => `<div id="cb-progreso" aria-hidden="true"></div>
 <header class="cb-barra">
-  <a class="lg" href="/" aria-label="Cóndor AI, inicio"><img src="/condor/marca/condor-logo-horizontal.svg" alt="condor.ai" width="98" height="21"></a>
-  <nav aria-label="Principal">
-    <div class="cb-desp"><button type="button" aria-expanded="false" aria-haspopup="true">Soluciones<svg viewBox="0 0 12 12"><path d="m2 4 4 4 4-4"/></svg></button>${menuSol()}</div>
-    <a href="/#trabajo">Trabajos</a>
-    <a href="/equipo/"${actual === "equipo" ? ' aria-current="page"' : ""}>Equipo</a>
-    <a href="/blog/"${actual === "blog" ? ' aria-current="page"' : ""}>Recursos</a>
-    <a href="/contacto/"${actual === "contacto" ? ' aria-current="page"' : ""}>Contacto</a>
-  </nav>
-  <div class="der">
-    <a class="acc" href="/acceso">Clientes</a>
-    <a class="cta" href="/agendar/">Agendar</a>
-    <button class="cb-burger" type="button" aria-label="Abrir menú" aria-expanded="false" aria-controls="cb-cajon"><span></span></button>
+  <div class="cb-in">
+    <a class="lg" href="/" aria-label="Cóndor AI, inicio"><img class="lg-n" src="/condor/marca/condor-logo-horizontal.svg" alt="condor.ai" width="112" height="24"><img class="lg-b" src="/condor/marca/condor-logo-horizontal-blanco.svg" alt="" width="112" height="24"></a>
+    <nav aria-label="Principal">
+      <div class="cb-desp"><a class="cb-sol" href="/soluciones/"${yo(actual, "soluciones")}>Soluciones</a><button type="button" aria-expanded="false" aria-haspopup="true" aria-label="Ver soluciones">${caret}</button>${menuSol()}</div>
+      <a href="/recursos/"${yo(actual, "recursos")}>Recursos</a>
+      <a href="/equipo/"${yo(actual, "equipo")}>Equipo</a>
+      <a href="/contacto/"${yo(actual, "contacto")}>Contacto</a>
+    </nav>
+    <div class="der">
+      <a class="cb-icono" href="/acceso" aria-label="Acceso clientes" title="Acceso clientes">${persona}</a>
+      <a class="cta" href="/agendar/">Agendar reunión</a>
+      <button class="cb-burger" type="button" aria-label="Abrir menú" aria-expanded="false" aria-controls="cb-cajon"><span></span></button>
+    </div>
   </div>
 </header>
 <nav class="cb-cajon" id="cb-cajon" aria-label="Menú">
-  <a href="/">Inicio</a>
-  <a href="/soluciones/">Soluciones</a>
-  <a class="sub" href="/soluciones/one/">Cóndor One</a>
-  ${SOLUCIONES.map((s) => `<a class="sub" href="${ruta(s.clave)}">Cóndor ${s.nombre}</a>`).join("")}
-  <a href="/#trabajo">Trabajos</a>
-  <a href="/equipo/">Equipo</a>
-  <a href="/blog/">Recursos</a>
-  <a href="/contacto/">Contacto</a>
-  <a href="/acceso">Acceso clientes</a>
-  <a class="cb-btn" href="/agendar/">Agendar una reunión</a>
+  <a class="cb-fila" href="/soluciones/one/"><img src="${logoProd("one")}" alt="" width="34" height="34">Cóndor One</a>
+  ${DIGITALES.map((d) => `<span class="cb-mono">${d.nombre}</span>${d.l.map((s) => `<a class="cb-fila" href="${ruta(s.clave)}"><img src="${logoProd(s.clave)}" alt="" width="34" height="34">Cóndor ${s.nombre}</a>`).join("")}`).join("")}
+  <span class="cb-mono">Soluciones físicas</span>
+  ${FISICAS.map((s) => `<a class="cb-fila" href="${ruta(s.clave)}"><img src="${logoProd(s.clave)}" alt="" width="34" height="34">Cóndor ${s.nombre}</a>`).join("")}
+  <a class="cb-mono" href="/recursos/">Recursos</a>
+  <a class="cb-fila" href="/recursos/casos/">Casos de éxito</a>
+  <a class="cb-fila" href="/recursos/fichas/">Fichas y brochures</a>
+  <a class="cb-fila" href="/blog/">Artículos</a>
+  <span class="cb-mono">Cóndor</span>
+  <a class="cb-fila" href="/equipo/">Equipo</a>
+  <a class="cb-fila" href="/contacto/">Contacto</a>
+  <a class="cb-fila" href="/acceso">${persona}Acceso clientes</a>
+  <a class="cb-btn" href="/agendar/">Agendar reunión</a>
 </nav>`;
-

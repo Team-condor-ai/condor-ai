@@ -81,12 +81,16 @@
   /* ── cintas: se duplican para que el loop no tenga corte ── */
   $$(".cinta").forEach((c) => { c.innerHTML += c.innerHTML.replace(/<a /g, '<a tabindex="-1" aria-hidden="true" ').replace(/alt="[^"]*"/g, 'alt=""'); });
 
+  /* ── CREA se enciende en orden al entrar ── */
+  const crea = $("#crea-pasos");
+  if (crea) new IntersectionObserver(([e], o) => { if (e.isIntersecting) { crea.classList.add("on"); o.disconnect(); } }, { threshold: 0.35 }).observe(crea);
+
   /* ── frase que se enciende ── */
   const fr = $("#frase");
   if (fr) fr.innerHTML = fr.textContent.trim().split(/\s+/).map((w) => `<span>${w}</span>`).join(" ");
 
   if (!conGsap) {
-    $$(".ap").forEach((e) => { e.style.opacity = 1; e.style.transform = "none"; });
+    $$(".ap").forEach((e) => { e.style.opacity = 1; e.style.transform = "none"; e.classList.add("vis"); });
     $$("#frase span").forEach((s) => (s.style.color = fr.classList.contains("enciende") ? "#151517" : "#fff"));
     $$(".paso").forEach((p) => p.classList.add("on"));
     return;
@@ -101,7 +105,7 @@
     gsap.from(".s-hero .s-marca,.s-hero h1,.s-hero .bajada,.s-hero .acciones,.s-hero .vals", { opacity: 0, y: 26, duration: 1.1, ease: "expo.out", stagger: 0.09 });
     gsap.from(".s-vis > *", { opacity: 0, y: 50, scale: 0.96, duration: 1.3, ease: "expo.out", stagger: 0.12, delay: 0.2 });
   }
-  $$(".ap").forEach((el) => gsap.to(el, { opacity: 1, y: 0, duration: 1, ease: "expo.out", scrollTrigger: { trigger: el, start: "top 90%" } }));
+  $$(".ap").forEach((el) => gsap.to(el, { opacity: 1, y: 0, duration: 1, ease: "expo.out", scrollTrigger: { trigger: el, start: "top 90%", onEnter: () => el.classList.add("vis") } }));
   if (fr && fr.classList.contains("enciende")) gsap.to("#frase span", { color: "#151517", stagger: 0.14, ease: "none", scrollTrigger: { trigger: fr, start: "top 80%", end: "bottom 45%", scrub: true } });
   else if (fr) gsap.to("#frase span", { color: "#fff", stagger: 0.14, ease: "none", scrollTrigger: { trigger: ".pregunta", start: "top 55%", end: "center 40%", scrub: true } });
   if ($("#islas")) ScrollTrigger.create({ trigger: "#islas", start: "top 70%", once: true, onEnter: () => {

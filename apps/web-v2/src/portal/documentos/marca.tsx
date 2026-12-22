@@ -62,7 +62,7 @@ export const EMPRESA = {
   direccion: "", // ← falta
   ciudad: "Santiago, Chile",
   correo: "contacto@condorai.cl",
-  telefono: "+56 9 8898 9824",
+  telefono: "+56 9 7973 1483",
   web: "condorai.cl",
 };
 

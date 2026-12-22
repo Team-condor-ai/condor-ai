@@ -24,8 +24,8 @@ export const EMPRESA = {
   rut: "78.506.854-8",
   domicilio: "Las Condes, Santiago, Chile",
   correo: "contacto@condorai.cl",
-  whatsapp: "56988989824",
-  whatsappVisible: "+56 9 8898 9824",
+  whatsapp: "56979731483",
+  whatsappVisible: "+56 9 7973 1483",
   web: "condorai.cl",
   portal: "condorai.cl/acceso",
 };
@@ -67,7 +67,7 @@ export const GENERALES = {
   bajada: "Se aplican a Cóndor Sites, Cóndor Ecommerce y Cóndor CRM, en todos los países donde prestamos servicio.",
   secciones: [
     { n: 1, titulo: "Partes y definiciones", parrafos: [
-      `1.1. <b>Proveedor</b>: ${E.razonSocial}, RUT ${E.rut}, con domicilio en ${E.domicilio}, que presta sus servicios bajo la marca Cóndor («Cóndor»). Correo ${correo}, WhatsApp ${wsp}, sitio ${E.web}.`,
+      `1.1. <b>Proveedor</b>: ${E.razonSocial}, RUT ${E.rut}, con domicilio en ${E.domicilio}, que presta sus servicios bajo la marca Cóndor ("Cóndor"). Correo ${correo}, WhatsApp ${wsp}, sitio ${E.web}.`,
       `1.2. <b>Cliente</b>: la persona o empresa que contrata uno o más Servicios. <b>Servicio</b>: Cóndor Sites, Cóndor Ecommerce o Cóndor CRM. <b>Propuesta</b>: la cotización o propuesta escrita que el Cliente aceptó. <b>Portal</b>: el área de clientes en ${E.portal}. <b>Período</b>: el mes o el año pagado, contado desde la activación. <b>Anexo de País</b>: las reglas propias del país del Cliente que forman parte de este contrato. <b>Día hábil</b>: de lunes a viernes, sin festivos de Chile.`,
       `1.3. <b>Contenidos del Cliente</b>: textos, imágenes, marcas, catálogos, contactos y conversaciones que el Cliente aporta o genera. <b>Entregables</b>: lo que Cóndor crea para el proyecto del Cliente (diseño, código, textos, configuraciones). <b>Plataforma</b>: el Portal, las herramientas internas de Cóndor y el software de terceros con que se presta el Servicio.`,
     ] },
@@ -77,7 +77,7 @@ export const GENERALES = {
     ] },
     { n: 3, titulo: "Aceptación electrónica", parrafos: [
       `3.1. Estos documentos están siempre disponibles en ${E.web}/legal/terminos y en el Portal, para leerlos, imprimirlos y descargarlos antes y después de contratar.`,
-      `3.2. El contrato se perfecciona cuando el Cliente marca la casilla de aceptación y presiona el botón «Aceptar» en el Portal o en la contratación en línea. Esa acción tiene el valor de una firma electrónica conforme a la Ley N° 19.799 de Chile y a las normas equivalentes del país del Cliente.`,
+      `3.2. El contrato se perfecciona cuando el Cliente marca la casilla de aceptación y presiona el botón "Aceptar" en el Portal o en la contratación en línea. Esa acción tiene el valor de una firma electrónica conforme a la Ley N° 19.799 de Chile y a las normas equivalentes del país del Cliente.`,
       `3.3. Cóndor guarda un registro de cada aceptación: fecha y hora, versión, Servicio, país, dirección IP, navegador y una huella digital (SHA-256) del texto aceptado. El Cliente puede ver y descargar en el Portal la versión que aceptó; si la pide, se la enviamos por correo.`,
       `3.4. Quien acepta declara ser mayor de edad, que sus datos son verdaderos y, si actúa por una empresa, que tiene facultades para obligarla.`,
       `3.5. Si el Cliente contrató antes mediante una Propuesta, aceptar estos Términos no cambia el precio ni los plazos ya pactados en ella.`,
@@ -99,7 +99,7 @@ export const GENERALES = {
       `El Servicio dura un Período y se renueva solo por Períodos iguales hasta que se cancele. No hay permanencia mínima ni cobro por término anticipado, salvo el plazo inicial que la Propuesta pacte expresamente según el Contrato del Servicio.`,
     ] },
     { n: 7, titulo: "Cancelación por el Cliente", parrafos: [
-      `7.1. El Cliente puede cancelar cuando quiera, sin dar motivos ni pagar multas, por <b>cualquiera</b> de estos medios, a su elección (basta uno): (a) el botón «Cancelar servicio» en Mi cuenta del Portal; (b) un mensaje o ticket en el Chat del Portal; (c) un correo a ${correo}; o (d) un WhatsApp al ${wsp}. Cóndor no exige llamadas, trámites presenciales ni escuchar ofertas para cancelar.`,
+      `7.1. El Cliente puede cancelar cuando quiera, sin dar motivos ni pagar multas, por <b>cualquiera</b> de estos medios, a su elección (basta uno): (a) el botón "Cancelar servicio" en Mi cuenta del Portal; (b) un mensaje o ticket en el Chat del Portal; (c) un correo a ${correo}; o (d) un WhatsApp al ${wsp}. Cóndor no exige llamadas, trámites presenciales ni escuchar ofertas para cancelar.`,
       `7.2. La cancelación se hace efectiva al terminar el Período pagado. Hasta esa fecha el Servicio sigue activo, y después no hay más cobros. En el plan anual, el Servicio sigue hasta el final del año pagado y no se reembolsan los meses restantes, salvo lo dispuesto en las cláusulas 10 y 11.`,
       `7.3. Con el botón del Portal, la cancelación queda confirmada en pantalla y registrada al instante. Por los otros medios, Cóndor la confirma por escrito dentro de 5 días hábiles, indicando la fecha de término.`,
       `7.4. Si el Cliente cancela al menos 2 días hábiles antes de la renovación y aun así se le cobra, Cóndor le reembolsa el monto completo dentro de 10 días hábiles.`,
@@ -258,7 +258,7 @@ export const ANEXOS = {
   ]),
   ar: anexo("ar", [
     ["Moneda e impuestos", `Precios en pesos argentinos (ARS). Como esos precios se revisan con frecuencia, todo ajuste se avisa con 30 días corridos según la cláusula 5.5 de los Términos Generales. Cóndor emite una factura de exportación de servicios desde Chile; las percepciones o impuestos argentinos que agreguen el banco o la tarjeta del Cliente son de su cargo.`],
-    ["Consumidor", `Si el Cliente es consumidor, se aplica la Ley N° 24.240 de Defensa del Consumidor. Puede revocar la contratación dentro de 10 días corridos (artículo 34), también con el botón «Cancelar servicio» del Portal, que funciona como botón de arrepentimiento y de baja.`],
+    ["Consumidor", `Si el Cliente es consumidor, se aplica la Ley N° 24.240 de Defensa del Consumidor. Puede revocar la contratación dentro de 10 días corridos (artículo 34), también con el botón "Cancelar servicio" del Portal, que funciona como botón de arrepentimiento y de baja.`],
     ["Reclamos", `Además de los canales de Cóndor, el consumidor puede acudir a la autoridad de defensa del consumidor de su jurisdicción, y son competentes los tribunales de su domicilio.`],
     ["Datos personales", `Ley N° 25.326 de Protección de los Datos Personales.`],
     ["Firma electrónica", `Ley N° 25.506 de Firma Digital.`],

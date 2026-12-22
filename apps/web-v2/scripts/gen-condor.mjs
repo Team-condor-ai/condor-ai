@@ -16,9 +16,10 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { SITIO } from "./condor/datos.mjs";
 import { redireccion } from "./condor/plantilla.mjs";
-import { contacto, agendar } from "./condor/paginas.mjs";
-import { inicioCondor, paginaOne, equipoCondor, solucionesIndice, solucion, SOLUCIONES, RUTAS_SOLUCIONES } from "./condor/one.mjs";
-import { ARTICULOS, blogIndice, blogArticulo } from "./condor/blog.mjs";
+import { inicio, equipo, contacto, agendar } from "./condor/inicio.mjs";
+import { one, indice, solucion, RUTAS_SOLUCIONES } from "./condor/soluciones.mjs";
+import { LINEAS } from "./condor/barra.mjs";
+import { ARTICULOS, CASOS, recursos, fichas, casos, caso, articulos, articulo } from "./condor/recursos.mjs";
 import { cancelacion, privacidad, terminos } from "./condor/legal.mjs";
 
 const PUB = join(dirname(fileURLToPath(import.meta.url)), "..", "public");
@@ -30,18 +31,22 @@ const escribir = (ruta, contenido) => {
 
 /* ── Páginas vigentes ── */
 const paginas = [
-  ["rediseno/inicio.html", inicioCondor()],
-  ["soluciones/one/index.html", paginaOne()],
-  ["soluciones/index.html", solucionesIndice()],
-  ...SOLUCIONES.map((s) => [`soluciones/${s.clave}/index.html`, solucion(s.clave)]),
-  ["equipo/index.html", equipoCondor()],
+  ["rediseno/inicio.html", inicio()],
+  ["soluciones/one/index.html", one()],
+  ["soluciones/index.html", indice()],
+  ...LINEAS.map((s) => [`soluciones/${s.clave}/index.html`, solucion(s.clave)]),
+  ["equipo/index.html", equipo()],
+  ["recursos/index.html", recursos()],
+  ["recursos/fichas/index.html", fichas()],
+  ["recursos/casos/index.html", casos()],
+  ...CASOS.map((c) => [`recursos/casos/${c.slug}/index.html`, caso(c)]),
   ["contacto/index.html", contacto()],
   ["agendar/index.html", agendar()],
   ["legal/privacidad/index.html", privacidad()],
   ["legal/terminos/index.html", terminos()],
   ["legal/cancelacion/index.html", cancelacion()],
-  ["blog/index.html", blogIndice()],
-  ...ARTICULOS.map((a) => [`blog/${a.slug}/index.html`, blogArticulo(a)]),
+  ["blog/index.html", articulos()],
+  ...ARTICULOS.map((a) => [`blog/${a.slug}/index.html`, articulo(a)]),
 ];
 paginas.forEach(([ruta, html]) => escribir(ruta, html));
 
@@ -64,7 +69,7 @@ const retiradas = {
 Object.entries(retiradas).forEach(([ruta, destino]) => escribir(ruta, redireccion(destino)));
 
 /* ── SEO ── */
-const urls = ["/", ...RUTAS_SOLUCIONES, "/equipo/", "/blog/", "/contacto/", "/agendar/",
+const urls = ["/", ...RUTAS_SOLUCIONES, "/recursos/", "/recursos/casos/", ...CASOS.map((c) => `/recursos/casos/${c.slug}/`), "/recursos/fichas/", "/equipo/", "/blog/", "/contacto/", "/agendar/",
   ...ARTICULOS.map((a) => `/blog/${a.slug}/`), "/legal/privacidad/", "/legal/terminos/", "/legal/cancelacion/"];
 escribir("sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `  <url><loc>${SITIO}${u}</loc></url>`).join("\n")}\n</urlset>\n`);
 escribir("robots.txt", `User-agent: *\nAllow: /\nDisallow: /acceso\n\nSitemap: ${SITIO}/sitemap.xml\n`);

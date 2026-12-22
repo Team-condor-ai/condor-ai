@@ -2,15 +2,10 @@
    términos generales + contrato por servicio + anexo por país. Cancelación y privacidad dicen lo mismo en simple.
    Conviene que un abogado las revise. */
 import { CORREO, WSP_VISIBLE, FECHA_LEGAL } from "./datos.mjs";
-import { pagina } from "./plantilla.mjs";
+import { legal } from "./recursos.mjs";
 import { ANEXOS, CONTRATOS, EMPRESA, GENERALES, VERSION, VIGENTE_DESDE, resumen } from "../../src/legal/contenido.mjs";
 
-const marco = ({ titulo, desc, ruta, bajada, html, fecha = FECHA_LEGAL }) => pagina({
-  titulo: `${titulo} — Cóndor AI`, desc, ruta,
-  cuerpo: `<section class="texto-hero"><div class="wrap"><div class="migas"><a href="/">Inicio</a><span>/</span><span>${titulo}</span></div>
-  <h1>${titulo}</h1><p class="bajada">${bajada}</p><p class="actualizado">Última actualización: ${fecha}</p></div></section>
-  <div class="wrap"><div class="prosa">${html}</div></div>`,
-});
+const marco = ({ fecha = FECHA_LEGAL, ...r }) => legal({ fecha, ...r });
 
 const doc = (d) => `<h2 id="${d.id}">${d.titulo}</h2>
 <p><em>${d.bajada}</em></p>
@@ -45,7 +40,7 @@ export const cancelacion = () => marco({
 <h2>1. Cómo cancelar</h2>
 <p>Cuando quieras y sin dar motivos, por <strong>cualquiera</strong> de estos medios (basta uno):</p>
 <ul>
-<li>el botón <strong>«Cancelar servicio»</strong> en Mi cuenta de tu portal;</li>
+<li>el botón <strong>"Cancelar servicio"</strong> en Mi cuenta de tu portal;</li>
 <li>un mensaje en el <strong>chat</strong> de tu portal;</li>
 <li>un correo a <a href="mailto:${CORREO}">${CORREO}</a>;</li>
 <li>un WhatsApp al ${WSP_VISIBLE}.</li>
@@ -88,7 +83,7 @@ export const privacidad = () => marco({
   bajada: "Qué datos recogemos, para qué los usamos y qué puedes hacer con ellos. En palabras simples.",
   html: `
 <h2>1. Quiénes somos</h2>
-<p>${EMPRESA.razonSocial} («Cóndor»), RUT ${EMPRESA.rut}, con domicilio en ${EMPRESA.domicilio}, crea sitios web, tiendas online y sistemas de seguimiento de clientes para negocios de Chile, Perú, Colombia, México y Argentina. Para cualquier tema de esta política, escríbenos a <a href="mailto:${CORREO}">${CORREO}</a>.</p>
+<p>${EMPRESA.razonSocial} ("Cóndor"), RUT ${EMPRESA.rut}, con domicilio en ${EMPRESA.domicilio}, crea sitios web, tiendas online y sistemas de seguimiento de clientes para negocios de Chile, Perú, Colombia, México y Argentina. Para cualquier tema de esta política, escríbenos a <a href="mailto:${CORREO}">${CORREO}</a>.</p>
 
 <h2>2. Qué datos recogemos</h2>
 <ul>

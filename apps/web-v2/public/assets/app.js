@@ -59,6 +59,6 @@ document.addEventListener("DOMContentLoaded", () => {
     ev.preventDefault();
     const d = new FormData(cf);
     const msg = `Hola condor.ai 👋%0A%0ANombre: ${d.get("nombre") || ""}%0ANegocio: ${d.get("negocio") || ""}%0AServicio de interés: ${d.get("servicio") || ""}%0AMensaje: ${d.get("mensaje") || ""}`;
-    window.open(`https://wa.me/56988989824?text=${msg}`, "_blank");
+    window.open(`https://wa.me/56979731483?text=${msg}`, "_blank");
   });
 });
