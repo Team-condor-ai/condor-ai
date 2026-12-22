@@ -2,6 +2,7 @@
 // Solo el equipo puede ejecutar esta operación financiera.
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { FALTA_2FA, nivelSesion } from "../_shared/acceso.ts";
 
 const CORS = {
   "Access-Control-Allow-Origin": "*",
@@ -42,6 +43,7 @@ Deno.serve(async (req) => {
   );
   const { data: admin } = await sb.from("admins").select("email").eq("email", user.email).maybeSingle();
   if (!admin) return json({ error: "solo el equipo puede gestionar suscripciones" }, 403);
+  if (nivelSesion(auth) !== "aal2") return json({ error: FALTA_2FA }, 403);
 
   let cobroId = "", accion = "";
   try {

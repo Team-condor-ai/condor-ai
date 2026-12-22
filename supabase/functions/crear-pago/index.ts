@@ -11,9 +11,11 @@
 //
 // Secreto: MP_ACCESS_TOKEN  (de la cuenta Mercado Pago)
 // Deploy:  supabase functions deploy crear-pago --project-ref <ref>   (CON verificación de JWT)
-// El cliente debe estar logueado en el portal; se identifica por su correo.
+// El cliente debe estar logueado con su 2FA y ser encargado de pagos de la empresa del cobro (`cliente_ve_pagos`).
+// Un cliente solo puede pagar un cobro que ya existe, por su `cobro_id`; crear cobros es del equipo.
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { FALTA_2FA, nivelSesion, puedePagarPor } from "../_shared/acceso.ts";
 import {
   portalBase,
   validarMonedaCuenta,
@@ -116,11 +118,12 @@ Deno.serve(async (req) => {
     if (b?.concepto) conceptoPedido = String(b.concepto).slice(0, 200);
   } catch { /* default */ }
 
-  // Identificar al usuario por su sesión (correo)
+  // Identificar al usuario por su sesión
   const auth = req.headers.get("Authorization") || "";
   const sbUser = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_ANON_KEY")!, { global: { headers: { Authorization: auth } } });
   const { data: { user } } = await sbUser.auth.getUser();
   if (!user?.email) return json({ error: "no autenticado" }, 401);
+  if (nivelSesion(auth) !== "aal2") return json({ error: FALTA_2FA }, 403);
 
   const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
 
@@ -148,10 +151,17 @@ Deno.serve(async (req) => {
     clienteId = cobroObjetivo?.cliente_id ?? null;
   }
 
-  // Admin puede cobrar a cualquier cliente (cliente_id); el cliente normal, solo a sí mismo
+  // Admin puede cobrar a cualquier cliente (cliente_id). El cliente, solo un cobro que ya existe y de una empresa
+  // donde es encargado de pagos: la empresa sale del cobro, nunca de lo que mande el navegador. Que el cobro no
+  // exista o sea de otra empresa se responde igual, para no confirmar ids ajenos.
   let cliente: any = null;
-  if (esAdmin && clienteId) cliente = (await sb.from("clientes").select("*").eq("id", clienteId).maybeSingle()).data;
-  else cliente = (await sb.from("clientes").select("*").eq("email", user.email).maybeSingle()).data;
+  if (!esAdmin) {
+    if (!cobroId) return json({ error: "falta el cobro" }, 400);
+    const { data: suyo } = await sb.from("cobros").select("cliente_id").eq("id", cobroId).maybeSingle();
+    if (!suyo || !(await puedePagarPor(sbUser, suyo.cliente_id))) return json({ error: "cobro no encontrado" }, 404);
+    clienteId = suyo.cliente_id;
+  }
+  if (clienteId) cliente = (await sb.from("clientes").select("*").eq("id", clienteId).maybeSingle()).data;
   if (!cliente) return json({ error: "cliente no encontrado" }, 404);
 
   // RESOLVER EL COBRO — Y LA PROTECCIÓN DEL MONTO, QUE NO SE RELAJA
@@ -168,8 +178,7 @@ Deno.serve(async (req) => {
   if (cobroId) {
     cobro = (await sb.from("cobros").select("*").eq("id", cobroId).maybeSingle()).data;
     if (!cobro) return json({ error: "cobro no encontrado" }, 404);
-    // Un cliente logueado solo puede pagar SUS cobros. Sin esta línea, mandando
-    // el id de otro cobro se podría generar el link de pago de un tercero.
+    // El cobro y el cliente tienen que ser el mismo par (el equipo manda los dos).
     if (cobro.cliente_id !== cliente.id) return json({ error: "ese cobro no es de este cliente" }, 403);
   } else {
     // CAMINO VIEJO (las pantallas que todavía llaman con `tipo`). Se resuelve
