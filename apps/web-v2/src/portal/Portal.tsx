@@ -72,6 +72,11 @@ const MisBoletas = lazy(() =>
 const Cotizaciones = lazy(() => import("./cotizador/Cotizaciones").then((m) => ({ default: m.Cotizaciones })));
 const EditorCotizacion = lazy(() => import("./cotizador/Editor").then((m) => ({ default: m.Editor })));
 const ServiciosCotizador = lazy(() => import("./cotizador/Servicios").then((m) => ({ default: m.Servicios })));
+// CHAT INTERNO DEL EQUIPO, SOLO EN DIFERIDO (20-dic-2026)
+// Se pide únicamente desde las rutas y el menú del equipo: la sesión de un cliente nunca descarga ni ejecuta
+// este código. Igual la barrera real está en la base: sus funciones responden 403 a quien no es del equipo.
+const ChatEquipo = lazy(() => import("./equipo-chat/ChatEquipo"));
+const ContadorEquipo = lazy(() => import("./equipo-chat/Contador"));
 
 const cargando = <div className="cuerpo"><p className="vacio">Cargando…</p></div>;
 const dif = (n: React.ReactNode) => <Suspense fallback={cargando}>{n}</Suspense>;
@@ -98,6 +103,7 @@ const MENU_STAFF: Grupo[] = [
     ] },
   { titulo: "Equipo", clave: "organizacion", icono: "tablero",
     entradas: [
+      { a: "/acceso/chat-equipo", texto: "Chat equipo", icono: "chat" },
       { a: "/acceso/organizacion/tablero", texto: "Tareas", icono: "tablero" },
       { a: "/acceso/organizacion/calendario", texto: "Calendario", icono: "reuniones" },
       { a: "/acceso/cerebro", texto: "Cerebro", icono: "grafo" },
@@ -156,11 +162,19 @@ function Marco({
   // Mensajes sin leer: número en «Chat» del menú y en el título de la pestaña del navegador.
   const noLeidos = useNoLeidos(!!buscador);
   const porRevisar = usePorRevisar(!!buscador);
+  // Chat interno: el número lo entrega `ContadorEquipo` (solo se monta para el equipo, abajo).
+  const [equipoChat, setEquipoChat] = useState({ sinLeer: 0, menciones: 0 });
+  const noLeidosEquipo = buscador ? equipoChat.sinLeer : 0;
+  const totalNoLeidos = noLeidos + noLeidosEquipo;
   useEffect(() => {
     const base = document.title.replace(/^\(\d+\+?\) /, "");
-    document.title = noLeidos ? `(${noLeidos}) ${base}` : base;
-  }, [noLeidos]);
-  const menuConInsignias = useMemo(() => menu.map((g) => ({ ...g, entradas: g.entradas.map((e) => (e.a === "/acceso/chat" ? { ...e, insignia: noLeidos } : e.a === "/acceso/cotizaciones" ? { ...e, insignia: porRevisar } : e)) })), [menu, noLeidos, porRevisar]);
+    document.title = totalNoLeidos ? `(${totalNoLeidos}) ${base}` : base;
+  }, [totalNoLeidos]);
+  const menuConInsignias = useMemo(() => menu.map((g) => ({ ...g, entradas: g.entradas.map((e) => (
+    e.a === "/acceso/chat" ? { ...e, insignia: noLeidos }
+    : e.a === "/acceso/cotizaciones" ? { ...e, insignia: porRevisar }
+    : e.a === "/acceso/chat-equipo" ? { ...e, insignia: noLeidosEquipo }
+    : e)) })), [menu, noLeidos, noLeidosEquipo, porRevisar]);
 
   return (
     <div className="app">
@@ -192,6 +206,7 @@ function Marco({
         </div>
       </main>
       {buscador && <BuscadorGlobal grupos={menu} />}
+      {buscador && <Suspense fallback={null}><ContadorEquipo onCambio={setEquipoChat} /></Suspense>}
     </div>
   );
 }
@@ -253,6 +268,7 @@ function PortalContenido() {
           <Route path="dashboard" element={<Dashboard />} />
           <Route path="ranking" element={<Ranking />} />
           <Route path="chat" element={<Bandeja />} />
+          <Route path="chat-equipo" element={dif(<ChatEquipo />)} />
           <Route path="solicitudes" element={<Navigate to="/acceso/chat" replace />} />
           {/* "clientes" (sin línea) sigue viva por los links viejos que
               traen `?ver=<id>` desde Cobros/Panel/Mapa -- Productos lee ese
