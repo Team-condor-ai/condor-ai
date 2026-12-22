@@ -21,26 +21,41 @@
 <link rel="preload" href="/condor/fuentes/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/condor/tokens.css?v=7fb74482">
 <link rel="stylesheet" href="/condor/estilo.css?v=d15b6126">
+<link rel="stylesheet" href="/condor/one/barra.css?v=bcc7ca35">
 <script>document.documentElement.classList.remove("sin-js")</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"«Con Instagram me basta»: lo que se te escapa si no tienes web","description":"Las redes son una vitrina excelente, pero no son tuyas. Qué cubre una web que Instagram no puede cubrir, y qué tiene que tener para trabajar.","author":{"@type":"Organization","name":"Cóndor AI"},"publisher":{"@type":"Organization","name":"Cóndor AI"},"mainEntityOfPage":"https://condorai.cl/blog/web-profesional-2026/"}</script>
 </head>
 <body>
 <a class="salto" href="#contenido">Saltar al contenido</a>
-<header class="nav-fijo">
-  <div class="nav acrilico denso">
-    <a class="marca" href="/" aria-label="Cóndor AI, inicio"><img src="/condor/marca/condor-logo-horizontal.svg" alt="condor.ai" width="112" height="24"></a>
-    <nav class="nav-links" aria-label="Principal"><a href="/">Cóndor One</a><a href="/soluciones/">Soluciones</a><a href="/#trabajo">Trabajos</a><a href="/equipo/">Equipo</a><a href="/blog/" aria-current="page">Blog</a></nav>
-    <div class="nav-der">
-      <a class="acceso" href="/acceso">Clientes</a>
-      <a class="btn chico" href="/agendar/">Agendar reunión</a>
-      <button class="burger" type="button" aria-label="Abrir menú" aria-expanded="false" aria-controls="cajon"><span></span></button>
-    </div>
+<div id="cb-progreso" aria-hidden="true"></div>
+<header class="cb-barra">
+  <a class="lg" href="/" aria-label="Cóndor AI, inicio"><img src="/condor/marca/condor-logo-horizontal.svg" alt="condor.ai" width="98" height="21"></a>
+  <nav aria-label="Principal">
+    <a href="/">Cóndor One</a>
+    <div class="cb-desp"><button type="button" aria-expanded="false" aria-haspopup="true">Soluciones<svg viewBox="0 0 12 12"><path d="m2 4 4 4 4-4"/></svg></button><div class="cb-menu" role="menu">
+  <a class="one" href="/" role="menuitem"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5 3 7l9 4.5L21 7z"/><path d="m3 12 9 4.5 9-4.5M3 17l9 4.5 9-4.5"/></svg></span><span><b>Cóndor One</b><small>Los cuatro servicios en un solo sistema, con un solo equipo.</small></span></a>
+  <a href="/soluciones/sites/" role="menuitem"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="4" width="19" height="14" rx="2.5"/><path d="M2.5 8h19M8 21h8M12 18v3"/></svg></span><span><b>Cóndor Sites</b><small>Tu web, diseñada, publicada y mantenida.</small></span></a><a href="/soluciones/content/" role="menuitem"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="m10.5 9.5 4 2.5-4 2.5z"/></svg></span><span><b>Cóndor Content</b><small>Reels, carruseles y posts con la voz de tu marca.</small></span></a><a href="/soluciones/ads/" role="menuitem"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1Z"/><path d="M15 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/></svg></span><span><b>Cóndor Ads</b><small>Campañas en Meta y Google que traen interesados.</small></span></a><a href="/soluciones/track/" role="menuitem"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M8.5 6H15a3 3 0 0 1 0 6H9a3 3 0 0 0 0 6h6.5"/></svg></span><span><b>Cóndor Track</b><small>Cada interesado, seguido hasta la venta.</small></span></a><a href="/soluciones/software/" role="menuitem"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 8-4 4 4 4M16 8l4 4-4 4M13.5 5l-3 14"/></svg></span><span><b>Cóndor Software</b><small>Apps, cotizadores y plataformas para tu operación.</small></span></a>
+  <a href="/soluciones/" role="menuitem"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="13" height="13" rx="2.5"/><path d="M8 21h11a2 2 0 0 0 2-2V8"/></svg></span><span><b>Ver todas</b><small>Las soluciones, una al lado de la otra.</small></span></a>
+</div></div>
+    <a href="/#trabajo">Trabajos</a>
+    <a href="/equipo/">Equipo</a>
+    <a href="/blog/" aria-current="page">Blog</a>
+  </nav>
+  <div class="der">
+    <a class="acc" href="/acceso">Clientes</a>
+    <a class="cta" href="/agendar/">Agendar</a>
+    <button class="cb-burger" type="button" aria-label="Abrir menú" aria-expanded="false" aria-controls="cb-cajon"><span></span></button>
   </div>
 </header>
-<nav class="cajon" id="cajon" aria-label="Menú">
-  <a href="/">Cóndor One</a><a href="/soluciones/">Soluciones</a><a href="/#trabajo">Trabajos</a><a href="/equipo/">Equipo</a><a href="/blog/">Blog</a>
+<nav class="cb-cajon" id="cb-cajon" aria-label="Menú">
+  <a href="/">Cóndor One</a>
+  <a href="/soluciones/">Soluciones</a>
+  <a class="sub" href="/soluciones/sites/">Cóndor Sites</a><a class="sub" href="/soluciones/content/">Cóndor Content</a><a class="sub" href="/soluciones/ads/">Cóndor Ads</a><a class="sub" href="/soluciones/track/">Cóndor Track</a><a class="sub" href="/soluciones/software/">Cóndor Software</a>
+  <a href="/#trabajo">Trabajos</a>
+  <a href="/equipo/">Equipo</a>
+  <a href="/blog/">Blog</a>
   <a href="/acceso">Acceso clientes</a>
-  <a class="btn" href="/agendar/">Agendar una reunión</a>
+  <a class="cb-btn" href="/agendar/">Agendar una reunión</a>
 </nav>
 <main id="contenido">
 
@@ -127,6 +142,7 @@
 </footer>
 <a class="wsp" href="https://wa.me/56988989824?text=Hola%2C%20quiero%20conversar%20sobre%20mi%20negocio%20con%20C%C3%B3ndor." target="_blank" rel="noopener" aria-label="Escribir por WhatsApp"><svg viewBox="0 0 24 24" width="28" height="28" fill="currentColor" aria-hidden="true"><path d="M12.04 2A9.9 9.9 0 0 0 3.6 17l-1.5 5 5.1-1.4A9.9 9.9 0 1 0 12.04 2Zm5.8 14c-.25.7-1.45 1.35-2 1.4-.5.05-1.15.2-3.7-.8-3.1-1.2-5.1-4.4-5.25-4.6-.15-.2-1.25-1.65-1.25-3.15s.8-2.25 1.1-2.55c.25-.3.6-.35.8-.35h.55c.2 0 .4 0 .6.45.25.55.8 1.95.85 2.1.1.15.1.3 0 .5l-.3.45c-.15.15-.3.35-.15.65.15.25.65 1.1 1.4 1.75 1 .85 1.8 1.15 2.1 1.3.25.15.45.1.6-.1.2-.25.7-.8.9-1.1.2-.3.4-.25.65-.15l2 .95c.25.15.45.2.5.3.1.15.1.7-.15 1.4Z"/></svg></a>
 <script src="/condor/app.js?v=f24bb631" defer></script>
+<script src="/condor/one/barra.js?v=fee3cdc3" defer></script>
 
 </body>
 </html>

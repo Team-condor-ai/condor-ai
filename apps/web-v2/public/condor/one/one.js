@@ -6,25 +6,6 @@
   const conGsap = typeof gsap !== "undefined" && !reducido;
   if (!conGsap) document.body.classList.add("est");
 
-  /* ── barra: Soluciones desplegable + menú del celular ── */
-  $$(".desp").forEach((d) => {
-    const b = $("button", d);
-    const abrir = (v) => { d.classList.toggle("abierto", v); b.setAttribute("aria-expanded", v); };
-    b.addEventListener("click", (e) => { e.stopPropagation(); abrir(!d.classList.contains("abierto")); });
-    if (matchMedia("(hover: hover)").matches) {
-      let t; d.addEventListener("mouseenter", () => { clearTimeout(t); abrir(true); });
-      d.addEventListener("mouseleave", () => { t = setTimeout(() => abrir(false), 180); });
-    }
-    document.addEventListener("click", (e) => { if (!d.contains(e.target)) abrir(false); });
-    document.addEventListener("keydown", (e) => { if (e.key === "Escape") abrir(false); });
-  });
-  const burger = $(".burger"), cajon = $("#cajon");
-  if (burger && cajon) burger.addEventListener("click", () => {
-    const v = !cajon.classList.contains("abierto");
-    cajon.classList.toggle("abierto", v); burger.setAttribute("aria-expanded", v);
-    document.documentElement.style.overflow = v ? "hidden" : "";
-  });
-
   /* ── celular con reels ── */
   const ICO = {
     cam: '<svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="14" rx="4"/><circle cx="12" cy="13" r="3.4"/><path d="M8 6l1.2-2h5.6L16 6"/></svg>',
@@ -112,7 +93,6 @@
   }
 
   gsap.registerPlugin(ScrollTrigger);
-  if ($("#progreso")) gsap.to("#progreso", { scaleX: 1, ease: "none", scrollTrigger: { start: 0, end: "max", scrub: 0.2 } });
   if ($(".hero h1 .l")) {
     gsap.from(".hero h1 .l > span", { yPercent: 112, duration: 1.2, ease: "expo.out", stagger: 0.14, delay: 0.1 });
     gsap.from(".hero .lockup,.hero .bajada,.hero .acciones,.hero .vals,.hero .modulos,.desliza", { opacity: 0, y: 22, duration: 1.1, ease: "expo.out", stagger: 0.1, delay: 0.45 });

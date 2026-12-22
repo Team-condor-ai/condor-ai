@@ -1,6 +1,7 @@
 /* Plantilla compartida: cabecera, barra, pie, cierre y piezas repetidas. */
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
+import { barra, VB } from "./barra.mjs";
 import { SITIO, CORREO, WSP, WSP_VISIBLE, NAV, PAISES, MARCAS, FAQ, REDES, wsp } from "./datos.mjs";
 
 const publico = (f) => new URL("../../public/" + f, import.meta.url);
@@ -9,26 +10,6 @@ export const VER = { tokens: ver("condor/tokens.css"), estilo: ver("condor/estil
 
 export const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 export const flecha = '<span aria-hidden="true">→</span>';
-
-const barra = (ruta) => {
-  const activo = (h) => (h === ruta || (h.length > 1 && !h.includes("#") && ruta.startsWith(h))) ? ' aria-current="page"' : "";
-  return `<header class="nav-fijo">
-  <div class="nav acrilico denso">
-    <a class="marca" href="/" aria-label="Cóndor AI, inicio"><img src="/condor/marca/condor-logo-horizontal.svg" alt="condor.ai" width="112" height="24"></a>
-    <nav class="nav-links" aria-label="Principal">${NAV.map((n) => `<a href="${n.href}"${activo(n.href)}>${n.texto}</a>`).join("")}</nav>
-    <div class="nav-der">
-      <a class="acceso" href="/acceso">Clientes</a>
-      <a class="btn chico" href="/agendar/">Agendar reunión</a>
-      <button class="burger" type="button" aria-label="Abrir menú" aria-expanded="false" aria-controls="cajon"><span></span></button>
-    </div>
-  </div>
-</header>
-<nav class="cajon" id="cajon" aria-label="Menú">
-  ${NAV.map((n) => `<a href="${n.href}">${n.texto}</a>`).join("")}
-  <a href="/acceso">Acceso clientes</a>
-  <a class="btn" href="/agendar/">Agendar una reunión</a>
-</nav>`;
-};
 
 export const pie = () => `<footer class="pie">
   <div class="wrap">
@@ -90,16 +71,18 @@ ${noindex ? '<meta name="robots" content="noindex,follow">\n' : ""}<link rel="ca
 <link rel="preload" href="/condor/fuentes/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/condor/tokens.css?v=${VER.tokens}">
 <link rel="stylesheet" href="/condor/estilo.css?v=${VER.estilo}">
+<link rel="stylesheet" href="/condor/one/barra.css?v=${VB.css}">
 <script>document.documentElement.classList.remove("sin-js")</script>
 ${jsonld ? `<script type="application/ld+json">${jsonld}</script>\n` : ""}</head>
 <body>
 <a class="salto" href="#contenido">Saltar al contenido</a>
-${barra(ruta)}
+${barra(ruta.startsWith("/equipo") ? "equipo" : ruta.startsWith("/blog") ? "blog" : "")}
 <main id="contenido">
 ${cuerpo}
 </main>
 ${pie()}
 <script src="/condor/app.js?v=${VER.app}" defer></script>
+<script src="/condor/one/barra.js?v=${VB.js}" defer></script>
 ${scripts}
 </body>
 </html>

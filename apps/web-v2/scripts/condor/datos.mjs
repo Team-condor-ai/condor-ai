@@ -105,6 +105,7 @@ export const MARCAS = [
   { n: "Delta Force", logo: "/condor/clientes/delta-force.png", alto: 46 },
   { n: "Ebi Foods", logo: "/condor/clientes/ebi-foods.png", alto: 44 },
   { n: "Eternity Homes" },
+  { n: "Howden", logo: "/condor/clientes/howden.png", alto: 24 },
   { n: "Neisstech", logo: "/condor/clientes/neisstech.png", alto: 30 },
   { n: "Optimizo", logo: "/condor/clientes/optimizo.svg", alto: 34 },
   { n: "Tecnobox", logo: "/condor/clientes/tecnobox.png", alto: 32 },
