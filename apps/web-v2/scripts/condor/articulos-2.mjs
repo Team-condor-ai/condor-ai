@@ -65,7 +65,7 @@ export const ARTICULOS_2 = [
       { q: "¿Una pyme también tiene que cumplir?", a: "Sí. El tamaño no te deja fuera de la ley. Lo que existe para las empresas de menor tamaño es la posibilidad de recibir una amonestación escrita en vez de una multa durante el primer año." },
       { q: "¿Puedo seguir escribiendo por WhatsApp a mis clientes?", a: "Sí, si tienes una razón válida para hacerlo, usas el dato para lo que lo pediste y respetas a quien pide que no le escribas más." },
     ],
-    fuentes: [["Ley 21.855 y nueva fecha, estudio AZ", "https://www.az.cl/ley-de-proteccion-de-datos-personales-congreso-aprueba-postergacion-de-su-entrada-en-vigencia-al-15-de-octubre-de-2027/"], ["Ley 21.855 en la Biblioteca del Congreso Nacional", "https://www.bcn.cl/leychile/navegar?idNorma=1230520"], ["Ficha de la Ley 21.719, Biblioteca del Congreso Nacional", "https://www.bcn.cl/balance-legislativo/detalle/ficha_LEY_21719_2024-12-13"]],
+    fuentes: [["Ley 21.855 y nueva fecha, estudio AZ", "https://www.az.cl/ley-de-proteccion-de-datos-personales-congreso-aprueba-postergacion-de-su-entrada-en-vigencia-al-15-de-octubre-de-2027/"], ["Ley 21.855 en la Biblioteca del Congreso Nacional", "https://www.bcn.cl/leychile/navegar?idNorma=1230520"], ["Ley 21.719 en la Biblioteca del Congreso Nacional", "https://www.bcn.cl/leychile/navegar?idNorma=1209272"]],
     relacionados: ["respaldo-de-informacion-regla-3-2-1", "planilla-de-clientes-se-queda-corta", "como-elegir-un-crm"],
   },
   {

@@ -97,12 +97,28 @@ ${fin()}
 <script>document.querySelectorAll(".fl button").forEach(function(b){b.onclick=function(){document.querySelector(".ars").classList.toggle("todos",!b.dataset.cat);document.querySelectorAll(".fl button").forEach(function(x){x.setAttribute("aria-pressed",x===b)});document.querySelectorAll(".ars .ar").forEach(function(a){a.hidden=!!b.dataset.cat&&a.dataset.cat!==b.dataset.cat})}})</script>`;
   return doc({ titulo: "Artículos sobre páginas web, anuncios, WhatsApp e IA | Cóndor AI", desc: "Guías prácticas para vender mejor: cuánto cuesta una página web en Chile, cómo aparecer en Google Maps, cómo responder por WhatsApp y cómo medir tus anuncios en Meta.", ruta: "/blog/", cuerpo, actual: "recursos" });
 }
+/* Capturas dentro del artículo: después de qué sección van y qué mirar en ellas */
+const C = (n) => `${R}/blog/capturas/${n}.jpg`;
+const CAPTURAS = {
+  "ley-21719-proteccion-de-datos": { "que-cambio": [C("ley-21855"), "La Ley 21.855, que postergó la fecha, en la Biblioteca del Congreso Nacional.", "Ficha de la Ley 21.855, publicada el 23 de noviembre de 2026"] },
+  "google-ads-o-meta-ads": { "comprobar": [C("biblioteca-anuncios"), "La Biblioteca de anuncios de Meta es pública. Elige Chile, escribe tu rubro y mira qué anuncia tu competencia y desde cuándo.", "Biblioteca de anuncios de Meta con una búsqueda de muebles en Chile"] },
+  "cuanto-invertir-en-publicidad": { "diario": [C("google-presupuesto"), "La explicación oficial está en la ayuda de Google Ads.", "Página de ayuda de Google Ads sobre presupuestos diarios promedio"] },
+  "agente-de-ia-para-whatsapp": { "costo-meta": [C("whatsapp-precios"), "Meta publica aquí las reglas de cobro. Revísala antes de firmar una propuesta.", "Documentación de Meta sobre los precios de la plataforma de WhatsApp Business"] },
+  "computadores-para-empresas-como-elegir": { "windows": [C("windows-10"), "El aviso de Microsoft sobre el fin del soporte de Windows 10.", "Página de Microsoft sobre el fin del soporte de Windows 10"] },
+  "que-pasa-si-dejas-de-pagar-tu-web": { "dominio-vencido": [C("nic-chile"), "En NIC Chile se inscriben y renuevan los dominios .cl.", "Portada de NIC Chile con las opciones para inscribir y renovar un dominio"] },
+  "planilla-de-clientes-se-queda-corta": { "cuando-se-queda-corta": [`${R}/app/ipad-03-pipeline.jpg`, "Los mismos datos en un CRM: cada negocio en su etapa, con monto y fecha de cierre. Datos de ejemplo.", "Negocios ordenados por etapa en un CRM"] },
+  "whatsapp-business-o-crm": { "ejemplo-mismo-cliente": [`${R}/app/ipad-04-negocio.jpg`, "La ficha de un negocio en un CRM. Datos de ejemplo.", "Ficha de un negocio en un CRM"] },
+  "como-elegir-un-crm": { "funciones": [`${R}/app/ipad-02-calendario.jpg`, "La agenda del equipo dentro del CRM. Datos de ejemplo.", "Calendario de reuniones en un CRM"] },
+  "software-a-medida-o-programa-listo": { "senales": [`${R}/sites/cotizador.jpg`, "Un cotizador que desarrollamos para Neisstech: el cliente responde unas preguntas y descarga un rango de precio.", "Cotizador en línea de Neisstech"] },
+  "medula-el-cerebro-de-tu-empresa": { "donde-entra-medula": [`${R}/sites/medula.jpg`, "Medula conecta tu asistente de IA con los documentos y sistemas de la empresa.", "Página de Medula"] },
+};
+const figura = (a, id) => { const c = CAPTURAS[a.slug]?.[id]; return c ? `<figure class="pr-i"><img src="${c[0]}" alt="${esc(c[2])}" loading="lazy"><figcaption>${c[1]}</figcaption></figure>` : ""; };
 export function articulo(a) {
   const r = `/blog/${a.slug}/`, rel = a.relacionados.map((s) => ARTICULOS.find((x) => x.slug === s)).filter(Boolean), sol = a.solucion;
   const cuerpo = `<article><header class="ah"><div class="env">${migas([["Artículos", "/blog/"], [a.categoria]])}<h1>${esc(a.titulo)}</h1><p class="bajada">${esc(a.extracto)}</p><p class="ah-m"><img src="/condor/marca/condor-favicon.svg" alt=""><span><a href="/equipo/">Equipo Cóndor</a>, ${a.min} minutos de lectura. Actualizado el <time datetime="${editado(a)}">${fechaLarga(editado(a))}</time></span></p></div></header>
 <div class="env"><img class="ah-i" ${fuente(port(a), "(max-width:1300px) 94vw, 1240px")} alt="" width="1600" height="900" fetchpriority="high"></div>
 <div class="env ac"><nav class="ai" aria-label="En este artículo"><b>En este artículo</b>${a.secciones.map((s) => `<a href="#${s.id}">${esc(s.h2)}</a>`).join("")}${a.faq?.length ? '<a href="#preguntas">Preguntas frecuentes</a>' : ""}</nav>
-<div class="pr"><p class="pr-r">${a.respuesta}</p>${a.secciones.map((s) => `<h2 id="${s.id}">${esc(s.h2)}</h2>${s.html.replace(/<table/g, '<div class="tb"><table').replace(/<\/table>/g, "</table></div>")}`).join("")}
+<div class="pr"><p class="pr-r">${a.respuesta}</p>${a.secciones.map((s) => `<h2 id="${s.id}">${esc(s.h2)}</h2>${s.html.replace(/<table/g, '<div class="tb"><table').replace(/<\/table>/g, "</table></div>")}${figura(a, s.id)}`).join("")}
 ${a.faq?.length ? `<h2 id="preguntas">Preguntas frecuentes</h2><div class="fq">${a.faq.map((f) => `<details><summary>${esc(f.q)}<i></i></summary><p>${f.a}</p></details>`).join("")}</div>` : ""}
 ${a.fuentes?.length ? `<div class="pr-f"><b>Fuentes</b><ul>${a.fuentes.map(([t, u]) => `<li><a href="${u}" target="_blank" rel="noopener">${esc(t)}</a></li>`).join("")}</ul></div>` : ""}
 <a class="pr-c lam p-${sol}" href="${ruta(sol)}"><img src="${logoProd(sol)}" alt=""><span><b>${nom(sol)}</b>${sol === "one" ? "Los cuatro servicios en un solo sistema." : LINEAS.find((s) => s.clave === sol).corto}</span>${flecha}</a></div></div></article>
