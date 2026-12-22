@@ -5,7 +5,7 @@ import type { Persona } from "../staff/personas";
 import { AlCerebro } from "./AlCerebro";
 import { cargoDe } from "./cargos";
 import {
-  agregarItem, editarMensaje, eliminarMensaje, esReservado, LISTAS, nombreVisible, revisarImagen, tieneDocumento, TIPOS_IMAGEN,
+  agregarItem, editarMensaje, eliminarMensaje, esReservado, LISTAS, nombreVisible, revisarImagen, SISTEMA, tieneDocumento, TIPOS_IMAGEN,
   useConversacionEquipo, vidaEnlace, type Canal, type MensajeEquipo,
 } from "./datos";
 import { Avatar, Lightbox, Mensaje, type AccionesMensaje } from "./Mensaje";
@@ -201,12 +201,16 @@ export function Conversacion({ canal, yo, equipo, cabecera, irA, alLlegar, enfoc
             <b>{canal.tipo === "canal" ? `Todavía no hay mensajes en ${canal.titulo ? "este canal" : `#${canal.nombre}`}` : "Todavía no se han escrito"}</b>
             {!archivado && <small>Escribe el primero. Enter envía; Shift + Enter baja de línea.</small>}
           </div>
-        ) : ms.map((m) => {
+        ) : ms.map((m, i) => {
           const d = dia(m.creado_en); const sep = d !== diaPrevio; diaPrevio = d;
+          // Seguido: mismo autor que el mensaje de arriba, el mismo día y a menos de 5 min; no repite avatar ni nombre.
+          const ant = ms[i - 1];
+          const seguido = !!ant && !sep && !m.responde_a && ant.autor_email === m.autor_email && ant.autor_email !== SISTEMA
+            && new Date(m.creado_en).getTime() - new Date(ant.creado_en).getTime() < 5 * 60 * 1000;
           return (
             <div key={m.id} className="chat-bloque">
               {sep && <p className="chat-dia"><span>{d}</span></p>}
-              <Mensaje m={m} persona={persona(m.autor_email)} equipo={equipo} yo={yo} vida={vidaEnlace(canal)} acciones={acciones}
+              <Mensaje m={m} seguido={seguido} persona={persona(m.autor_email)} equipo={equipo} yo={yo} vida={vidaEnlace(canal)} acciones={acciones}
                 onIrACita={(id) => void irAMensaje(id)} onAmpliar={setVisor} resaltado={resaltado === m.id} />
             </div>
           );

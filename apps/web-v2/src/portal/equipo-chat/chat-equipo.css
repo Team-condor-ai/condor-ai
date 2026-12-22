@@ -24,6 +24,12 @@
 .eq-msg-cab time { font: 500 10.5px/1 var(--cp-mono); color: var(--texto-3); }
 .eq-msg-cuerpo p { margin: 2px 0 0; font-size: 14px; line-height: 1.45; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--texto); }
 .eq-msg-cuerpo a { color: var(--azul); text-decoration: underline; text-underline-offset: 2px; }
+/* Mensajes seguidos del mismo autor: sin avatar ni cabecera; la hora asoma en el hueco del avatar al pasar el cursor. */
+.eq-msg.seguido { padding-top: 0; padding-bottom: 0; }
+.eq-msg.seguido .eq-msg-cuerpo p { margin-top: 0; padding: 2px 0; }
+.eq-hora-lado { flex: none; width: 34px; text-align: center; font: 500 9.5px/1.45 var(--cp-mono); color: var(--texto-3); opacity: 0; padding-top: 4px; }
+.eq-msg.seguido:hover .eq-hora-lado, .eq-msg.seguido:focus-within .eq-hora-lado { opacity: 1; }
+@media (hover: none) { .eq-hora-lado { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .eq-msg { animation: none; } }
 
 /* ── Menciones ───────────────────────────────────────────────────────────── */
