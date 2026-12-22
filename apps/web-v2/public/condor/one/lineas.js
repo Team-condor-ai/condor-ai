@@ -25,7 +25,7 @@
 })();
 /* Cóndor One: la foto fija acompaña a la etapa que se está leyendo. */
 (() => {
-  const V = [...document.querySelectorAll(".cam-v img")], L = [...document.querySelectorAll(".cam-l li")];
+  const V = [...document.querySelectorAll(".reco-v img")], L = [...document.querySelectorAll(".reco-l li")];
   if (!V.length) return;
   const ver = new IntersectionObserver((es) => es.forEach((e) => { if (!e.isIntersecting) return; const i = L.indexOf(e.target); V.forEach((v, j) => v.classList.toggle("on", j === i)); L.forEach((l, j) => l.classList.toggle("on", j === i)); }), { rootMargin: "-49% 0px -49% 0px" });
   L.forEach((l) => ver.observe(l));

@@ -91,7 +91,7 @@ export function doc({ titulo, desc, ruta: r, cuerpo, actual = "", jsonld = "", c
 <title>${esc(titulo)}</title>
 <meta name="description" content="${esc(desc)}">
 <meta name="theme-color" content="#ffffff">
-<link rel="canonical" href="${url}">
+<link rel="alternate" type="application/rss+xml" title="Artículos de Cóndor AI" href="/blog/rss.xml"><link rel="canonical" href="${url}">
 <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
 <meta property="og:site_name" content="Cóndor AI">
 <meta property="og:title" content="${esc(titulo)}">

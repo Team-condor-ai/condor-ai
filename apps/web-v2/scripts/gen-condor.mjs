@@ -20,7 +20,7 @@ import { redireccion } from "./condor/plantilla.mjs";
 import { inicio, equipo, contacto, agendar } from "./condor/inicio.mjs";
 import { one, indice, solucion, RUTAS_SOLUCIONES } from "./condor/soluciones.mjs";
 import { LINEAS, ruta } from "./condor/barra.mjs";
-import { ARTICULOS, CASOS, recursos, fichas, casos, caso, articulos, articulo } from "./condor/recursos.mjs";
+import { ARTICULOS, CASOS, recursos, fichas, casos, caso, articulos, articulo, rss } from "./condor/recursos.mjs";
 import { cancelacion, privacidad, terminos } from "./condor/legal.mjs";
 
 const PUB = join(dirname(fileURLToPath(import.meta.url)), "..", "public");
@@ -73,6 +73,7 @@ Object.entries(retiradas).forEach(([r, destino]) => escribir(r, redireccion(dest
 const urls = ["/", ...RUTAS_SOLUCIONES, "/recursos/", "/recursos/casos/", ...CASOS.map((c) => `/recursos/casos/${c.slug}/`), "/recursos/brochures/", "/equipo/", "/blog/", "/contacto/", "/agendar/",
   ...ARTICULOS.map((a) => `/blog/${a.slug}/`), "/legal/privacidad/", "/legal/terminos/", "/legal/cancelacion/"];
 escribir("sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `  <url><loc>${SITIO}${u}</loc><lastmod>${ACTUALIZADO}</lastmod></url>`).join("\n")}\n</urlset>\n`);
+escribir("blog/rss.xml", rss());
 escribir("robots.txt", `User-agent: *\nAllow: /\nDisallow: /acceso\n\nSitemap: ${SITIO}/sitemap.xml\n`);
 
 /* Resumen en texto para asistentes de IA. Google no lo usa; es un complemento, no un reemplazo del sitio. */

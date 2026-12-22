@@ -28,7 +28,18 @@ const otras = (k) => `<section class="sec pega"><div class="env"><div class="cab
 export const chat = (lineas, titulo = "Agente de IA") => `<div class="ch"><div class="ch-c"><img src="${R}/marcas/wa.svg" alt=""><b>${titulo}</b><small>en línea</small></div><div class="ch-b">${lineas.map(([q, t], i) => `<p class="${q}" style="--i:${i}">${t}</p>`).join("")}</div></div>`;
 const pagina = (k, { titulo, desc, cuerpo, faq = [] }) => doc({ titulo, desc, ruta: ruta(k), cuerpo, clara: true, actual: "soluciones", clase: "linea", scripts: LINEAS_JS, jsonld: JSON.stringify([{ "@context": "https://schema.org", "@type": "Service", name: "Cóndor " + S(k).nombre, description: desc, url: SITIO + ruta(k), serviceType: S(k).corto || "Marketing y ventas", image: SITIO + logoProd(k), provider: { "@id": SITIO + "/#empresa" }, areaServed: ["CL", "PE", "CO", "MX", "AR", "US", "GB"] }, ...(faq.length ? [{ "@context": "https://schema.org", "@type": "FAQPage", mainEntity: faq.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) }] : []), { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [["Inicio", "/"], ["Soluciones", "/soluciones/"], ["Cóndor " + S(k).nombre, ruta(k)]].map(([n, u], i) => ({ "@type": "ListItem", position: i + 1, name: n, item: SITIO + u })) }]) });
 /* Guías del blog que resuelven dudas de cada servicio: enlaces internos útiles para quien compra. */
-const GUIAS = { one: ["whatsapp-business-o-crm", "anuncios-en-meta-mensajes-o-ventas"], sites: ["cuanto-cuesta-una-pagina-web-en-chile", "que-preparar-antes-de-hacer-tu-web", "que-pasa-si-dejas-de-pagar-tu-web"], ads: ["anuncios-en-meta-mensajes-o-ventas", "tienda-abierta-no-es-tienda-que-vende"], track: ["primer-mensaje-respuesta", "te-escribieron-anoche", "whatsapp-business-o-crm"], arm: ["planilla-de-clientes-se-queda-corta", "whatsapp-business-o-crm"], software: ["medula-el-cerebro-de-tu-empresa", "planilla-de-clientes-se-queda-corta"] };
+const GUIAS = {
+  one: ["como-elegir-un-crm", "cuanto-invertir-en-publicidad", "anuncios-en-meta-mensajes-o-ventas"],
+  sites: ["cuanto-cuesta-una-pagina-web-en-chile", "que-preparar-antes-de-hacer-tu-web", "aparecer-en-chatgpt-y-google"],
+  content: ["que-publicar-en-instagram-empresa"],
+  ads: ["cuanto-invertir-en-publicidad", "google-ads-o-meta-ads", "anuncios-en-meta-mensajes-o-ventas"],
+  track: ["agente-de-ia-para-whatsapp", "primer-mensaje-respuesta", "te-escribieron-anoche"],
+  arm: ["como-elegir-un-crm", "planilla-de-clientes-se-queda-corta", "whatsapp-business-o-crm"],
+  software: ["software-a-medida-o-programa-listo", "medula-el-cerebro-de-tu-empresa", "ley-21719-proteccion-de-datos"],
+  servers: ["servidor-propio-o-nube", "respaldo-de-informacion-regla-3-2-1"],
+  computers: ["computadores-para-empresas-como-elegir"],
+  office: ["wifi-lento-en-la-oficina"],
+};
 const guias = (k) => { const l = (GUIAS[k] || []).map((s) => ARTICULOS.find((a) => a.slug === s)).filter(Boolean); return l.length ? `<div class="guias ap"><b>Guías relacionadas</b>${l.map((a) => `<a href="/blog/${a.slug}/">${esc(a.titulo)}</a>`).join("")}</div>` : ""; };
 export const faqHtml = (faq, k) => `<section class="sec pega"><div class="env lista"><div class="lista-f"><h2 class="ap">Preguntas frecuentes</h2>${guias(k)}</div><div class="fq">${faq.map(([q, a]) => `<details><summary>${q}<i></i></summary><p>${a}</p></details>`).join("")}</div></div></section>`;
 
@@ -91,11 +102,11 @@ const CAMINO = [
   ["track", "Escribe por WhatsApp", "Pregunta un domingo en la noche y recibe respuesta en el momento.", "Un agente de inteligencia artificial responde, pide los datos necesarios y agenda la reunión.", "La conversación completa, sus datos y la hora de la reunión."],
   ["arm", "Compra", "Tu vendedor llega a la reunión sabiendo qué necesita esa persona.", "Dejamos el sistema configurado y capacitamos a tu equipo para usarlo.", "La cotización, el resultado y de dónde vino la venta."],
 ];
-const camino = () => `<section class="cam" id="recorrido"><div class="env">
+const camino = () => `<section class="reco" id="recorrido"><div class="env">
   <div class="g12 cam-h"><h2 class="ap">El recorrido de un cliente</h2><p class="lee-g ap">Una persona rara vez compra la primera vez que te ve. Cóndor One la acompaña en cada etapa.</p></div>
-  <div class="cam-g"><div class="cam-v" aria-hidden="true"><div>${CAMINO.map(([k], i) => `<img class="p-${k}${i ? "" : " on"}" ${fuente(`${R}/linea/${k}-tarjeta.jpg`, "(max-width:1000px) 1px, 700px")} alt="" loading="lazy">`).join("")}</div></div>
-  <ol class="cam-l">${CAMINO.map(([k, t, d, h, r], i) => `<li class="p-${k}${i ? "" : " on"}"><img class="p-${k}" ${fuente(`${R}/linea/${k}-tarjeta.jpg`, "(max-width:1000px) 92vw, 1px")} alt="" loading="lazy"><h3>${t}</h3><p class="cam-d">${d}</p><dl><div><dt>Qué hacemos</dt><dd>${h}</dd></div><div><dt>Qué queda registrado</dt><dd>${r}</dd></div></dl>${k === "arm" ? "" : `<a class="cam-a" href="${ruta(k)}"><img src="${logoProd(k)}" alt="" width="34" height="34">Cóndor ${S(k).nombre} ${flecha}</a>`}</li>`).join("")}</ol></div>
-  <div class="cam-f ap"><p>Con ese resultado decidimos el contenido, los anuncios y los cambios de la página del mes siguiente.</p></div>
+  <div class="reco-g"><div class="reco-v" aria-hidden="true"><div>${CAMINO.map(([k], i) => `<img class="p-${k}${i ? "" : " on"}" ${fuente(`${R}/linea/${k}-tarjeta.jpg`, "(max-width:1000px) 1px, 700px")} alt="" loading="lazy">`).join("")}</div></div>
+  <ol class="reco-l">${CAMINO.map(([k, t, d, h, r], i) => `<li class="p-${k}${i ? "" : " on"}"><img class="p-${k}" ${fuente(`${R}/linea/${k}-tarjeta.jpg`, "(max-width:1000px) 92vw, 1px")} alt="" loading="lazy"><h3>${t}</h3><p class="reco-d">${d}</p><dl><div><dt>Qué hacemos</dt><dd>${h}</dd></div><div><dt>Qué queda registrado</dt><dd>${r}</dd></div></dl>${k === "arm" ? "" : `<a class="reco-a" href="${ruta(k)}"><img src="${logoProd(k)}" alt="" width="34" height="34">Cóndor ${S(k).nombre} ${flecha}</a>`}</li>`).join("")}</ol></div>
+  <div class="reco-f ap"><p>Con ese resultado decidimos el contenido, los anuncios y los cambios de la página del mes siguiente.</p></div>
 </div></section>`;
 export function one() {
   const cuerpo = `

@@ -1,6 +1,7 @@
 /* Artículos del blog de Cóndor AI (reescritura SEO, 21-dic-2026). Solo contenido: la plantilla vive en blog.mjs.
    Regla de la casa: ninguna cifra, cita ni caso que no se pueda respaldar. Lo ilustrativo se dice en el texto.
    Hechos de terceros revisados en fuentes oficiales (WhatsApp Business, Google Business Profile, Meta, SERNAC, NIC Chile). */
+import { ARTICULOS_2 } from "./articulos-2.mjs";
 export const ARTICULOS = [
   {
     slug: "te-escribieron-anoche",
@@ -8,7 +9,7 @@ export const ARTICULOS = [
     seoTitulo: "Mensaje fuera de horario en WhatsApp: ejemplos y método",
     desc: "Ejemplos de mensaje fuera de horario para WhatsApp Business, cómo configurarlo y qué hacer a la mañana siguiente para que la consulta no se enfríe.",
     clave: "mensaje fuera de horario WhatsApp",
-    categoria: "Ventas", solucion: "track", min: 6, destacado: true,
+    categoria: "Ventas", solucion: "track", min: 6, destacado: false,
     extracto: "Te escribieron anoche y nadie respondió. Aquí tienes textos listos para copiar, cómo programarlos y una rutina para retomar cada consulta al día siguiente.",
     respuesta: "Un buen mensaje fuera de horario confirma que la consulta llegó, dice a qué hora responderá una persona y pide un dato útil para avanzar. En WhatsApp Business se programa como mensaje de ausencia. A la mañana siguiente alguien tiene que retomar cada chat, porque el aviso por sí solo no cierra ventas.",
     secciones: [
@@ -1078,4 +1079,5 @@ export const ARTICULOS = [
     ],
     relacionados: ["tienda-abierta-no-es-tienda-que-vende", "primer-mensaje-respuesta", "planilla-de-clientes-se-queda-corta"],
   },
+  ...ARTICULOS_2,
 ];
