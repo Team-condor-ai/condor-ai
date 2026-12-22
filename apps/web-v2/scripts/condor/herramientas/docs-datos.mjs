@@ -6,7 +6,7 @@ const R = "/condor/one", C = `${R}/casos`, S = `${R}/sites`, A = `${R}/app`, AD 
 export const CONDICIONES = [
   ["Permanencia", "Sin permanencia mínima, salvo que la propuesta indique otra cosa. Se cancela sin multa y el servicio sigue hasta el fin del periodo pagado."],
   ["Propiedad", "Lo que desarrollamos a medida es de tu empresa una vez pagado."],
-  ["Entrega al terminar", "En 10 días hábiles recibes archivos, código, accesos y datos."],
+  ["Entrega al terminar", "En 10 días hábiles recibes tus archivos, tus datos y los accesos de tu empresa."],
   ["Confidencialidad", "La información de tu empresa se mantiene en reserva hasta dos años después de terminar."],
   ["Soporte", "Lunes a viernes, en horario de oficina de Chile."],
 ];
@@ -29,7 +29,7 @@ export const DOC = {
       ["Ajustes", "Cambios de textos, imágenes, horarios, enlaces y datos de contacto.", "Hasta 4 por semana"],
       ["Soporte", "Revisión y solución de problemas de la página.", "Días hábiles"],
     ],
-    dentroT: "Páginas que hemos hecho", dentroP: "Cuatro empresas con necesidades distintas. Todas se pueden visitar.",
+    dentroT: "Páginas que hemos hecho", dentroP: "Cuatro empresas con necesidades distintas. Las conexiones con CRM, pagos o bodega se cotizan aparte.",
     dentro: [
       { img: `${S}/urpa.jpg`, t: "Urpa Logístico", d: "Sitio corporativo con sus servicios de transporte, almacenaje y distribución en Perú.", web: "urpalogistico.com" },
       { img: `${S}/deltaforce.jpg`, t: "Delta Force", d: "Página de admisión de una escuela de aviación. Cada formulario crea un contacto en el CRM.", web: "vueladeltaforce.com" },
@@ -139,8 +139,8 @@ export const DOC = {
       ["Agenda", "Reserva de reuniones y visitas, con recordatorios.", "Incluido"],
       ["Registro", "Una ficha por persona, con su conversación y su etapa.", "Automático"],
       ["Asignación", "Reparto de contactos por vendedor o sucursal.", "Automático"],
-      ["Plantillas", "Mensajes aprobados por WhatsApp para retomar conversaciones.", "Según propuesta"],
-      ["Revisión de pendientes", "Detecta conversaciones sin respuesta y las retoma.", "Cada 5 minutos"],
+      ["Plantillas", "Mensajes que WhatsApp aprueba antes. Se usan para escribir cuando pasaron más de 24 horas.", "Según propuesta"],
+      ["Revisión de pendientes", "El sistema busca mensajes que quedaron sin contestar y los responde.", "Cada 5 minutos"],
       ["Mejoras", "Ajustes según las conversaciones reales.", "Cada mes"],
     ],
     dentroT: "Una conversación, paso a paso", dentroP: "Ejemplo basado en el sistema de Delta Force.",
@@ -195,7 +195,7 @@ export const DOC = {
     ],
     no: ["Facturación electrónica", "Aplicación en App Store", "Integraciones no indicadas en la propuesta"], noP: "En iPhone y iPad se usa desde el navegador, y se puede agregar a la pantalla de inicio.",
     faq: [
-      ["¿Cuál es la diferencia con Cóndor Track?", "Track atiende a quienes escriben por WhatsApp. ARM ordena el trabajo del equipo comercial. Pueden usarse juntos."],
+      ["¿Cuál es la diferencia con Cóndor Track?", "Track contesta WhatsApp, agenda y reparte los contactos. ARM sirve para lo que viene después: visitas, cotizaciones y cierre. Si tu problema es contestar a tiempo, parte por Track. Si es ordenar a tus vendedores, parte por ARM."],
       ["¿Quién ve la información?", "Cada vendedor ve su cartera y la gerencia ve todo. El permiso se revisa en el servidor, no solo en la pantalla."],
       ["¿Qué pasa si se pierde información?", "La base se puede recuperar a cualquier momento de los últimos 30 días."],
       ["¿Está en uso?", "Sí. El equipo comercial de Neisstech trabaja con este sistema."],
@@ -248,7 +248,7 @@ export const DOC = {
     lead: "Cóndor One reúne cuatro servicios en un solo proyecto, con un mismo equipo y a mejor precio que por separado.",
     parr: ["Una empresa que contrata la página web, las redes, los anuncios y la atención con proveedores distintos termina coordinándolos ella misma. Cuando algo falla, cada proveedor responsabiliza a otro.", "Con One hay una propuesta, un calendario y un informe. Las personas que llegan desde tus redes, tus anuncios o tu página quedan registradas en el mismo sistema, y se sabe de dónde vino cada una."],
     para: ["Empresas que trabajan con varios proveedores a la vez", "Empresas que invierten en publicidad y pierden contactos después", "Gerencias que necesitan una sola persona a quien preguntarle"],
-    foto: { img: `${S}/neisstech.jpg`, cap: "Neisstech usa página web, anuncios, contenido y CRM hechos por Cóndor.", web: "neisstech.com" },
+    foto: { img: `${S}/neisstech.jpg`, cap: "Neisstech trabaja con Cóndor en página web, anuncios y contenido. También usa Cóndor ARM y cotizadores a medida, que se contratan aparte.", web: "neisstech.com" },
     recibes: [
       ["Cóndor Sites", "Página web con hosting, soporte y ajustes.", "Hasta 4 ajustes por semana"],
       ["Cóndor Content", "Reels, carruseles, posts e historias.", "Calendario mensual"],
@@ -273,7 +273,7 @@ export const DOC = {
     ],
     no: ["Inversión en anuncios", "Tarifas de WhatsApp y de otros terceros", "Software a medida"], noP: "Los límites de cada servicio están en su propio brochure.",
     faq: [
-      ["¿Tengo que contratar los cuatro?", "No. Puedes partir con uno y sumar los demás cuando los necesites."],
+      ["¿Tengo que contratar los cuatro?", "No. Puedes contratar un servicio por separado y pasar a One cuando necesites los cuatro. El mejor precio corresponde al conjunto."],
       ["¿Qué pasa si ya tengo página web?", "La revisamos. Si sirve, seguimos con ella y concentramos el trabajo en lo que falta."],
       ["¿Con quién hablo?", "Con una persona responsable de tu proyecto. Coordina a diseño, publicidad y desarrollo."],
       ["¿Por qué cuesta menos?", "Porque se investiga una vez, se produce una vez y ese trabajo sirve para los cuatro servicios."],

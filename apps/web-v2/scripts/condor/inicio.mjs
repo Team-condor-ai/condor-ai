@@ -80,7 +80,6 @@ export const bento = () => `<div class="bento">
   ${baldosa("sites", "w7")}${baldosa("content", "w5")}${baldosa("ads", "w5")}${baldosa("track", "w7")}${baldosa("arm", "w7")}${baldosa("software", "w5")}
 </div>`;
 
-const enlaceL = (x) => `<a href="${ruta(x.clave)}"><img src="${logoProd(x.clave)}" alt="" width="50" height="50"><span><b>Cóndor ${x.nombre}</b>${x.corto.replace(/\.$/, "")}</span></a>`;
 export const bentoF = () => `<div class="bento">${baldosa("servers", "w4")}${baldosa("computers", "w4")}${baldosa("office", "w4")}</div>`;
 export const presenta = () => `<section class="pre"><div class="env">
   <h2 class="enciende" id="frase">Somos una empresa chilena, el único partner tecnológico que tu empresa necesita.</h2>
@@ -90,7 +89,7 @@ export const CREA = [
   ["Comprender", "Entendemos tu empresa, tus clientes y lo que necesitas.", "Un diagnóstico de tu web, redes, campañas y proceso comercial"],
   ["Resolver", "Diseñamos la solución y definimos cómo implementarla.", "Una propuesta por escrito, con alcance, plazo y valor"],
   ["Ejecutar", "Desarrollamos, publicamos y verificamos el funcionamiento.", "Tu solución publicada y funcionando"],
-  ["Acompañar", "Medimos resultados, damos soporte y hacemos mejoras.", "Soporte y mejora continua"],
+  ["Acompañar", "Medimos resultados, damos soporte y hacemos mejoras.", "Respuesta a tus solicitudes y una revisión de los resultados"],
 ];
 export const crea = (titulo = "Método CREA", bajada = "Los cuatro pasos con los que trabajamos cada proyecto.") => `<section class="crea-sec" id="crea"><div class="env">
   ${cab2(titulo, bajada)}
