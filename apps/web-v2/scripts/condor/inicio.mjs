@@ -157,14 +157,18 @@ const PLATAFORMAS = [
   ["Diseño y trabajo en equipo", "Diseño, video y coordinación de proyectos.", [["figma.svg", "Figma"], ["si-adobeillustrator.svg", "Illustrator"], ["si-adobeaftereffects.svg", "After Effects"], ["si-davinciresolve.svg", "DaVinci"], ["notion-icon.svg", "Notion"], ["slack-icon.svg", "Slack"]]],
 ];
 export const pared = () => `<div class="tecs">${PLATAFORMAS.map(([t, d, l], i) => `<div class="tecs-g ap" style="--i:${i % 2}"><h3>${t}</h3><p>${d}</p><ul>${l.map(([a, n]) => `<li><span><img src="${R}/marcas/${a}" alt="" loading="lazy"></span>${n}</li>`).join("")}</ul></div>`).join("")}</div>`;
-const AREA = { alberto: "Ventas, clientes y finanzas", orkut: "Sistemas e integraciones", kalfu: "Marca y contenido", diego: "Implementación y soporte", ivan: "Relación con clientes" };
 
 export function equipo() {
   const cuerpo = `
-<section class="eq-b lam p-one">
-  <div class="env"><h1>Nuestro equipo</h1><p class="bajada">Más de quince personas en Santiago, con clientes en siete países. Estas son las seis que dirigen cada área.</p></div>
-  <div class="eq-r">${EQUIPO.map((p, i) => `<article style="--i:${i}"><img src="/condor/equipo/retrato-${p.slug === "orkut" ? "joaquin" : p.slug}.jpg" alt="${esc(p.nombre)}" width="880" height="1100"${i < 3 ? ' fetchpriority="high"' : ""}><div><h2>${esc(p.nombre)}</h2><p>${p.rol}</p>${AREA[p.slug] ? `<span>${AREA[p.slug]}</span>` : ""}</div></article>`).join("")}</div>
+<section class="eq-b">
+  <video class="eq-v" src="${R}/video/santiago-vuelo.mp4" poster="${R}/casos/santiago-vuelo.jpg" muted playsinline preload="auto" aria-hidden="true"></video>
+  <div class="env"><h1>Nuestro equipo</h1><p class="bajada">Más de quince personas en Santiago, organizadas en seis áreas, con clientes en siete países.</p></div>
+  <span class="eq-at">Mapa © OpenStreetMap</span>
 </section>
+<section class="sec"><div class="env">
+  ${cab2("Seis áreas, un responsable en cada una", "Quién dirige cada área y de qué se encarga.")}
+  <div class="ars-j">${EQUIPO.map((p) => `<article class="arj ap"><img src="/condor/equipo/retrato-${p.slug === "orkut" ? "joaquin" : p.slug}.jpg" alt="${esc(p.nombre)}" width="880" height="1100" loading="lazy"><div><h3>${p.area}</h3><p><b>${esc(p.nombre)}</b>${p.rol.replace("Presidente y Director Estratégico", "Presidente")}</p><ul>${p.hace.map((x) => `<li>${x}</li>`).join("")}</ul>${p.gente ? `<span class="arj-n"><b>${p.gente}</b> ${p.gente === 1 ? "persona" : "personas"} en el área</span>` : ""}</div></article>`).join("")}</div>
+</div></section>
 <section class="sec gris"><div class="env">${cab2("Tecnologías con las que trabajamos", "Usamos y conectamos las principales plataformas del mercado.")}${pared()}</div></section>
 <div style="height:var(--sep)"></div>
 ${respaldo()}

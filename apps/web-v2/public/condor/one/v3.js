@@ -63,3 +63,6 @@
   /* correo de empresa: se sugiere, no se exige */
   $$("[data-corp]").forEach((c) => { const a = document.getElementById(c.id + "_a"); c.addEventListener("input", () => { a.textContent = /@(gmail|hotmail|outlook|live|yahoo|icloud|me|msn|proton(mail)?)\.[a-z.]{2,}$/i.test(c.value.trim()) ? "Si tienes un correo de tu empresa, te recomendamos usarlo. Si no, puedes continuar con este." : ""; }); });
 })();
+
+/* Banner de equipo: el vuelo parte solo y queda en el último cuadro. Con menos movimiento, solo la imagen. */
+(function(){var v=document.querySelector(".eq-v");if(!v)return;if(matchMedia("(prefers-reduced-motion:reduce)").matches){v.removeAttribute("src");v.load();return}var p=v.play();if(p)p.catch(function(){})})();
