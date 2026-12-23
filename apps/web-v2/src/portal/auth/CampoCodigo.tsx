@@ -14,6 +14,7 @@ export function CampoCodigo({ valor, cambiar, id = "dp-codigo", enfocar = true, 
         autoComplete="one-time-code"
         spellCheck={false}
         autoFocus={enfocar}
+        data-autofocus={enfocar || undefined}
         maxLength={LARGO_CODIGO}
         placeholder="••••••"
         value={valor}
