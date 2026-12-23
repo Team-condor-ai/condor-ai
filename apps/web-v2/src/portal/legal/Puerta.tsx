@@ -3,25 +3,27 @@ import { CAMBIOS, EMPRESA, PAISES, SERVICIOS, VERSION, resumen } from "../../leg
 import { Ico } from "../disenio/iconos";
 import { salir } from "../auth/sesion";
 import { Lector } from "./Lector";
-import { aceptar, cancelar, fechaLarga, useTerminos } from "./datos";
+import { aceptar, cancelar, fechaLarga } from "./datos";
+import { useTerminos } from "./terminos";
 
 /**
  * La puerta de los términos (25-oct-2026, pedido de Max): un cliente no entra a su portal sin aceptar la versión
  * vigente de los términos de SU servicio y SU país. La primera vez se presentan; si salió una versión nueva, se
  * muestra qué cambió. Quien no está de acuerdo puede escribirnos o, si ya había aceptado antes, cancelar sin
  * penalidad (cláusula 17.2) y seguir entrando con la versión anterior hasta que termine.
+ * Con varias personas por empresa (25-dic-2026) los acepta la encargada de pagos, que es quien contrata: las demás
+ * no ven la puerta ni pueden aceptar por la empresa (la base también lo rechaza).
  */
-export function PuertaTerminos({ children }: { children: ReactNode }) {
+export function PuertaTerminos({ arriba, children }: { arriba?: ReactNode; children: ReactNode }) {
   const t = useTerminos();
-  if (t.estado === "cargando") return <div className="entrada-portal"><p className="vacio">Cargando…</p></div>;
-  if (t.estado === "sin-cliente" || t.alDia) return <>{children}</>;
+  if (!t.encargado || t.alDia) return <>{children}</>;
   // Ya canceló por no aceptar la versión nueva: sigue entrando con la anterior hasta su fecha de término.
   if (t.ultima && t.cancelacion) return <>{children}</>;
-  return <Pantalla t={t} />;
+  return <Pantalla t={t} arriba={arriba} />;
 }
 
-function Pantalla({ t }: { t: Extract<ReturnType<typeof useTerminos>, { estado: "listo" }> }) {
-  const { servicio, pais, ultima, recargar } = t;
+function Pantalla({ t, arriba }: { t: ReturnType<typeof useTerminos>; arriba?: ReactNode }) {
+  const { clienteId, servicio, pais, ultima, recargar } = t;
   const [ok, setOk] = useState(false);
   const [enviando, setEnviando] = useState(false);
   const [error, setError] = useState("");
@@ -31,12 +33,12 @@ function Pantalla({ t }: { t: Extract<ReturnType<typeof useTerminos>, { estado: 
 
   async function enviar() {
     setEnviando(true); setError("");
-    try { await aceptar(servicio, pais); await recargar(); }
+    try { await aceptar(clienteId, servicio, pais); await recargar(); }
     catch (e) { setError((e as Error).message || "No pudimos registrar tu aceptación. Inténtalo de nuevo."); setEnviando(false); }
   }
   async function cancelarAhora() {
     setEnviando(true); setError("");
-    try { await cancelar("No acepté la versión " + VERSION + " de los términos."); await recargar(); }
+    try { await cancelar(clienteId, "No acepté la versión " + VERSION + " de los términos."); await recargar(); }
     catch (e) { setError((e as Error).message); setEnviando(false); }
   }
 
@@ -44,6 +46,7 @@ function Pantalla({ t }: { t: Extract<ReturnType<typeof useTerminos>, { estado: 
     <div className="tc-puerta">
       <div className="tc-lado">
         <img className="tc-logo" src="/condor/marca/condor-logo-horizontal-negro.svg" alt="Cóndor" width="120" height="26" />
+        {arriba}
         <span className="tc-chip">{nombre} · {lugar}</span>
         <h1>{ultima ? "Actualizamos nuestros términos" : "Antes de empezar"}</h1>
         <p className="tc-intro">
@@ -82,7 +85,7 @@ function Pantalla({ t }: { t: Extract<ReturnType<typeof useTerminos>, { estado: 
               <p>Escríbenos y lo conversamos: <a href={`mailto:${EMPRESA.correo}`}>{EMPRESA.correo}</a> o WhatsApp <a href={`https://wa.me/${EMPRESA.whatsapp}`} target="_blank" rel="noreferrer">{EMPRESA.whatsappVisible}</a>.</p>
               {ultima && (
                 <>
-                  <p>También puedes cancelar sin penalidad. Tu servicio sigue con la versión que aceptaste hasta el {t.ficha.proximo_cobro ? fechaLarga(t.ficha.proximo_cobro) : "fin del período pagado"}, y te entregamos la carpeta de tu proyecto y las credenciales.</p>
+                  <p>También puedes cancelar sin penalidad. Tu servicio sigue con la versión que aceptaste hasta el {t.proximoCobro ? fechaLarga(t.proximoCobro) : "fin del período pagado"}, y te entregamos la carpeta de tu proyecto y las credenciales.</p>
                   <button className="btn chico peligro" disabled={enviando} onClick={() => void cancelarAhora()}>Cancelar mi servicio</button>
                 </>
               )}

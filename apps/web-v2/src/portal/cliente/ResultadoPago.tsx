@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { sb, invocar, plata } from "../lib/supabase";
-import type { Cobro } from "../staff/tipos";
+import { useEmpresa } from "./empresa";
+import { RUTA, nombreCobro, type CobroCliente } from "./tipos";
 
 type EstadoVista = "confirmando" | "pagado" | "activa" | "pendiente" | "rechazado";
 
@@ -16,6 +17,7 @@ type Resultado = {
 const espera = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 export function ResultadoPago() {
+  const { empresas } = useEmpresa();
   const [params] = useSearchParams();
   const paymentId = params.get("payment_id") || params.get("collection_id") || "";
   const cobroId = params.get("cobro_id") || "";
@@ -29,12 +31,18 @@ export function ResultadoPago() {
 
     async function revisarCobro() {
       if (!cobroId) return false;
-      const { data } = await sb.from("cobros").select("*").eq("id", cobroId).maybeSingle();
-      const cobro = data as Cobro | null;
+      // El pago pudo hacerse desde otra de sus empresas: se busca en todas donde es encargado.
+      let cobro: CobroCliente | undefined;
+      for (const e of empresas) {
+        if (!e.puede_ver_pagos) continue;
+        const { data } = await sb.rpc("cliente_cobros", { p_cliente: e.id });
+        cobro = ((data ?? []) as CobroCliente[]).find((c) => c.id === cobroId);
+        if (cobro) break;
+      }
       if (!cobro || !vivo) return false;
       setMonto(cobro.monto);
       setMoneda(cobro.moneda);
-      setDetalle(cobro.titulo || `Cobro ${cobro.numero}`);
+      setDetalle(nombreCobro(cobro));
       if (cobro.estado === "pagado") {
         setEstado("pagado");
         return true;
@@ -69,7 +77,7 @@ export function ResultadoPago() {
         }
 
         // El retorno de una suscripción puede llegar antes que su webhook. Se
-        // consulta la fila RLS unas pocas veces sin recargar la página.
+        // consulta el cobro unas pocas veces sin recargar la página.
         for (let intento = 0; intento < 6 && vivo; intento += 1) {
           if (await revisarCobro()) return;
           await espera(1200);
@@ -89,7 +97,7 @@ export function ResultadoPago() {
 
     void verificar();
     return () => { vivo = false; };
-  }, [cobroId, paymentId]);
+  }, [cobroId, paymentId, empresas]);
 
   const copia = {
     confirmando: {
@@ -155,9 +163,9 @@ export function ResultadoPago() {
           </div>
 
           <div className="botonera pago-resultado-acciones">
-            <Link className="btn solido" to="/acceso/plan">Volver a mi cuenta</Link>
+            <Link className="btn solido" to={RUTA.pagos}>Volver a mi cuenta</Link>
             {estado === "rechazado" && (
-              <Link className="btn" to="/acceso/plan">Intentar de nuevo</Link>
+              <Link className="btn" to={RUTA.pagos}>Intentar de nuevo</Link>
             )}
           </div>
         </section>

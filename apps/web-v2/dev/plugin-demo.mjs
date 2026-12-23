@@ -1,4 +1,5 @@
 import { crearDatos, CORREO_STAFF, CORREO_CLIENTE } from "./demo-datos.mjs";
+import { esDe, prepararClientes, rpcCliente, vePagos } from "./demo-cliente.mjs";
 
 /**
  * Modo demo del portal: un Supabase de mentira servido por el propio Vite.
@@ -64,6 +65,16 @@ const tokenDe = (email, aal = "aal1") =>
 
 /** 2FA de mentira: un factor por correo, en memoria. Cualquier código de 6 dígitos sirve, salvo 000000. */
 const factores = new Map();
+/** Imita pedir_confirmacion_2fa / emitir_permiso (20261225g): el código tiene que verificarse DESPUÉS de pedirlo. */
+const confirmaciones = new Map(); // correo → { verificada }
+const fallidos = new Map();       // correo → horas de los códigos incorrectos
+const temporales = new Set();     // correos con clave temporal: al entrar eligen la suya
+function gastarConfirmacion(email) {
+  const c = confirmaciones.get(email.toLowerCase());
+  confirmaciones.delete(email.toLowerCase());
+  return c?.verificada === true;
+}
+const FALTA_CODIGO = { error: "Confirma con tu código de 2 pasos para continuar.", motivo: "falta_confirmacion" };
 
 function sesionDe(email, aal = "aal1") {
   const esCliente = email.toLowerCase().startsWith("cliente");
@@ -80,7 +91,7 @@ function sesionDe(email, aal = "aal1") {
       role: "authenticated",
       email,
       email_confirmed_at: new Date().toISOString(),
-      user_metadata: { password_set: true },
+      user_metadata: { password_set: true, cambiar_clave: temporales.has(email.toLowerCase()) },
       app_metadata: { provider: "email" },
       created_at: new Date().toISOString(),
       factors: f ? [{ id: f.id, factor_type: "totp", friendly_name: f.nombre, status: f.verificado ? "verified" : "unverified", created_at: f.creado, updated_at: f.creado }] : [],
@@ -183,27 +194,9 @@ function filtrar(filas, params) {
  */
 function comoRLS(tabla, filas, quien, datos) {
   if (!quien || quien.rol !== "cliente") return filas;
-  const mio = datos.clientes.find((c) => (c.email ?? "").toLowerCase() === quien.email.toLowerCase());
-  if (!mio) return [];
-  if (tabla === "clientes") return filas.filter((f) => f.id === mio.id);
-  if (tabla === "cobros" || tabla === "pagos")
-    return filas.filter((f) => f.cliente_id === mio.id);
-
-  /* Bárbara: `cliente_ve_su_barbara` y las políticas hermanas limitan cada
-     tabla a la ficha del cliente dueño de la sesión. Sin esto el cliente
-     demo vería la Bárbara de Cóndor —que existe para que staff entre por
-     /acceso/barbara— y la demo mentiría justo sobre el aislamiento entre
-     marcas, que es el invariante central del producto. */
-  if (tabla === "barbara_clientes")
-    return filas.filter((f) => f.cliente_id === mio.id);
-  if (tabla.startsWith("barbara_")) {
-    const mias = new Set(
-      datos.barbara_clientes.filter((b) => b.cliente_id === mio.id).map((b) => b.id),
-    );
-    return filas.filter((f) =>
-      f.barbara_cliente_id === undefined || mias.has(f.barbara_cliente_id));
-  }
-  return filas;
+  // Lo único que un cliente lee directo es su chat; lo demás va por funciones (`demo-cliente.mjs`).
+  if (tabla === "chat_mensajes" || tabla === "chat_conversaciones") return filas.filter((f) => esDe(quien, datos, f.cliente_id));
+  return [];
 }
 
 async function cuerpoJson(req) {
@@ -215,6 +208,7 @@ async function cuerpoJson(req) {
 
 export function pluginPortalDemo() {
   const datos = crearDatos();
+  prepararClientes(datos);
   // Equipo de la demo: tú (el correo con que entres) y una persona más, para probar sus botones.
   datos.admins ??= [
     { email: CORREO_STAFF, nombre: "Equipo demo" },
@@ -282,14 +276,19 @@ export function pluginPortalDemo() {
             if (accion === "challenge") return json(res, { id: uuid(), type: "totp", expires_at: Math.floor(Date.now() / 1000) + 300 });
             if (accion === "verify") {
               const b = (await cuerpoJson(req)) ?? {};
-              if (!/^\d{6}$/.test(String(b.code || "")) || b.code === "000000")
+              if (!/^\d{6}$/.test(String(b.code || "")) || b.code === "000000") {
+                fallidos.set(clave, [...(fallidos.get(clave) ?? []), Date.now()]);
                 return json(res, { code: "mfa_verification_failed", message: "Invalid TOTP code entered" }, 422);
+              }
+              if (confirmaciones.has(clave)) confirmaciones.get(clave).verificada = true;
               f.verificado = true;
               return json(res, sesionDe(quien.email, "aal2"));
             }
             return json(res, { message: "no soportado en la demo" }, 400);
           }
           const b = (await cuerpoJson(req)) ?? {};
+          if (ruta.includes("/user") && b.password)
+            return json(res, { code: "unexpected_failure", message: "Confirma con tu código de 2 pasos antes de cambiar la contraseña." }, 500);
           // Refrescar la sesión conserva correo y nivel de 2FA (va dentro del refresh_token).
           if (b.refresh_token) {
             const r = quienEs({ headers: { authorization: `Bearer ${b.refresh_token}` } });
@@ -306,6 +305,22 @@ export function pluginPortalDemo() {
         // ── es_admin(): lo mismo que decide el rol en Postgres ──
         if (ruta === "/rest/v1/rpc/es_admin") {
           return json(res, quien ? quien.rol === "staff" : false);
+        }
+
+        // ── Portal del cliente y chat por conversación (20261225*) ──
+        if (ruta.startsWith("/rest/v1/rpc/") && req.method === "POST") {
+          const nombre = ruta.slice("/rest/v1/rpc/".length);
+          if (nombre === "pedir_confirmacion_2fa") {
+            if (quien?.aal !== "aal2") return json(res, { message: "Verifica tu código de 2 pasos y vuelve a intentar." }, 403);
+            const correo = quien.email.toLowerCase();
+            if ((fallidos.get(correo) ?? []).filter((t) => t > Date.now() - 15 * 60000).length >= 5) return json(res, "demasiados_intentos");
+            confirmaciones.set(correo, { verificada: false });
+            return json(res, "ok");
+          }
+          if (!nombre.startsWith("barbara_")) {
+            const r = rpcCliente(nombre, (await cuerpoJson(req)) ?? {}, quien, datos);
+            return r ? json(res, r.cuerpo, r.status) : json(res, []);
+          }
         }
 
         // ── RPC del calendario de Bárbara ───────────────────────────────
@@ -376,6 +391,10 @@ export function pluginPortalDemo() {
           const filas = datos[tabla];
           const unico = String(req.headers["accept"] || "").includes("vnd.pgrst.object");
 
+          if (req.method === "HEAD") { // conteos
+            res.setHeader("Content-Range", `*/${comoRLS(tabla, filtrar(filas, u.searchParams), quien, datos).length}`);
+            return res.end();
+          }
           if (req.method === "GET") {
             const r = comoRLS(tabla, filtrar(filas, u.searchParams), quien, datos);
             // Un `select` con paréntesis pide una relación anidada. Se devuelve
@@ -389,14 +408,14 @@ export function pluginPortalDemo() {
             return json(res, unico ? (salida[0] ?? null) : salida);
           }
 
-          if (quien?.rol === "cliente" && tabla !== "clientes") {
-            return json(res, { message: "sin permiso" }, 403);
-          }
-
           const b = await cuerpoJson(req);
+          if (quien?.rol === "cliente" && !(tabla === "chat_mensajes" && req.method === "POST" && !b.de_equipo && esDe(quien, datos, b.cliente_id))) {
+            return json(res, { code: "42501", message: "sin permiso" }, 403);
+          }
           if (req.method === "POST") {
             const nuevas = (Array.isArray(b) ? b : [b]).map((f) => ({
               id: uuid(), creado_en: new Date().toISOString(), ...f,
+              ...(tabla === "chat_mensajes" ? { leido_en: null, pedido_estado: null, autor_nombre: datos.cliente_usuarios.find((m) => m.cliente_id === f.cliente_id && m.email === f.autor)?.nombre ?? null } : {}),
             }));
             filas.push(...nuevas);
             return json(res, unico ? nuevas[0] : nuevas, 201);
@@ -424,6 +443,12 @@ export function pluginPortalDemo() {
         if (ruta.startsWith("/functions/v1/")) {
           const fn = ruta.slice("/functions/v1/".length);
           // Imita supabase/functions/crear-acceso: solo equipo con 2FA pasado (aal2).
+          if (fn === "cambiar-clave") {
+            if (!quien) return json(res, { error: "no autenticado" }, 401);
+            if (quien.aal !== "aal2" || !gastarConfirmacion(quien.email)) return json(res, FALTA_CODIGO, 403);
+            temporales.delete(quien.email.toLowerCase());
+            return json(res, { ok: true });
+          }
           if (fn === "crear-acceso") {
             if (!quien) return json(res, { error: "no autenticado" }, 401);
             // En la demo «del equipo» es el rol staff, igual que es_admin() más arriba.
@@ -431,21 +456,29 @@ export function pluginPortalDemo() {
             if (quien.aal !== "aal2") return json(res, { error: "Verifica tu código de 2 pasos antes de gestionar accesos." }, 403);
             const b = (await cuerpoJson(req)) ?? {};
             const email = String(b.email || "").trim().toLowerCase();
+            if (b.accion !== "quitar" && !gastarConfirmacion(quien.email)) return json(res, FALTA_CODIGO, 403);
             if (b.accion === "reiniciar_2fa") {
               const habia = factores.delete(email);
               return json(res, { ok: true, borrados: habia ? 1 : 0 });
             }
             if (b.accion === "quitar") return json(res, { ok: true, quitado: true });
             if (b.accion && b.accion !== "crear" && b.accion !== "restablecer") return json(res, { error: "acción no válida" }, 400);
+            if (b.rol === "cliente" && b.accion === "crear") {
+              const ms = datos.cliente_usuarios.filter((m) => m.email === email);
+              if (ms.some((m) => m.cliente_id === b.cliente_id)) return json(res, { error: "Esa persona ya tiene acceso a esta empresa." }, 409);
+              datos.cliente_usuarios.push({ id: uuid(), user_id: uuid(), cliente_id: b.cliente_id, email, nombre: b.nombre || null, cargo: b.cargo || null, activo: true, puede_ver_pagos: b.puede_ver_pagos === true, tiene_2fa: false, ultimo_ingreso: null, creado_en: new Date().toISOString() });
+              if (ms.length) return json(res, { ok: true, clave: null, nuevo: false });
+            }
             if (b.rol !== "cliente" && !datos.admins.some((a) => a.email === email)) datos.admins.push({ email, nombre: b.nombre || null });
             const abc = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789";
             const clave = Array.from({ length: 4 }, () => Array.from({ length: 4 }, () => abc[Math.floor(Math.random() * abc.length)]).join("")).join("-");
+            temporales.add(email);
             return json(res, { ok: true, clave, nuevo: true });
           }
           if (fn === "crear-pago") {
             const b = (await cuerpoJson(req)) ?? {};
             const cobro = datos.cobros.find((c) => c.id === b.cobro_id);
-            if (!cobro) return json(res, { error: "cobro no encontrado" }, 404);
+            if (!cobro || (quien?.rol !== "staff" && !vePagos(quien, datos, cobro.cliente_id))) return json(res, { error: "cobro no encontrado" }, 404);
             const paymentId = String(990000000 + Number(cobro.numero));
             const link = `http://localhost:${PUERTO}/acceso/pago/resultado?cobro_id=${cobro.id}` +
               (cobro.tipo === "mensual" ? "" : `&payment_id=${paymentId}`);

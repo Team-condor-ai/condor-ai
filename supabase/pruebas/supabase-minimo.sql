@@ -1,0 +1,35 @@
+-- Lo mínimo de Supabase que las migraciones esperan encontrar (roles, auth, storage, realtime…), para correrlas en un
+-- Postgres local desechable. No es Supabase: las políticas son las reales; Auth, Storage y Realtime son de mentira.
+create role anon nologin; create role authenticated nologin; create role service_role nologin bypassrls; create role authenticator noinherit login; create role supabase_auth_admin; create role supabase_storage_admin;
+grant anon, authenticated, service_role to authenticator;
+create schema if not exists auth; create schema if not exists storage; create schema if not exists realtime; create schema if not exists extensions; create schema if not exists vault; create schema if not exists net; create schema if not exists cron;
+grant usage on schema public, auth, storage, realtime, extensions to anon, authenticated, service_role;
+alter default privileges in schema public grant all on tables to anon, authenticated, service_role;
+alter default privileges in schema public grant all on sequences to anon, authenticated, service_role;
+alter default privileges in schema public grant execute on functions to anon, authenticated, service_role;
+create table auth.users (id uuid primary key default gen_random_uuid(), email text unique, encrypted_password text, email_confirmed_at timestamptz, raw_user_meta_data jsonb default '{}', raw_app_meta_data jsonb default '{}', created_at timestamptz default now(), last_sign_in_at timestamptz);
+create table auth.mfa_factors (id uuid primary key default gen_random_uuid(), user_id uuid references auth.users(id) on delete cascade, status text, factor_type text);
+create table auth.sessions (id uuid primary key default gen_random_uuid(), user_id uuid references auth.users(id) on delete cascade, aal text);
+create table auth.mfa_amr_claims (session_id uuid references auth.sessions(id) on delete cascade, authentication_method text, created_at timestamptz, updated_at timestamptz, unique (session_id, authentication_method));
+create table auth.mfa_challenges (id uuid primary key default gen_random_uuid(), factor_id uuid references auth.mfa_factors(id) on delete cascade, created_at timestamptz default clock_timestamp(), verified_at timestamptz);
+create function auth.jwt() returns jsonb language sql stable as $$ select coalesce(nullif(current_setting('request.jwt.claims', true), ''), '{}')::jsonb $$;
+create function auth.uid() returns uuid language sql stable as $$ select nullif(auth.jwt() ->> 'sub', '')::uuid $$;
+create function auth.role() returns text language sql stable as $$ select auth.jwt() ->> 'role' $$;
+create function auth.email() returns text language sql stable as $$ select auth.jwt() ->> 'email' $$;
+create table storage.buckets (id text primary key, name text, public boolean default false, file_size_limit bigint, allowed_mime_types text[], created_at timestamptz default now());
+create table storage.objects (id uuid primary key default gen_random_uuid(), bucket_id text references storage.buckets(id), name text, owner uuid, owner_id text, metadata jsonb, created_at timestamptz default now(), updated_at timestamptz default now(), unique(bucket_id, name));
+alter table storage.objects enable row level security; alter table storage.buckets enable row level security;
+grant all on storage.objects, storage.buckets to anon, authenticated, service_role;
+create function storage.foldername(name text) returns text[] language sql immutable as $$ select (string_to_array(name,'/'))[1:array_length(string_to_array(name,'/'),1)-1] $$;
+create function storage.filename(name text) returns text language sql immutable as $$ select split_part(name,'/',-1) $$;
+create table realtime.messages (id bigint generated always as identity, topic text, extension text, payload jsonb, event text, private boolean, inserted_at timestamptz default now());
+alter table realtime.messages enable row level security; grant all on realtime.messages to authenticated, anon;
+create function realtime.topic() returns text language sql stable as $$ select nullif(current_setting('realtime.topic', true), '') $$;
+create function realtime.send(payload jsonb, event text, topic text, private boolean default true) returns void language sql as $$ insert into realtime.messages(topic,payload,event,private) values (topic,payload,event,private) $$;
+create publication supabase_realtime;
+create table vault.secrets (id uuid default gen_random_uuid(), name text, secret text); create view vault.decrypted_secrets as select id, name, secret as decrypted_secret from vault.secrets;
+create function vault.create_secret(a text, b text default null, c text default null) returns uuid language sql as $$ insert into vault.secrets(name, secret) values (b, a) returning id $$;
+create function net.http_post(url text, body jsonb default '{}', params jsonb default '{}', headers jsonb default '{}', timeout_milliseconds int default 1000) returns bigint language sql as $$ select 1::bigint $$;
+create table cron.job (jobid bigint generated always as identity, jobname text, schedule text, command text);
+create function cron.schedule(a text, b text, c text) returns bigint language sql as $$ insert into cron.job(jobname,schedule,command) values (a,b,c) returning jobid $$;
+create function cron.unschedule(a text) returns boolean language sql as $$ delete from cron.job where jobname=a; select true $$;

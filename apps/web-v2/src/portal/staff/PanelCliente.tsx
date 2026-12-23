@@ -2,7 +2,9 @@ import { useRef, useState } from "react";
 import { PanelLateral } from "../disenio/PanelLateral";
 import { ContenidoCliente } from "./FichaCliente";
 import { ExtrasCliente } from "./ExtrasCliente";
-import { Conversacion } from "../chat/Conversacion";
+import { PersonasCliente } from "./PersonasCliente";
+import { ProyectoCliente } from "./ProyectoCliente";
+import { ConversacionActiva } from "../chat/Conversacion";
 import { FichaContrato } from "../legal/FichaContrato";
 import { useSesion } from "../auth/sesion";
 import { useEquipo, useYo } from "./personas";
@@ -23,10 +25,11 @@ import type { Cliente } from "./tipos";
  * obligan a mantener las dos, y a la larga una queda atrás.
  */
 /** Pestañas de la ficha (24-oct-2026): antes era todo apilado y había que bajar harto para llegar a los cobros. */
-type Pestana = "resumen" | "cobros" | "chat" | "contrato" | "tareas" | "boveda" | "reuniones";
+type Pestana = "resumen" | "cobros" | "proyecto" | "chat" | "contrato" | "tareas" | "boveda" | "reuniones";
 const PESTANAS: { id: Pestana; texto: string }[] = [
   { id: "resumen", texto: "Resumen" },
   { id: "cobros", texto: "Cobros" },
+  { id: "proyecto", texto: "Proyecto" },
   { id: "chat", texto: "Chat" },
   { id: "contrato", texto: "Contrato" },
   { id: "tareas", texto: "Tareas" },
@@ -69,8 +72,9 @@ export function PanelCliente({
         ))}
       </div>
       <ContenidoCliente id={id} alCargar={recibir} vista={pestana === "resumen" ? "datos" : pestana === "cobros" ? "cobros" : "nada"} />
-      {pestana === "resumen" && <ExtrasCliente id={id} negocio={c?.negocio ?? null} vista="acceso" />}
-      {pestana === "chat" && <div className="ficha-chat"><Conversacion clienteId={id} soyEquipo yo={email} nombreYo={apodo} equipo={equipo} titulo={nombre} subtitulo={c?.email ?? "Sin correo: no puede entrar al portal"} /></div>}
+      {pestana === "resumen" && c && <PersonasCliente cliente={c} alCambiar={(cambios) => recibir({ ...c, ...cambios })} />}
+      {pestana === "proyecto" && <ProyectoCliente clienteId={id} />}
+      {pestana === "chat" && <div className="ficha-chat"><ConversacionActiva clienteId={id} soyEquipo yo={email} nombreYo={apodo} equipo={equipo} titulo={nombre} subtitulo={c?.acceso_pausado ? "Acceso en pausa: no puede leer ni responder acá" : c?.email ?? "Sin correo en la ficha"} /></div>}
       {pestana === "contrato" && <FichaContrato clienteId={id} proximoCobro={c?.proximo_cobro ?? null} />}
       {(pestana === "tareas" || pestana === "boveda" || pestana === "reuniones") && <ExtrasCliente id={id} negocio={c?.negocio ?? null} vista={pestana} />}
     </PanelLateral>

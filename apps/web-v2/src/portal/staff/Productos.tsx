@@ -70,10 +70,14 @@ export function Productos() {
     const np = pagos.filter((x) => x.cliente_id === c.id).length;
     const nombre = c.negocio || c.nombre || "este cliente";
     if (!(await confirmar(`Eliminar a ${nombre} para siempre`, `Se borran su ficha, ${nc} cobro${nc === 1 ? "" : "s"} y ${np} pago${np === 1 ? "" : "s"} registrados, y pierde el acceso al portal. Esto NO se puede deshacer. Si solo quieres sacarlo de la lista, usa «Archivar».`, "Eliminar"))) return;
+    // Se anota quiénes entraban antes de borrar: después ya no hay de dónde sacarlo.
+    const { data: personas } = await sb.rpc("cliente_personas", { p_cliente: c.id });
     const { data, error: e } = await sb.from("clientes").delete().eq("id", c.id).select("id");
     if (e || !data?.length) { setError(e ? "No se pudo eliminar: " + e.message : "La base no permitió eliminarlo."); return; }
-    if (c.email) void quitarAcceso(c.email);
-    void cargar(true);
+    const correos = ((personas ?? []) as { email: string }[]).map((p) => p.email);
+    const fallas = (await Promise.allSettled(correos.map(quitarAcceso))).filter((r) => r.status === "rejected").length;
+    await cargar(true);
+    if (fallas) setError(`${nombre} se eliminó, pero no se pudo borrar la cuenta de ${fallas} persona${fallas === 1 ? "" : "s"}. Ya no ven nada; avísale a quien administra Supabase.`);
   }
 
   async function cargar(silencioso = false) {
@@ -100,6 +104,13 @@ export function Productos() {
     () => (l: Linea) => clientes.filter((c) => c.linea === l && !c.archivado),
     [clientes],
   );
+
+  const archivados = clientes.filter((c) => c.linea === linea && c.archivado);
+  async function recuperar(c: Cliente) {
+    if (!(await confirmar(`Recuperar a ${c.negocio || c.nombre}`, "Vuelve a la lista y sus personas vuelven a entrar al portal, salvo que además tenga el acceso en pausa.", "Recuperar"))) return;
+    const { error: e } = await sb.from("clientes").update({ archivado: false }).eq("id", c.id).select("id");
+    if (e) setError("No se pudo recuperar: " + e.message); else void cargar(true);
+  }
 
   const idsDe = (lista: Cliente[]) => new Set(lista.map((c) => c.id));
   const cobrosDe = (lista: Cliente[]) => { const ids = idsDe(lista); return cobros.filter((c) => ids.has(c.cliente_id)); };
@@ -153,7 +164,7 @@ export function Productos() {
                               <td>
                                 <b>{c.negocio || c.nombre || "—"}</b>
                                 <small style={{ display: "block", color: "var(--texto-3)" }}>
-                                  {c.email || "sin correo · no entra al portal"}
+                                  {c.email || "sin correo"}{c.acceso_pausado && <> · <span style={{ color: "var(--warn-tx)" }}>acceso en pausa</span></>}
                                 </small>
                               </td>
                               <td>{c.plan || "—"}</td>
@@ -168,6 +179,14 @@ export function Productos() {
                         </tbody>
                       </table>
                     </div>
+                  )}
+                  {archivados.length > 0 && (
+                    <details className="bloque" style={{ marginTop: 14 }}>
+                      <summary>Archivados ({archivados.length})</summary>
+                      <ul className="dash-lista cli-reuniones" style={{ marginTop: 8 }}>
+                        {archivados.map((c) => <li key={c.id}><div><b>{c.negocio || c.nombre || "—"}</b><small>Sin acceso al portal</small></div><button className="btn chico" onClick={() => setViendo(c.id)}>Ver</button><button className="btn chico" onClick={() => void recuperar(c)}>Recuperar</button></li>)}
+                      </ul>
+                    </details>
                   )}
                 </>
               );

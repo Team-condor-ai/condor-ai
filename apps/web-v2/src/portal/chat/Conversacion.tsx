@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Ico } from "../disenio/iconos";
-import { enlaceAdjunto, type Mensaje, useConversacion } from "./datos";
+import { enlaceAdjunto, type Mensaje, useConversacion, useConversacionActiva } from "./datos";
 
 const ESTADOS = { nueva: "Pedido recibido", en_curso: "En curso", lista: "Listo" } as const;
 const SIGUIENTE = { nueva: "en_curso", en_curso: "lista", lista: "nueva" } as const;
@@ -29,16 +29,26 @@ function Adjunto({ m }: { m: Mensaje }) {
   );
 }
 
-/**
- * La conversación con un cliente (24-oct-2026). La usan el equipo (bandeja de Chat y ficha del cliente) y el
- * cliente (su página «Chat con Cóndor»). Enter envía, Shift+Enter baja de línea; se puede adjuntar, arrastrar
- * o pegar una imagen. El equipo puede marcar un mensaje del cliente como pedido y moverlo de estado.
- */
-export function Conversacion({ clienteId, soyEquipo, yo, nombreYo, titulo, subtitulo, acciones, equipo = [] }: {
+type Props = {
   clienteId: string; soyEquipo: boolean; yo: string | null; nombreYo: string;
   titulo: string; subtitulo?: string; acciones?: React.ReactNode; equipo?: string[];
-}) {
-  const c = useConversacion(clienteId, soyEquipo, yo, nombreYo);
+};
+
+/** La conversación abierta de una empresa (hoy hay una sola). Quien ya tenga el id de otra puede usar `Conversacion`. */
+export function ConversacionActiva(p: Props) {
+  const { id, error, reintentar } = useConversacionActiva(p.clienteId);
+  if (error) return <div className="chat"><p className="chat-vacio">No pudimos abrir el chat. <button className="btn chico" onClick={reintentar}>Volver a intentar</button></p></div>;
+  if (!id) return <div className="chat"><p className="chat-vacio">Cargando…</p></div>;
+  return <Conversacion {...p} conversacionId={id} />;
+}
+
+/**
+ * La conversación con un cliente (24-oct-2026). La usan el equipo (bandeja de Chat y ficha del cliente) y el
+ * cliente (su página «Hablar con una persona»). Enter envía, Shift+Enter baja de línea; se puede adjuntar, arrastrar
+ * o pegar una imagen. El equipo puede marcar un mensaje del cliente como pedido y moverlo de estado.
+ */
+export function Conversacion({ conversacionId, clienteId, soyEquipo, yo, nombreYo, titulo, subtitulo, acciones, equipo = [] }: Props & { conversacionId: string }) {
+  const c = useConversacion(conversacionId, clienteId, soyEquipo, yo, nombreYo);
   const [texto, setTexto] = useState("");
   const [archivo, setArchivo] = useState<File | null>(null);
   const [arrastrando, setArrastrando] = useState(false);
@@ -54,7 +64,7 @@ export function Conversacion({ clienteId, soyEquipo, yo, nombreYo, titulo, subti
     if (alFondo.current) l.scrollTop = l.scrollHeight;
   }, [c.mensajes, c.escribiendo]);
   // eslint-disable-next-line react-hooks/set-state-in-effect
-  useEffect(() => { alFondo.current = true; setTexto(""); setArchivo(null); }, [clienteId]);
+  useEffect(() => { alFondo.current = true; setTexto(""); setArchivo(null); }, [conversacionId]);
 
   async function mandar() {
     if (enviando || (!texto.trim() && !archivo)) return;
@@ -95,6 +105,8 @@ export function Conversacion({ clienteId, soyEquipo, yo, nombreYo, titulo, subti
               <div className={`chat-msg${mio ? " mio" : ""}${m.pendiente ? " pendiente" : ""}`}>
                 <div className="chat-globo">
                   {!mio && m.de_equipo && <span className="chat-autor">{m.autor} · Cóndor</span>}
+                  {/* Varias personas por empresa: se dice quién escribió, salvo que sea uno mismo. */}
+                  {!m.de_equipo && m.autor.toLowerCase() !== yo?.toLowerCase() && <span className="chat-autor">{m.autor_nombre || m.autor}</span>}
                   <Adjunto m={m} />
                   {m.texto && <p>{enlaces(m.texto)}</p>}
                   <span className="chat-hora">

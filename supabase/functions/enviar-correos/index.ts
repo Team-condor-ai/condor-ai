@@ -1,4 +1,5 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { FALTA_2FA, nivelSesion } from "../_shared/acceso.ts";
 
 const CORS = {
   "Access-Control-Allow-Origin": "*",
@@ -66,6 +67,8 @@ Deno.serve(async (req) => {
     .eq("email", user.email)
     .maybeSingle();
   if (!admin) return json({ ok: false, error: "solo el equipo" }, 403);
+  if (nivelSesion(req.headers.get("Authorization") || "") !== "aal2")
+    return json({ ok: false, error: FALTA_2FA }, 403);
 
   let mensajes: {
     contacto_id?: string | null;

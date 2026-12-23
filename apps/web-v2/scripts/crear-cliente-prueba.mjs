@@ -40,8 +40,8 @@ if (!usuario) {
   if (error) throw error;
   usuario = data.user;
 } else {
+  // Su contraseña no se toca: desde 20261225h la base solo la deja cambiar confirmando con 2FA en el portal.
   const { error } = await sb.auth.admin.updateUserById(usuario.id, {
-    password,
     email_confirm: true,
     user_metadata: { ...usuario.user_metadata, password_set: true, entorno: "prueba_mercadopago" },
   });

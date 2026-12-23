@@ -2,6 +2,7 @@
 // Nunca confía en `status=approved` de la URL del navegador.
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { FALTA_2FA, nivelSesion, puedePagarPor } from "../_shared/acceso.ts";
 import { conciliarPago } from "../_shared/mercadopago.ts";
 
 const CORS = {
@@ -30,6 +31,7 @@ Deno.serve(async (req) => {
   );
   const { data: { user } } = await sbUsuario.auth.getUser();
   if (!user?.email) return json({ error: "no autenticado" }, 401);
+  if (nivelSesion(auth) !== "aal2") return json({ error: FALTA_2FA }, 403);
 
   let paymentId = "";
   try {
@@ -55,11 +57,8 @@ Deno.serve(async (req) => {
   const { data: pago } = await sb.from("pagos").select("id,cliente_id").eq("id", referencia).maybeSingle();
   if (!pago) return json({ error: "pago local no encontrado" }, 404);
 
-  const [{ data: admin }, { data: cliente }] = await Promise.all([
-    sb.from("admins").select("email").eq("email", user.email).maybeSingle(),
-    sb.from("clientes").select("email").eq("id", pago.cliente_id).maybeSingle(),
-  ]);
-  if (!admin && cliente?.email?.toLowerCase() !== user.email.toLowerCase()) {
+  const { data: admin } = await sb.from("admins").select("email").eq("email", user.email).maybeSingle();
+  if (!admin && !(await puedePagarPor(sbUsuario, pago.cliente_id))) {
     return json({ error: "ese pago no pertenece a tu cuenta" }, 403);
   }
 

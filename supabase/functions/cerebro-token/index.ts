@@ -9,6 +9,7 @@
 // GET ?equipo=1 -> { equipo: [{ email, nombre, tiene, ultimo_uso }] }  quién del equipo ya conectó su Claude (sin tokens)
 // POST -> genera uno nuevo, anula el anterior y lo devuelve esta única vez
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { FALTA_2FA, nivelSesion } from "../_shared/acceso.ts";
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -31,6 +32,7 @@ Deno.serve(async (req) => {
   const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
   const { data: admin } = await sb.from("admins").select("email").eq("email", user.email).maybeSingle();
   if (!admin) return json({ error: "solo el equipo" }, 403);
+  if (nivelSesion(req.headers.get("Authorization") || "") !== "aal2") return json({ error: FALTA_2FA }, 403);
 
   if (req.method === "GET" && new URL(req.url).searchParams.get("equipo") === "1") {
     const [{ data: admins }, { data: toks }] = await Promise.all([

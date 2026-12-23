@@ -85,6 +85,7 @@ export function EditorReunion({ cerrar, guardado, existente = null }: Props) {
   const [hora, setHora] = useState(inicio ? horaLocal(inicio) : "09:00");
   const [duracion, setDuracion] = useState(existente?.duracion_min ?? 60);
   const [cliente, setCliente] = useState(existente?.cliente ?? "");
+  const [compartida, setCompartida] = useState(existente?.cliente_id ?? "");
   const [meetUrl, setMeetUrl] = useState(existente?.meet_url ?? "");
   const [contacto, setContacto] = useState(existente?.contacto ?? "");
   const [emailExterno, setEmailExterno] = useState(existente?.email ?? "");
@@ -180,6 +181,7 @@ export function EditorReunion({ cerrar, guardado, existente = null }: Props) {
       descripcion: descripcion.trim() || null,
       duracion_min: duracion,
       cliente: cliente.trim() || null,
+      cliente_id: compartida || null,
       meet_url: meetUrl.trim() || null,
       contacto: contacto.trim() || null,
       email: emailExterno.trim() || null,
@@ -249,7 +251,7 @@ export function EditorReunion({ cerrar, guardado, existente = null }: Props) {
     const serieId = repite ? crypto.randomUUID() : null;
     const base = {
       titulo: titulo.trim(), descripcion: descripcion.trim() || null,
-      duracion_min: duracion, cliente: cliente.trim() || null,
+      duracion_min: duracion, cliente: cliente.trim() || null, cliente_id: compartida || null,
       meet_url: meetUrl.trim() || null, creado_por: yo,
       contacto: contacto.trim() || null, email: emailExterno.trim() || null,
     };
@@ -405,6 +407,13 @@ export function EditorReunion({ cerrar, guardado, existente = null }: Props) {
             <datalist id="lista-clientes">
               {clientes.map((c) => <option key={c.id} value={c.negocio || c.nombre || c.email || ""} />)}
             </datalist>
+          </label>
+          <label className="campo-lbl">Mostrar en el portal de
+            <select className="campo" value={compartida} onChange={(e) => setCompartida(e.target.value)}>
+              <option value="">Nadie (reunión interna)</option>
+              {clientes.filter((c) => !c.archivado || c.id === compartida).map((c) => <option key={c.id} value={c.id}>{c.negocio || c.nombre || c.email}</option>)}
+            </select>
+            <small>Esa empresa verá el título, la fecha y el link. Las notas y la descripción nunca se le muestran.</small>
           </label>
           <label className="campo-lbl">Link de la videollamada (opcional)
             <input className="campo" type="url" placeholder="https://meet.google.com/…"

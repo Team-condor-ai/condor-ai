@@ -1,123 +1,108 @@
-import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { sb, plata } from "../lib/supabase";
 import { Ico } from "../disenio/iconos";
-import { CURSOS_EN_PAUSA } from "../staff/cursos/pausa";
+import { plata } from "../lib/supabase";
+import { useEmpresa, useLista } from "./empresa";
+import { Aviso, ListaHitos, Tarjeta, TuSitio } from "./piezas";
+import { LINEA, RUTA, nombreCobro, type Archivo, type CobroCliente, type CotizacionCliente, type Hito, type ReunionCliente } from "./tipos";
 
-type Cliente = { id: string; negocio: string | null; nombre: string | null; plan: string | null; web_url: string | null; linea: string | null; moneda: string | null };
-type Cobro = { id: string; titulo: string; tipo: string; monto: number; moneda: string; estado: string; proximo_cobro: string | null };
-type Pago = { monto: number; estado: string; fecha: string | null; creado_en: string };
-type Sol = { pedido_estado: string | null; de_equipo: boolean; leido_en: string | null; creado_en: string };
-type Web = { estado: "probando" | "ok" | "caida"; ms?: number };
-
-const LINEA: Record<string, string> = { sites: "Cóndor Sites", ecommerce: "Cóndor Ecommerce", crm: "Cóndor CRM" };
-
-/** ¿Responde el sitio? Un `fetch` sin CORS no deja leer la respuesta, pero sí saber si el servidor contestó y cuánto tardó. */
-async function probarWeb(url: string): Promise<Web> {
-  const u = /^https?:\/\//.test(url) ? url : `https://${url}`;
-  const t0 = performance.now();
-  try {
-    const c = new AbortController(); const tope = window.setTimeout(() => c.abort(), 8000);
-    await fetch(u, { mode: "no-cors", cache: "no-store", signal: c.signal });
-    window.clearTimeout(tope);
-    return { estado: "ok", ms: Math.round(performance.now() - t0) };
-  } catch { return { estado: "caida" }; }
-}
+const cuando = (iso: string) => new Date(iso).toLocaleString("es-CL", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+const dia = (f: string) => new Date(f + "T12:00:00").toLocaleDateString("es-CL", { day: "numeric", month: "short" });
 
 /**
- * Inicio del cliente (24-oct-2026): lo primero que ve al entrar. Su plan y si está al día, su sitio en línea
- * (y cuánto demora en responder), lo que nos ha pedido y en cuánto lo resolvimos, sus pagos del año y sus cursos.
- * Todo sale de datos reales del portal; nada se inventa.
+ * Inicio del cliente: mismo armado que el Panel del equipo, con otras preguntas. ¿Cómo va mi proyecto? ¿Cuándo nos
+ * juntamos? ¿Debo algo? ¿Me respondieron? Los pagos ni se piden si la persona no es la encargada.
  */
-export function Inicio() {
-  const [c, setC] = useState<Cliente | null | undefined>(undefined);
-  const [cobros, setCobros] = useState<Cobro[]>([]);
-  const [pagos, setPagos] = useState<Pago[]>([]);
-  const [sols, setSols] = useState<Sol[]>([]);
-  const [cursos, setCursos] = useState({ total: 0, vistas: 0 });
-  const [web, setWeb] = useState<Web | null>(null);
+export function Inicio({ sinLeer }: { sinLeer: number }) {
+  const { empresa, resumen } = useEmpresa();
+  const pagos = empresa.puede_ver_pagos;
+  const hitos = useLista<Hito>("cliente_avance");
+  const reuniones = useLista<ReunionCliente>("cliente_reuniones");
+  const archivos = useLista<Archivo>("cliente_archivos");
+  const cotizaciones = useLista<CotizacionCliente>("cliente_cotizaciones");
+  const cobros = useLista<CobroCliente>("cliente_cobros", pagos);
 
-  useEffect(() => {
-    void (async () => {
-      const { data } = await sb.from("clientes").select("id,negocio,nombre,plan,web_url,linea,moneda").limit(1).maybeSingle();
-      setC((data ?? null) as Cliente | null);
-      if (!data) return;
-      const [co, pa, so, le, pr] = await Promise.all([
-        sb.from("cobros").select("id,titulo,tipo,monto,moneda,estado,proximo_cobro").order("numero"),
-        sb.from("pagos").select("monto,estado,fecha,creado_en").order("creado_en", { ascending: false }),
-        sb.from("chat_mensajes").select("pedido_estado,de_equipo,leido_en,creado_en").eq("cliente_id", data.id),
-        CURSOS_EN_PAUSA ? Promise.resolve({ count: 0 }) : sb.from("lecciones").select("id", { count: "exact", head: true }),
-        CURSOS_EN_PAUSA ? Promise.resolve({ count: 0 }) : sb.from("curso_progreso").select("leccion_id", { count: "exact", head: true }),
-      ]);
-      setCobros((co.data ?? []) as Cobro[]); setPagos((pa.data ?? []) as Pago[]); setSols((so.data ?? []) as Sol[]);
-      setCursos({ total: le.count ?? 0, vistas: pr.count ?? 0 });
-      if (data.web_url) { setWeb({ estado: "probando" }); setWeb(await probarWeb(data.web_url)); }
-    })();
-  }, []);
+  const ahora = new Date();
+  const hoy = `${ahora.getFullYear()}-${String(ahora.getMonth() + 1).padStart(2, "0")}-${String(ahora.getDate()).padStart(2, "0")}`;
+  const saludo = ahora.getHours() < 12 ? "Buenos días" : ahora.getHours() < 20 ? "Buenas tardes" : "Buenas noches";
+  const fecha = ahora.toLocaleDateString("es-CL", { weekday: "long", day: "numeric", month: "long" });
+  const nombre = resumen.persona?.split(" ")[0];
 
-  if (c === undefined) return <><div className="barra"><h1>Inicio</h1></div><div className="cuerpo"><p className="vacio">Cargando…</p></div></>;
-  if (c === null) return <><div className="barra"><h1>Inicio</h1></div><div className="cuerpo"><p className="vacio">Tu cuenta todavía no tiene un plan asociado. Escríbenos y lo activamos.</p></div></>;
-
-  const hoy = new Date().toISOString().slice(0, 10);
-  const pendientes = cobros.filter((x) => x.estado === "pendiente");
-  const vencidos = pendientes.filter((x) => x.proximo_cobro && x.proximo_cobro < hoy);
-  const mensual = cobros.find((x) => x.tipo === "mensual" && ["activa", "pendiente"].includes(x.estado));
-  const anio = new Date().getFullYear();
-  const pagadoAnio = pagos.filter((p) => p.estado === "pagado" && (p.fecha ?? p.creado_en).startsWith(String(anio))).reduce((a, p) => a + p.monto, 0);
-  const abiertas = sols.filter((s) => s.pedido_estado === "nueva" || s.pedido_estado === "en_curso").length;
-  const listas = sols.filter((s) => s.pedido_estado === "lista");
-  const sinLeer = sols.filter((s) => s.de_equipo && !s.leido_en).length;
-  const pctCursos = cursos.total ? Math.round((cursos.vistas / cursos.total) * 100) : 0;
-  const nombre = c.nombre?.split(" ")[0] || c.negocio || "";
+  const lh = hitos.datos ?? [];
+  const listos = lh.filter((h) => h.estado === "listo").length;
+  const actual = lh.find((h) => h.estado === "en_curso") ?? lh.find((h) => h.estado === "pendiente");
+  const proximas = (reuniones.datos ?? []).filter((r) => new Date(r.fecha_hora).getTime() >= ahora.getTime() - 90 * 60000);
+  const porPagar = (cobros.datos ?? []).filter((c) => c.estado === "pendiente");
+  const vencidos = porPagar.filter((c) => c.proximo_cobro && c.proximo_cobro < hoy);
+  const mensual = (cobros.datos ?? []).find((c) => c.tipo === "mensual" && c.estado === "activa");
+  const proximo = vencidos[0] ?? porPagar[0] ?? mensual;
+  const porResponder = (cotizaciones.datos ?? []).filter((q) => q.estado === "enviada").length;
 
   return (
     <>
-      <div className="barra"><h1>Inicio</h1></div>
-      <div className="cuerpo ini-cliente">
-        <header className="ini-hola">
-          <div>
-            <p className="rotulo-mini">{c.linea ? LINEA[c.linea] ?? "Cóndor" : "Cóndor"}{c.plan && !(c.linea && LINEA[c.linea]?.toLowerCase().endsWith(c.plan.toLowerCase())) ? ` · ${c.plan}` : ""}</p>
-            <h2>Hola{nombre ? `, ${nombre}` : ""} 👋</h2>
-            <p>Así va {c.negocio || "tu proyecto"} con Cóndor.</p>
-          </div>
-          <span className={`ini-estado${vencidos.length ? " mal" : ""}`}><i />{vencidos.length ? `Tienes ${vencidos.length} pago${vencidos.length === 1 ? "" : "s"} vencido${vencidos.length === 1 ? "" : "s"}` : "Todo al día"}</span>
-        </header>
+      <div className="barra">
+        <div>
+          <p className="rotulo-mini">{fecha.charAt(0).toUpperCase() + fecha.slice(1)}{resumen.linea && LINEA[resumen.linea] ? ` · ${LINEA[resumen.linea]}` : ""}</p>
+          <h1>{nombre ? `${saludo}, ${nombre}` : saludo}</h1>
+        </div>
+      </div>
 
-        <div className={CURSOS_EN_PAUSA ? "ini-kpis tres" : "ini-kpis"}>
-          <Link to="/acceso/plan" className={vencidos.length ? "mal" : ""}>
-            <span>Próximo pago</span>
-            <b>{mensual ? plata(mensual.monto, mensual.moneda) : pendientes[0] ? plata(pendientes[0].monto, pendientes[0].moneda) : "—"}</b>
-            <small>{mensual?.proximo_cobro ? `el ${new Date(mensual.proximo_cobro + "T12:00:00").toLocaleDateString("es-CL", { day: "numeric", month: "long" })}` : pendientes.length ? "pendiente" : "nada pendiente"}</small>
-          </Link>
-          <Link to="/acceso/boletas"><span>Pagado en {anio}</span><b>{plata(pagadoAnio, c.moneda ?? "CLP")}</b><small>{(() => { const n = pagos.filter((p) => p.estado === "pagado").length; return `${n} pago${n === 1 ? "" : "s"} registrado${n === 1 ? "" : "s"}`; })()}</small></Link>
-          <Link to="/acceso/chat" className={sinLeer ? "ojo" : ""}><span>Chat con Cóndor</span><b>{sinLeer ? `${sinLeer} sin leer` : abiertas ? `${abiertas} pedido${abiertas === 1 ? "" : "s"} en curso` : `${listas.length} pedido${listas.length === 1 ? "" : "s"} listo${listas.length === 1 ? "" : "s"}`}</b><small>{sinLeer ? "Tienes respuesta nuestra" : "Escríbenos cuando quieras"}</small></Link>
-          {!CURSOS_EN_PAUSA && <Link to="/acceso/cursos"><span>Tus cursos</span><b>{cursos.total ? `${pctCursos}%` : "—"}</b><small>{cursos.total ? `${cursos.vistas} de ${cursos.total} lecciones vistas` : "Pronto tendrás cursos acá"}</small></Link>}
+      <div className="cuerpo dash">
+        <div className="dash-kpis">
+          <Link to={RUTA.proyecto} className="dash-kpi"><span>Avance del proyecto</span><b>{lh.length ? `${listos} de ${lh.length}` : "—"}</b><small>{actual ? actual.titulo : lh.length ? "Todo listo" : "Pronto verás las etapas acá"}</small></Link>
+          <Link to={RUTA.reuniones} className="dash-kpi"><span>Próxima reunión</span><b>{proximas[0] ? new Date(proximas[0].fecha_hora).toLocaleDateString("es-CL", { day: "numeric", month: "short" }) : "—"}</b><small>{proximas[0] ? cuando(proximas[0].fecha_hora) : "Ninguna agendada"}</small></Link>
+          {pagos
+            ? <Link to={RUTA.pagos} className={`dash-kpi${vencidos.length ? " alerta" : ""}`}><span>{vencidos.length ? "Pago vencido" : "Próximo pago"}</span><b>{proximo ? plata(proximo.monto, proximo.moneda) : "—"}</b><small>{proximo ? proximo.proximo_cobro ? `${proximo.proximo_cobro < hoy ? "Venció" : "Vence"} el ${dia(proximo.proximo_cobro)}` : "Pendiente" : "Nada pendiente"}</small></Link>
+            : <Link to={RUTA.cotizaciones} className="dash-kpi"><span>Cotizaciones</span><b>{cotizaciones.datos?.length ?? "—"}</b><small>{porResponder ? `${porResponder} por responder` : "Nada por responder"}</small></Link>}
+          <Link to={RUTA.hablar} className={`dash-kpi${sinLeer ? " cli-ojo" : ""}`}><span>Hablar con una persona</span><b>{sinLeer ? `${sinLeer} sin leer` : "Escríbenos"}</b><small>{sinLeer ? "Tienes respuesta del equipo" : "Te responde alguien del equipo"}</small></Link>
         </div>
 
-        <div className="ini-dos">
-          <section className="bloque">
-            <h3>Tu sitio</h3>
-            {c.web_url ? (
-              <div className="ini-web">
-                <span className="ini-web-ico">{Ico.abrirWeb({ t: 20 })}</span>
-                <div>
-                  <b>{c.web_url.replace(/^https?:\/\//, "").replace(/\/$/, "")}</b>
-                  <small>
-                    {!web || web.estado === "probando" ? "Revisando…" : web.estado === "ok"
-                      ? <><span className="en-linea">● En línea</span> · respondió en {web.ms} ms</>
-                      : <span className="caida">● No responde ahora mismo. Ya lo estamos revisando; si sigue así, escríbenos.</span>}
-                  </small>
-                </div>
-                <a className="btn chico" href={/^https?:\/\//.test(c.web_url) ? c.web_url : `https://${c.web_url}`} target="_blank" rel="noreferrer">Abrir</a>
-              </div>
-            ) : <p className="vacio-linea">Cuando tu sitio esté publicado lo vas a ver acá, con su estado en línea.</p>}
-          </section>
+        <div className="dash-dos">
+          <Tarjeta titulo="Cómo va tu proyecto" a={RUTA.proyecto} enlace="Ver proyecto">
+            <Aviso de={hitos} vacio="Todavía no publicamos las etapas de tu proyecto." />
+            {lh.length > 0 && <ListaHitos hitos={lh.slice(0, 5)} />}
+          </Tarjeta>
 
-          <section className="bloque">
-            <h3>¿Necesitas algo?</h3>
-            <p className="vacio-linea" style={{ marginBottom: 12 }}>Cambios de textos, fotos, horarios, dudas o ideas: escríbenos por el chat y te respondemos acá mismo.</p>
-            <Link className="btn solido" to="/acceso/chat">{Ico.chat({ t: 15 })} Escribirle a Cóndor</Link>
-          </section>
+          <Tarjeta titulo="Próximas reuniones" a={RUTA.reuniones} enlace="Ver todas">
+            <Aviso de={reuniones.datos ? { ...reuniones, datos: proximas } : reuniones} vacio="No hay reuniones agendadas." />
+            {proximas.length > 0 && (
+              <ul className="dash-lista">
+                {proximas.slice(0, 4).map((r) => (
+                  <li key={r.id}>{r.meet_url
+                    ? <a href={r.meet_url} target="_blank" rel="noreferrer"><div><b>{r.titulo}</b><small>{cuando(r.fecha_hora)}</small></div><span className="dash-sello azul">Entrar</span></a>
+                    : <Link to={RUTA.reuniones}><div><b>{r.titulo}</b><small>{cuando(r.fecha_hora)}</small></div></Link>}</li>
+                ))}
+              </ul>
+            )}
+          </Tarjeta>
+
+          {pagos && (
+            <Tarjeta titulo="Por pagar" a={RUTA.pagos} enlace="Mi plan y pagos">
+              <Aviso de={cobros.datos ? { ...cobros, datos: porPagar } : cobros} vacio="Estás al día. No hay nada pendiente." />
+              {porPagar.length > 0 && (
+                <ul className="dash-lista">
+                  {porPagar.slice(0, 5).map((c) => (
+                    <li key={c.id}><Link to={RUTA.pagos}><div><b>{nombreCobro(c)}</b><small>{c.tipo === "mensual" ? "Mensual" : "Pago único"}{c.proximo_cobro ? ` · ${c.proximo_cobro < hoy ? "venció" : "vence"} ${dia(c.proximo_cobro)}` : ""}</small></div>{c.proximo_cobro && c.proximo_cobro < hoy && <span className="dash-sello">Vencido</span>}<span className="dash-monto">{plata(c.monto, c.moneda)}</span></Link></li>
+                  ))}
+                </ul>
+              )}
+            </Tarjeta>
+          )}
+
+          <Tarjeta titulo="Archivos entregados" a={RUTA.proyecto} enlace="Ver todos">
+            <Aviso de={archivos} vacio="Cuando te entreguemos algo, queda guardado acá." />
+            {!!archivos.datos?.length && (
+              <ul className="dash-lista">
+                {archivos.datos.slice(0, 4).map((a) => <li key={a.id}><Link to={RUTA.proyecto}><div><b>{a.titulo}</b><small>{new Date(a.creado_en).toLocaleDateString("es-CL", { day: "numeric", month: "short" })}</small></div></Link></li>)}
+              </ul>
+            )}
+          </Tarjeta>
+
+          <Tarjeta titulo="Tu sitio"><TuSitio url={resumen.web_url} /></Tarjeta>
+
+          <Tarjeta titulo="¿Necesitas algo?">
+            <p className="dash-vacio cli-ayuda">Cambios, dudas o ideas: escríbele al equipo y te responde una persona, acá mismo.</p>
+            <Link className="btn solido" to={RUTA.hablar}>{Ico.chat({ t: 15 })} Hablar con una persona</Link>
+          </Tarjeta>
         </div>
       </div>
     </>

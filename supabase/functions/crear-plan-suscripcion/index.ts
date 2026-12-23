@@ -14,6 +14,7 @@
 //          (CON verificación de JWT: solo admins)
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { FALTA_2FA, nivelSesion } from "../_shared/acceso.ts";
 import { portalBase, validarMonedaCuenta } from "../_shared/mercadopago.ts";
 
 const CORS = {
@@ -46,6 +47,7 @@ Deno.serve(async (req) => {
   );
   const { data: admin } = await sb.from("admins").select("email").eq("email", user.email).maybeSingle();
   if (!admin) return json({ error: "solo el equipo" }, 403);
+  if (nivelSesion(req.headers.get("Authorization") || "") !== "aal2") return json({ error: FALTA_2FA }, 403);
 
   // 2) Datos del plan
   let grupo = "General", nombre = "", descripcion = "", monto = 0, moneda = "CLP", frecuencia = 1;

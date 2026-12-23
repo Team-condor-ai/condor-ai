@@ -26,6 +26,7 @@
 // las dos a mano — no hay sincronización automática.
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { FALTA_2FA, nivelSesion } from "../_shared/acceso.ts";
 
 const CORS = {
   "Access-Control-Allow-Origin": "*",
@@ -51,6 +52,7 @@ Deno.serve(async (req) => {
   const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
   const { data: admin } = await sb.from("admins").select("email").eq("email", user.email).maybeSingle();
   if (!admin) return json({ error: "solo el equipo puede revelar credenciales" }, 403);
+  if (nivelSesion(auth) !== "aal2") return json({ error: FALTA_2FA }, 403);
 
   let proveedor = "";
   try {

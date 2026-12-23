@@ -4,11 +4,12 @@ import { sb } from "../lib/supabase";
 import { Ico } from "../disenio/iconos";
 import { useSesion } from "../auth/sesion";
 import { useEquipo, useYo } from "../staff/personas";
-import { Conversacion } from "./Conversacion";
+import { ConversacionActiva } from "./Conversacion";
 
 type Fila = {
   cliente_id: string; negocio: string | null; nombre: string | null; email: string | null;
   ultimo_texto: string | null; ultimo_de_equipo: boolean | null; ultimo_en: string | null; sin_leer: number; pedidos_abiertos: number;
+  conversacion_id: string | null; acceso_pausado: boolean;
 };
 type Filtro = "todos" | "sin_leer" | "pedidos";
 
@@ -94,8 +95,8 @@ export function Bandeja() {
         </div>
         <section className="chat-zona">
           {actual ? (
-            <Conversacion key={actual.cliente_id} clienteId={actual.cliente_id} soyEquipo yo={email} nombreYo={apodo} equipo={equipo}
-              titulo={nombreDe(actual)} subtitulo={actual.email ?? "Sin correo: no puede entrar al portal"}
+            <ConversacionActiva key={actual.cliente_id} clienteId={actual.cliente_id} soyEquipo yo={email} nombreYo={apodo} equipo={equipo}
+              titulo={nombreDe(actual)} subtitulo={actual.acceso_pausado ? "Acceso en pausa: no puede leer ni responder acá" : actual.email ?? "Sin correo en la ficha"}
               acciones={<>
                 <button className="btn chico solo-movil" onClick={() => abrir(null)}>← Chats</button>
                 <Link className="btn chico" to={`/acceso/clientes?ver=${actual.cliente_id}`}>{Ico.clientes({ t: 13 })} Ficha</Link>

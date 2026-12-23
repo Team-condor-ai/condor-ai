@@ -214,6 +214,8 @@ from public.admins a order by tiene_2fa, a.email;
 
 ### 9. Anular la clave inicial común en las cuentas que la siguen usando
 
+> Con `20261225h` aplicada, este SQL se rechaza: la base solo acepta cambios de clave confirmados con 2FA.
+
 Cambia la contraseña de las cuentas del paso 5 por una aleatoria que nadie conoce. Esas personas
 reciben después una clave temporal nueva desde el portal («Restablecer» en Equipo o
 «Crear o restablecer acceso» en la ficha del cliente).
@@ -262,13 +264,13 @@ rollback;
 1. Portal → **Equipo** → Agregar a alguien con un correo de prueba que controles.
 2. Aparece una clave temporal tipo `Kq7m-Xa2P-…`, **una sola vez**. Cópiala.
 3. Ventana privada → `condorai.cl/acceso` → entra con ese correo y la clave.
-4. Te pide elegir contraseña → después activar el 2FA (QR + código) → entra al portal.
+4. Te pide activar el 2FA (QR + código) → después elegir contraseña, confirmando con un código → entra al portal.
 5. Repite «Restablecer» y comprueba que la clave nueva es distinta y la anterior ya no sirve.
 6. Quita a la persona de prueba.
 
 ### 2FA obligatorio
 1. Cierra sesión y vuelve a entrar: debe pedir el código de 6 dígitos.
-2. Un código equivocado muestra «Ese código no coincide».
+2. Un código equivocado muestra «Ese código no es válido o ya venció».
 3. **Reiniciar 2FA** (botón con flechas en Equipo): al entrar, pide activarlo de nuevo.
 
 ### Límite de `lead-whatsapp`
@@ -333,7 +335,8 @@ Las cabeceras de Cloudflare ya están escritas en `apps/web-v2/public/_headers`.
 - **Funciones:** solo **después** de que la web vieja esté publicada otra vez (por el mismo motivo
   del paso 6), desde el commit anterior, repetir los `functions deploy`.
 - **Registro:** `Invoke-SupabaseApi Patch "/config/auth" @{ disable_signup = $false }` (no recomendado).
-- **2FA de alguien:** botón «Reiniciar 2FA», o por SQL si no queda nadie del equipo con acceso:
+- **2FA de alguien:** botón «Reiniciar 2FA», o por SQL si no queda nadie del equipo con acceso (con `20261225h`
+  aplicada, usar el de «Emergencia» en `DASHBOARD_CLIENTES.md`):
   ```powershell
   $correo = "persona@ejemplo.com"
   Invoke-SupabaseSql "delete from auth.mfa_factors where user_id = (select id from auth.users where lower(email) = lower('$correo')) returning id;"

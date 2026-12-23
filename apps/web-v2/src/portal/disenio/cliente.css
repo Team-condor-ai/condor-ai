@@ -1,0 +1,44 @@
+/* Portal del cliente (25-dic-2026). Reusa el diseño del panel del equipo (`dash-*`); acá va solo lo que no existía. */
+.cli-empresa { display: flex; align-items: center; gap: 10px; width: fit-content; max-width: calc(100% - 84px); margin: 18px clamp(16px, 2.6vw, 36px) -8px auto; font-size: 13px; color: var(--texto-2); }
+.cli-empresa select { width: auto; min-width: 0; max-width: 260px; }
+.tc-lado .cli-empresa { max-width: 100%; margin: 14px 0; }
+.acceso .cli-empresa { margin: 18px auto 0; color: var(--ac-tinta-2); }
+.acceso-contacto { display: grid; gap: 8px; }
+.acceso-contacto .btn { justify-content: center; text-decoration: none; }
+
+.portal-app .cli-hablar, .cli-hablar { position: fixed; right: max(20px, env(safe-area-inset-right)); bottom: max(20px, env(safe-area-inset-bottom)); z-index: 20; display: inline-flex; align-items: center; gap: 9px; min-height: 48px; padding: 0 18px; border-radius: 999px; background: var(--azul); color: #fff; font: 600 14px/1 var(--cp-texto); text-decoration: none; box-shadow: 0 14px 30px -12px rgba(21, 21, 23, .5); transition: transform .2s; }
+.portal-app .cli-hablar:hover, .cli-hablar:hover { transform: translateY(-2px); color: #fff; }
+.cli-hablar:focus-visible { outline: 3px solid color-mix(in srgb, var(--azul) 45%, transparent); outline-offset: 3px; }
+.cli-hablar em { min-width: 20px; height: 20px; padding: 0 6px; display: grid; place-items: center; border-radius: 999px; background: #fff; color: var(--azul); font: 600 11px/1 var(--cp-texto); }
+/* Aire al final para que el botón no tape la última fila. */
+.app:has(.cli-hablar) .lienzo { padding-bottom: 92px; }
+@media print { .cli-hablar { display: none; } }
+
+.dash-kpi.cli-ojo { border-color: var(--azul-borde); background: var(--info-bg); } .dash-kpi.cli-ojo b { color: var(--azul); }
+.cli-ayuda { margin-bottom: 14px; }
+.cli-pila { display: grid; gap: 16px; align-content: start; }
+
+.cli-hitos { list-style: none; margin: 0; padding: 0; display: grid; }
+.cli-hitos li { position: relative; display: flex; align-items: flex-start; gap: 12px; padding: 9px 0; }
+.cli-hitos li > span { position: relative; z-index: 1; flex: none; width: 20px; height: 20px; margin-top: 1px; display: grid; place-items: center; border-radius: 50%; border: 2px solid var(--borde); background: var(--panel); color: #fff; }
+.cli-hitos li:not(:last-child)::before { content: ""; position: absolute; left: 9px; top: 26px; bottom: -8px; width: 2px; background: var(--borde-suave); }
+.cli-hitos li[data-estado="en_curso"] > span { border-color: var(--azul); box-shadow: inset 0 0 0 4px var(--panel); background: var(--azul); }
+.cli-hitos li[data-estado="listo"] > span { border-color: var(--ok-tx); background: var(--ok-tx); }
+.cli-hitos div { flex: 1; min-width: 0; } .cli-hitos b { font-weight: 600; font-size: 13.5px; } .cli-hitos p { margin: 2px 0 0; font-size: 13px; color: var(--texto-2); }
+.cli-hitos small { flex: none; font-size: 12px; color: var(--texto-3); padding-top: 2px; }
+
+.cli-archivos button { flex: 1; min-width: 0; display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 6px; margin: 0 -6px; border: 0; border-radius: 10px; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.cli-archivos button:hover { background: var(--hover); }
+.cli-archivos div, .cli-reuniones div { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.portal-app .dash-lista.cli-reuniones li { gap: 12px; padding: 10px 0; }
+.portal-app .dash-lista.cli-reuniones li > a { flex: none; margin: 0; }
+
+/* Ficha del cliente (equipo): personas, etapas y archivos. */
+.per-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.extras-cliente .per-lista li { display: grid; gap: 8px; padding: 10px 12px; border-radius: 10px; background: #fff; border: 1px solid var(--borde-suave); }
+.per-lista .per-quien { min-width: 0; overflow-wrap: anywhere; } .per-lista .per-quien small { display: block; color: var(--texto-3); }
+.per-acciones { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; font-size: 12.5px; }
+.per-acciones label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+.per-form { display: grid; gap: 8px; margin-top: 12px; } .per-form .fila { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.per-form label { font-size: 13px; } .per-form .btn { justify-self: start; }
+@media (max-width: 560px) { .per-form .fila { grid-template-columns: 1fr; } .cli-hitos li { flex-wrap: wrap; } .cli-hitos small { width: 100%; padding: 0 0 0 32px; } }
