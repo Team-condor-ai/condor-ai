@@ -65,6 +65,16 @@ const tokenDe = (email, aal = "aal1") =>
 
 /** 2FA de mentira: un factor por correo, en memoria. Cualquier código de 6 dígitos sirve, salvo 000000. */
 const factores = new Map();
+/** Imita pedir_confirmacion_2fa / emitir_permiso (20261225g): el código tiene que verificarse DESPUÉS de pedirlo. */
+const confirmaciones = new Map(); // correo → { verificada }
+const fallidos = new Map();       // correo → horas de los códigos incorrectos
+const temporales = new Set();     // correos con clave temporal: al entrar eligen la suya
+function gastarConfirmacion(email) {
+  const c = confirmaciones.get(email.toLowerCase());
+  confirmaciones.delete(email.toLowerCase());
+  return c?.verificada === true;
+}
+const FALTA_CODIGO = { error: "Confirma con tu código de 2 pasos para continuar.", motivo: "falta_confirmacion" };
 
 function sesionDe(email, aal = "aal1") {
   const esCliente = email.toLowerCase().startsWith("cliente");
@@ -81,7 +91,7 @@ function sesionDe(email, aal = "aal1") {
       role: "authenticated",
       email,
       email_confirmed_at: new Date().toISOString(),
-      user_metadata: { password_set: true },
+      user_metadata: { password_set: true, cambiar_clave: temporales.has(email.toLowerCase()) },
       app_metadata: { provider: "email" },
       created_at: new Date().toISOString(),
       factors: f ? [{ id: f.id, factor_type: "totp", friendly_name: f.nombre, status: f.verificado ? "verified" : "unverified", created_at: f.creado, updated_at: f.creado }] : [],
@@ -266,14 +276,19 @@ export function pluginPortalDemo() {
             if (accion === "challenge") return json(res, { id: uuid(), type: "totp", expires_at: Math.floor(Date.now() / 1000) + 300 });
             if (accion === "verify") {
               const b = (await cuerpoJson(req)) ?? {};
-              if (!/^\d{6}$/.test(String(b.code || "")) || b.code === "000000")
+              if (!/^\d{6}$/.test(String(b.code || "")) || b.code === "000000") {
+                fallidos.set(clave, [...(fallidos.get(clave) ?? []), Date.now()]);
                 return json(res, { code: "mfa_verification_failed", message: "Invalid TOTP code entered" }, 422);
+              }
+              if (confirmaciones.has(clave)) confirmaciones.get(clave).verificada = true;
               f.verificado = true;
               return json(res, sesionDe(quien.email, "aal2"));
             }
             return json(res, { message: "no soportado en la demo" }, 400);
           }
           const b = (await cuerpoJson(req)) ?? {};
+          if (ruta.includes("/user") && b.password)
+            return json(res, { code: "unexpected_failure", message: "Confirma con tu código de 2 pasos antes de cambiar la contraseña." }, 500);
           // Refrescar la sesión conserva correo y nivel de 2FA (va dentro del refresh_token).
           if (b.refresh_token) {
             const r = quienEs({ headers: { authorization: `Bearer ${b.refresh_token}` } });
@@ -295,6 +310,13 @@ export function pluginPortalDemo() {
         // ── Portal del cliente y chat por conversación (20261225*) ──
         if (ruta.startsWith("/rest/v1/rpc/") && req.method === "POST") {
           const nombre = ruta.slice("/rest/v1/rpc/".length);
+          if (nombre === "pedir_confirmacion_2fa") {
+            if (quien?.aal !== "aal2") return json(res, { message: "Verifica tu código de 2 pasos y vuelve a intentar." }, 403);
+            const correo = quien.email.toLowerCase();
+            if ((fallidos.get(correo) ?? []).filter((t) => t > Date.now() - 15 * 60000).length >= 5) return json(res, "demasiados_intentos");
+            confirmaciones.set(correo, { verificada: false });
+            return json(res, "ok");
+          }
           if (!nombre.startsWith("barbara_")) {
             const r = rpcCliente(nombre, (await cuerpoJson(req)) ?? {}, quien, datos);
             return r ? json(res, r.cuerpo, r.status) : json(res, []);
@@ -421,6 +443,12 @@ export function pluginPortalDemo() {
         if (ruta.startsWith("/functions/v1/")) {
           const fn = ruta.slice("/functions/v1/".length);
           // Imita supabase/functions/crear-acceso: solo equipo con 2FA pasado (aal2).
+          if (fn === "cambiar-clave") {
+            if (!quien) return json(res, { error: "no autenticado" }, 401);
+            if (quien.aal !== "aal2" || !gastarConfirmacion(quien.email)) return json(res, FALTA_CODIGO, 403);
+            temporales.delete(quien.email.toLowerCase());
+            return json(res, { ok: true });
+          }
           if (fn === "crear-acceso") {
             if (!quien) return json(res, { error: "no autenticado" }, 401);
             // En la demo «del equipo» es el rol staff, igual que es_admin() más arriba.
@@ -428,6 +456,7 @@ export function pluginPortalDemo() {
             if (quien.aal !== "aal2") return json(res, { error: "Verifica tu código de 2 pasos antes de gestionar accesos." }, 403);
             const b = (await cuerpoJson(req)) ?? {};
             const email = String(b.email || "").trim().toLowerCase();
+            if (b.accion !== "quitar" && !gastarConfirmacion(quien.email)) return json(res, FALTA_CODIGO, 403);
             if (b.accion === "reiniciar_2fa") {
               const habia = factores.delete(email);
               return json(res, { ok: true, borrados: habia ? 1 : 0 });
@@ -443,6 +472,7 @@ export function pluginPortalDemo() {
             if (b.rol !== "cliente" && !datos.admins.some((a) => a.email === email)) datos.admins.push({ email, nombre: b.nombre || null });
             const abc = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789";
             const clave = Array.from({ length: 4 }, () => Array.from({ length: 4 }, () => abc[Math.floor(Math.random() * abc.length)]).join("")).join("-");
+            temporales.add(email);
             return json(res, { ok: true, clave, nuevo: true });
           }
           if (fn === "crear-pago") {

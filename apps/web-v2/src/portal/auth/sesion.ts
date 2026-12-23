@@ -1,5 +1,5 @@
 import { createContext, createElement, useContext, useEffect, useState, type ReactNode } from "react";
-import { sb, FUNCIONES } from "../lib/supabase";
+import { sb, invocar, FUNCIONES } from "../lib/supabase";
 
 export type Rol = "staff" | "cliente" | "ninguno";
 
@@ -51,6 +51,13 @@ async function preguntarRol(): Promise<Rol | null> {
   return admin === true ? "staff" : null;
 }
 
+/**
+ * Mientras se cambia la contraseña la sesión anterior muere y nace otra. Sin esta pausa la pantalla saltaría a la entrada
+ * y volvería, perdiendo el aviso de que salió bien.
+ */
+let cambiandoClave = false;
+let volverAResolver: () => void = () => {};
+
 function useSesionReal(): Sesion {
   const [s, setS] = useState<Sesion>({ ...VACIA, cargando: true });
 
@@ -58,6 +65,7 @@ function useSesionReal(): Sesion {
     let vivo = true;
 
     async function resolver() {
+      if (cambiandoClave) return;
       const { data } = await sb.auth.getUser();
       const user = data.user;
       if (!user) {
@@ -87,6 +95,7 @@ function useSesionReal(): Sesion {
       }));
     }
 
+    volverAResolver = resolver;
     resolver();
     const { data: sub } = sb.auth.onAuthStateChange(() => resolver());
     return () => {
@@ -153,19 +162,51 @@ export async function entrarConClave(email: string, clave: string) {
   if (error) throw new Error(traducir(error.message));
 }
 
-export async function fijarClave(clave: string) {
-  const { error } = await sb.auth.updateUser({
-    password: clave,
-    data: { password_set: true, cambiar_clave: false },
-  });
+async function verificarCodigo(codigo: string) {
+  const { data: lista, error: e1 } = await sb.auth.mfa.listFactors();
+  if (e1) throw new Error(traducir(e1.message));
+  const factor = lista?.totp[0];
+  if (!factor) throw new Error("No encontramos tu 2FA. Vuelve a entrar para activarlo.");
+  const { error: e2 } = await sb.auth.mfa.challengeAndVerify({ factorId: factor.id, code: codigo });
+  if (e2) throw new Error(traducir(e2.message));
+}
+
+/**
+ * Confirma con 2FA justo antes de una acción sensible. La base anota que se pidió, Supabase valida el código, y la Edge
+ * Function que hace la acción comprueba que la verificación sea posterior. Saltarse esto deja la acción bloqueada.
+ */
+export async function confirmarCodigo(codigo: string) {
+  const { data, error } = await sb.rpc("pedir_confirmacion_2fa");
   if (error) throw new Error(traducir(error.message));
+  if (data === "demasiados_intentos") throw new Error("Demasiados códigos incorrectos. Espera 15 minutos y vuelve a probar.");
+  await verificarCodigo(codigo);
+}
+
+/** Cambia la contraseña propia y vuelve a entrar: el cambio cierra todas las sesiones, también las de otros equipos. */
+export async function cambiarClave(clave: string, codigo: string) {
+  cambiandoClave = true;
+  try {
+    const { data } = await sb.auth.getUser();
+    const email = data.user?.email;
+    if (!email) throw new Error("Tu sesión venció. Vuelve a entrar.");
+    await confirmarCodigo(codigo);
+    await invocar("cambiar-clave", { clave });
+    // Desde aquí la clave ya cambió: si algo de esto falla, la persona solo tiene que volver a entrar.
+    const { error } = await sb.auth.signInWithPassword({ email, password: clave });
+    if (error) await sb.auth.signOut({ scope: "local" });
+    else await verificarCodigo(codigo).catch(() => {}); // si el código ya venció, el portal pide uno nuevo
+  } finally {
+    cambiandoClave = false;
+    volverAResolver();
+  }
 }
 
 /** Supabase responde en inglés; acá se dice qué pasó y qué hacer. */
 export function traducir(m: string): string {
   if (/invalid login credentials/i.test(m))
     return "El correo o la contraseña no coinciden. Si es tu primera vez, entra con la clave temporal que te dio el equipo.";
-  if (/invalid totp|invalid.*code|mfa.*verif/i.test(m)) return "Ese código no coincide. Revisa que sea el de Cóndor en tu app y que la hora del teléfono esté al día.";
+  if (/challenge.*expired/i.test(m)) return "La confirmación venció. Escribe el código que aparece ahora en tu app.";
+  if (/invalid totp|invalid.*code|mfa.*verif/i.test(m)) return "Ese código no es válido o ya venció. Escribe el que aparece ahora en tu app y revisa que la hora del teléfono esté al día.";
   if (/insufficient_aal|aal2/i.test(m)) return "Primero confirma tu código de 2 pasos.";
   if (/expired|invalid.*(otp|token)/i.test(m)) return "El código no es válido o ya venció. Pide uno nuevo.";
   if (/email not confirmed/i.test(m)) return "Tu correo todavía no está confirmado. Pídele al equipo que te restablezca el acceso.";

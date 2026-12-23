@@ -1,4 +1,4 @@
--- 25-dic-2026 · Dashboard de clientes, paso 2 de 6: el 2FA se exige también en la base.
+-- 25-dic-2026 · Dashboard de clientes, paso 2: el 2FA se exige también en la base.
 -- Compatible con el portal publicado: pide el código de 6 dígitos sin mirar el rol y, al confirmarlo, vuelve a
 -- preguntar por él. Quien no ha pasado el 2FA deja de ver datos, que es lo que se busca.
 -- ANTES DE APLICAR: todas las personas del equipo deben tener su 2FA activo (si no, lo activan al entrar).

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { sb } from "../lib/supabase";
+import { CampoCodigo, LARGO_CODIGO } from "./CampoCodigo";
 import { MarcoAcceso } from "./Marco";
 import { traducir } from "./sesion";
 
@@ -10,39 +11,18 @@ import { traducir } from "./sesion";
  * ---------------------------------------------------------------------------
  *   1. Login con contraseña (o código al correo) → sesión aal1.
  *   2. Si ya tiene 2FA: `VerificarDosPasos` pide el código de 6 dígitos → aal2.
- *   3. Si entró con clave temporal: elige su contraseña (`ForzarCambio`).
- *   4. Si todavía no tiene 2FA: `ActivarDosPasos` (QR + código) → queda activo y la sesión pasa a aal2.
+ *   3. Si todavía no tiene 2FA: `ActivarDosPasos` (QR + código) → queda activo y la sesión pasa a aal2.
+ *   4. Si entró con clave temporal: elige su contraseña (`ForzarCambio`), confirmando con su código.
  * No hay botón para saltarlo: sin aal2 el portal no se muestra. Y desde el 25-dic-2026 tampoco responde la base:
  * `es_admin()`, `es_cliente()` y las funciones del portal exigen aal2, así que la contraseña sola no lee nada.
- * Donde sí se exige en el servidor: la función `crear-acceso` (crear, restablecer y reiniciar accesos).
+ * Cambiar una contraseña, dar accesos y reiniciar un 2FA piden además un código nuevo en ese momento
+ * (`confirmarCodigo` en `sesion.ts`): tener la sesión abierta no basta. Lo exige la base.
  *
  * CAMBIO DE TELÉFONO
  * ---------------------------------------------------------------------------
  * Otra persona del equipo usa «Reiniciar 2FA» (Equipo o ficha del cliente): la función `crear-acceso`
  * borra los factores con service_role y al entrar se activa de nuevo aquí.
  */
-
-const LARGO = 6;
-
-function CampoCodigo({ valor, cambiar }: { valor: string; cambiar: (v: string) => void }) {
-  return (
-    <div className="campo-grupo">
-      <label className="rotulo" htmlFor="dp-codigo">Código de 6 números</label>
-      <input
-        id="dp-codigo"
-        className="campo codigo"
-        inputMode="numeric"
-        autoComplete="one-time-code"
-        spellCheck={false}
-        autoFocus
-        maxLength={LARGO}
-        placeholder="••••••"
-        value={valor}
-        onChange={(e) => cambiar(e.target.value.replace(/\D/g, "").slice(0, LARGO))}
-      />
-    </div>
-  );
-}
 
 /** Primer ingreso: escanea el QR con su app y confirma con un código. */
 export function ActivarDosPasos() {
@@ -80,7 +60,7 @@ export function ActivarDosPasos() {
 
   async function confirmar(ev: React.FormEvent) {
     ev.preventDefault();
-    if (!factor || codigo.length !== LARGO) return;
+    if (!factor || codigo.length !== LARGO_CODIGO) return;
     setEnviando(true); setError("");
     const { error: e } = await sb.auth.mfa.challengeAndVerify({ factorId: factor.id, code: codigo });
     // Si sale bien, Supabase sube la sesión a aal2 y avisa: `useSesion` se actualiza y el portal se abre solo.
@@ -114,7 +94,7 @@ export function ActivarDosPasos() {
           </div>
           <div className="acceso-confirmar">
           <CampoCodigo valor={codigo} cambiar={setCodigo} />
-          <button className="btn-acceso" disabled={enviando || codigo.length !== LARGO}>{enviando ? "Verificando…" : "Activar"}</button>
+          <button className="btn-acceso" disabled={enviando || codigo.length !== LARGO_CODIGO}>{enviando ? "Verificando…" : "Activar"}</button>
             {error && !factor && <p className="error" role="alert">{error}</p>}
           </div>
         </form>
@@ -132,7 +112,7 @@ export function VerificarDosPasos() {
 
   async function confirmar(ev: React.FormEvent) {
     ev.preventDefault();
-    if (codigo.length !== LARGO) return;
+    if (codigo.length !== LARGO_CODIGO) return;
     setEnviando(true); setError("");
     try {
       const { data: lista, error: e1 } = await sb.auth.mfa.listFactors();
@@ -156,7 +136,7 @@ export function VerificarDosPasos() {
     >
       <form onSubmit={confirmar} noValidate>
         <CampoCodigo valor={codigo} cambiar={setCodigo} />
-        <button className="btn-acceso" disabled={enviando || codigo.length !== LARGO}>{enviando ? "Verificando…" : "Entrar"}</button>
+        <button className="btn-acceso" disabled={enviando || codigo.length !== LARGO_CODIGO}>{enviando ? "Verificando…" : "Entrar"}</button>
       </form>
       {error && <p className="error" role="alert">{error}</p>}
       <p className="acceso-nota">¿Cambiaste de teléfono? Pide al equipo que reinicie tu verificación.</p>

@@ -23,6 +23,7 @@
 .dlg-texto { margin: 0 0 4px; font-size: 14px; line-height: 1.55; color: var(--texto-2); white-space: pre-wrap; }
 .dlg-campo { display: grid; gap: 6px; margin-top: 6px; font-size: 12px; font-weight: 500; color: var(--texto-2); }
 .dlg-campo input { height: 44px; padding: 0 14px; font-size: 15px; }
+.dlg-codigo { margin-top: 14px; } .dlg-codigo .rotulo, .cambiar-clave .campo-grupo .rotulo { display: block; margin: 0 0 6px; font-size: 12px; font-weight: 500; color: var(--texto-2); } .dlg-codigo .campo.codigo { height: 48px; } .dlg-codigo .aviso-error { margin: 10px 0 0; }
 .portal-app .btn.solido.peligro, .btn.solido.peligro { background: var(--mal-tx); border-color: var(--mal-tx); box-shadow: 0 10px 22px -12px rgba(192,30,42,.7); } .btn.solido.peligro:hover { background: #A0161F; border-color: #A0161F; }
 /* Formularios dentro de ventanas: una rejilla de 2 columnas que se apila en celular */
 .dlg-rejilla { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 14px; }

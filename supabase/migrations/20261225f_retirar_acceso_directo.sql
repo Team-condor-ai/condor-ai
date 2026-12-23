@@ -1,4 +1,4 @@
--- 25-dic-2026 · Dashboard de clientes, paso 6 de 6: el cliente deja de leer las tablas.
+-- 25-dic-2026 · Dashboard de clientes, paso 6: el cliente deja de leer las tablas.
 --
 -- APLICAR SOLO CUANDO LA WEB NUEVA YA ESTÉ PUBLICADA. El portal anterior lee `clientes`, `cobros` y `pagos` directo:
 -- si se aplica antes, los clientes ven su portal vacío. No dejarlo pendiente: es el paso que termina de separar.

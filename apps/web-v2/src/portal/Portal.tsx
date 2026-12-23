@@ -56,11 +56,11 @@ function PortalContenido() {
   if (s.cargando) return cargando;
   if (!s.email) return <Login />;
 
-  // 2FA obligatorio (22-dic-2026). Quien ya lo tiene, lo confirma ANTES de cambiar la clave (Supabase
-  // exige aal2 para cambiar la contraseña de una cuenta con 2FA); quien no, lo activa justo después.
+  // 2FA obligatorio (22-dic-2026) y siempre primero: elegir contraseña se confirma con un código, así que quien entra
+  // con una clave temporal activa su 2FA antes de cambiarla.
   if (s.tieneDosPasos && !s.dosPasosOk) return <VerificarDosPasos />;
-  if (s.debeCambiarClave) return <ForzarCambio email={s.email} />;
   if (!s.tieneDosPasos || !s.dosPasosOk) return <ActivarDosPasos />;
+  if (s.debeCambiarClave) return <ForzarCambio email={s.email} />;
 
   if (s.rol === "staff") return <Suspense fallback={cargando}><PortalEquipo correo={s.email} /></Suspense>;
   if (s.rol === "cliente") return <Suspense fallback={cargando}><PortalCliente correo={s.email} /></Suspense>;

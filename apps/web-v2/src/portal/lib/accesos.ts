@@ -15,8 +15,9 @@ async function detalle(error: { message: string }): Promise<string> {
 
 /**
  * Le da acceso al portal a alguien (o se lo restablece) con una clave temporal aleatoria, distinta para cada
- * cuenta y cada vez. La función verifica que quien llama sea del equipo y haya pasado el 2FA.
- * La clave se muestra una sola vez: al entrar, la persona elige la suya y activa su 2FA.
+ * cuenta y cada vez. La función verifica que quien llama sea del equipo y acabe de confirmar con
+ * su código de 2 pasos (`useConfirmacion2fa`): sin eso responde 403.
+ * La clave se muestra una sola vez: al entrar, la persona activa su 2FA y elige la suya.
  */
 export async function darAcceso(email: string, rol: "equipo", nombre?: string): Promise<ResultadoAcceso> {
   return pedirAcceso({ email, rol, nombre, accion: "crear" });

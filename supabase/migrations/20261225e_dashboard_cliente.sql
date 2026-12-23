@@ -1,4 +1,4 @@
--- 25-dic-2026 · Dashboard de clientes, paso 5 de 6: lo que el cliente puede ver, columna por columna.
+-- 25-dic-2026 · Dashboard de clientes, paso 5: lo que el cliente puede ver, columna por columna.
 --
 -- RLS filtra filas, no columnas, y el equipo y los clientes comparten el rol `authenticated`. Por eso el cliente no
 -- consulta las tablas: llama a estas funciones, que nombran cada columna. Agregar un campo interno a `clientes`,

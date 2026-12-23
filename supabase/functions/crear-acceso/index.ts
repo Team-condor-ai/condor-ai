@@ -10,6 +10,8 @@
 //
 // Solo lo puede llamar el equipo (el correo del JWT tiene que estar en `admins`) y con la sesión
 // verificada por 2FA (aal2): una contraseña robada sola no alcanza para crear accesos.
+// Crear, restablecer y reiniciar el 2FA piden además un código verificado recién por quien lo hace
+// (25-dic-2026, _shared/permiso.ts): una sesión abierta y desatendida tampoco alcanza.
 // Body: { email, rol: "equipo" | "cliente", nombre?, accion?: "crear" | "restablecer" | "reiniciar_2fa" | "quitar",
 //         cliente_id?, cargo?, puede_ver_pagos? }   (los tres últimos, solo para rol "cliente")
 // CLIENTES (25-dic-2026): varias personas por empresa y una persona en varias. «crear» con cliente_id suma a la
@@ -21,6 +23,7 @@
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { nivelSesion } from "../_shared/acceso.ts";
+import { emitirPermiso } from "../_shared/permiso.ts";
 
 const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Methods": "POST, OPTIONS", "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info" };
 const json = (o: unknown, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { "Content-Type": "application/json", "Cache-Control": "no-store", ...CORS } });
@@ -104,6 +107,8 @@ Deno.serve(async (req) => {
     if (!u) return json({ error: "Esa persona todavía no tiene acceso al portal." }, 404);
     const { data: f, error: e1 } = await sb.auth.admin.mfa.listFactors({ userId: u.id });
     if (e1) return json({ error: e1.message }, 500);
+    const p = await emitirPermiso(sb, authorization, user.id, "reiniciar_2fa", u.id);
+    if ("error" in p) return json(p, 403);
     let borrados = 0;
     for (const factor of f?.factors ?? []) {
       const { error: e2 } = await sb.auth.admin.mfa.deleteFactor({ userId: u.id, id: factor.id });
@@ -123,11 +128,6 @@ Deno.serve(async (req) => {
       const { data: m } = await sb.from("cliente_usuarios").select("id").eq("user_id", existente.id).limit(1).maybeSingle();
       if (m) return json({ error: "Esa persona entra como cliente. Quítala de su empresa antes de sumarla al equipo." }, 400);
     }
-    const { data: ya } = await sb.from("admins").select("email").ilike("email", email).limit(1).maybeSingle();
-    if (!ya) {
-      const { error } = await sb.from("admins").insert({ email, nombre: String(b.nombre || "").trim() || null });
-      if (error) return json({ error: "no se pudo agregar al equipo: " + error.message }, 500);
-    }
   } else {
     const { data: esEquipo } = await sb.from("admins").select("email").ilike("email", email).limit(1).maybeSingle();
     if (esEquipo) return json({ error: "Ese correo es del equipo; no puede entrar también como cliente." }, 400);
@@ -146,6 +146,20 @@ Deno.serve(async (req) => {
     if (b.accion !== "restablecer" && b.cliente_id && yaMiembro) return json({ error: "Esa persona ya tiene acceso a esta empresa." }, 409);
   }
 
+  // Todo lo anterior solo lee. Desde aquí se escribe: hace falta el código recién verificado.
+  const soloSumar = rol === "cliente" && Boolean(existente) && otraEmpresa && !yaMiembro;
+  const cambiaClave = Boolean(existente) && !soloSumar;
+  const p = await emitirPermiso(sb, authorization, user.id, cambiaClave ? "cambiar_clave" : "crear_acceso", existente?.id ?? null);
+  if ("error" in p) return json(p, 403);
+
+  if (rol === "equipo") {
+    const { data: ya } = await sb.from("admins").select("email").ilike("email", email).limit(1).maybeSingle();
+    if (!ya) {
+      const { error } = await sb.from("admins").insert({ email, nombre: String(b.nombre || "").trim() || null });
+      if (error) return json({ error: "no se pudo agregar al equipo: " + error.message }, 500);
+    }
+  }
+
   const texto = (v: unknown) => String(v || "").trim().slice(0, 120) || null;
   const sumar = (userId: string) => sb.from("cliente_usuarios").insert({
     user_id: userId, cliente_id: empresa, nombre: texto(b.nombre), cargo: texto(b.cargo), creado_por: user.email,
@@ -154,7 +168,7 @@ Deno.serve(async (req) => {
   });
 
   // Ya entra a otra empresa: solo se le suma esta. Cambiarle la clave la dejaría fuera de la otra sin aviso.
-  if (rol === "cliente" && existente && otraEmpresa && !yaMiembro) {
+  if (soloSumar && existente) {
     const { error } = await sumar(existente.id);
     if (error) return json({ error: error.message }, 500);
     console.log(`[crear-acceso] ${user.email} sumó a ${email} a la empresa ${empresa}`);
@@ -165,7 +179,9 @@ Deno.serve(async (req) => {
   const clave = claveTemporal();
   const meta = { ...(existente?.user_metadata ?? {}), password_set: true, cambiar_clave: true };
   if (existente) {
-    const { error } = await sb.auth.admin.updateUserById(existente.id, { password: clave, email_confirm: true, user_metadata: meta });
+    const { error } = await sb.auth.admin.updateUserById(existente.id, {
+      password: clave, email_confirm: true, user_metadata: meta, app_metadata: { permiso_clave: p.permiso }, // lo exige la base (20261225h)
+    });
     if (error) return json({ error: error.message }, 500);
     if (rol === "cliente" && !yaMiembro) {
       const { error: e4 } = await sumar(existente.id);

@@ -26,7 +26,7 @@ describe("0 · punto de partida (si esto no parte abierto, lo demás no prueba n
 
 describe("1 · migraciones", () => {
   test("los pasos a–e se aplican en orden, y dos veces sin error", async () => {
-    const hastaE = PASOS.filter((f) => !f.includes("225f"));
+    const hastaE = PASOS.filter((f) => f < "20261225f");
     assert.equal(hastaE.length, 5);
     for (const f of hastaE) await aplicar(db, f);
     for (const f of hastaE) await aplicar(db, f);
@@ -53,6 +53,10 @@ describe("1 · migraciones", () => {
   test("el paso f se aplica al final, y dos veces sin error", async () => {
     const f = PASOS.find((x) => x.includes("225f"));
     await aplicar(db, f); await aplicar(db, f);
+  });
+  test("los pasos g y h (confirmar con 2FA) se aplican después, y dos veces sin error", async () => {
+    const gh = PASOS.filter((f) => f > "20261225g"); assert.equal(gh.length, 2);
+    for (const f of [...gh, ...gh]) await aplicar(db, f);
   });
 });
 

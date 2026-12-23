@@ -18,6 +18,8 @@ Portal propio de cada empresa cliente en `/acceso/cliente/*`. Comparte el diseñ
 
 **Términos.** Los acepta la persona encargada de pagos; las demás entran sin pasar por esa pantalla. La cláusula 5.3 nombra la sección «Mi plan»: no renombrarla sin una versión nueva de los términos.
 
+**Contraseñas.** Ninguna cambia sin un código 2FA verificado en ese momento. Ver «Confirmación con 2FA».
+
 **Cursos.** Quedaron fuera del portal del cliente por ahora. Las políticas ya funcionan por membresía, así que volver a mostrarlos es agregar la página.
 
 ## Pasar a producción
@@ -42,11 +44,40 @@ Orden (cada archivo se puede repetir sin daño):
 | 3 | `20261225c` personas y empresas | Ninguno: quien entra con el correo de la ficha conserva su acceso y sus pagos |
 | 4 | `20261225d` conversaciones | Ninguno: el chat anterior sigue andando |
 | 5 | `20261225e` funciones del portal | Ninguno |
-| 6 | Desplegar `crear-acceso`, `crear-pago`, `verificar-pago`, `gestionar-suscripcion`, `crear-plan-suscripcion`, `revelar-credencial`, `cerebro-token`, `enviar-correos` | Compatibles con la web anterior |
-| 7 | Unir la rama a `main` (publica la web) | Aparece el dashboard nuevo |
-| 8 | `20261225f` retirar acceso directo | Termina la separación. **No antes del paso 7** |
+| 6 | `20261225g` confirmación con 2FA | Ninguno |
+| 7 | Desplegar `cambiar-clave` (nueva), `crear-acceso`, `crear-pago`, `verificar-pago`, `gestionar-suscripcion`, `crear-plan-suscripcion`, `revelar-credencial`, `cerebro-token`, `enviar-correos` | Compatibles, salvo dar accesos y restablecer claves: la web anterior no pide el código y recibe un aviso. Seguir de inmediato con el paso 8 |
+| 8 | Unir la rama a `main` (publica la web) | Aparece el dashboard nuevo |
+| 9 | `20261225f` retirar acceso directo | Termina la separación. **No antes del paso 8** |
+| 10 | `20261225h` bloquear cambios de clave sin 2FA | Cierra el cambio directo por la API. **No antes del paso 8**: la web anterior no podría cambiar claves |
 
-Después: crear una empresa de prueba y recorrer encargado de pagos, persona sin pagos, pausa y chat.
+Después: crear una empresa de prueba y recorrer encargado de pagos, persona sin pagos, pausa, chat, cambio de contraseña y restablecimiento desde el equipo.
+
+## Confirmación con 2FA
+
+Supabase Auth exige aal2 para cambiar la clave de una cuenta con 2FA, pero no que la verificación sea reciente: con una sesión abierta bastaba una llamada. Y a una cuenta sin 2FA no le pide nada. Por eso el control está en la base:
+
+1. El portal llama a `pedir_confirmacion_2fa()`. La base anota la última verificación TOTP de esa sesión.
+2. La persona escribe el código. Lo valida Supabase Auth; no pasa por nuestras funciones.
+3. `cambiar-clave` (la propia) o `crear-acceso` (la de otra persona, con el código de quien lo hace) pide `emitir_permiso()`, que exige una verificación posterior al punto 1. El permiso sirve una vez, para una acción y una cuenta, por 60 segundos.
+4. El trigger `exigir_permiso_clave` de `auth.users` deshace cualquier cambio de clave sin ese permiso, venga de la API de Auth, de un enlace de recuperación, de la API de administración o de SQL.
+
+`cuidar_factores_2fa` impide que una sesión abierta borre su 2FA activo o agregue otro para confirmarse a sí misma. `permisos_sensibles` queda como registro de quién cambió qué y cuándo, sin claves ni códigos.
+
+Cinco códigos incorrectos en 15 minutos bloquean nuevas confirmaciones de esa cuenta. Auth tiene además su límite por IP.
+
+**Contraseña olvidada.** No hay enlace de recuperación en el portal. La persona entra con el código al correo, confirma con su app y elige otra. Si tampoco tiene la app, el equipo reinicia su 2FA y le da una clave temporal. El endpoint de recuperación de Supabase no se puede apagar por separado, pero su sesión nace en aal1: no lee datos y no cambia la clave.
+
+**Emergencia** (nadie del equipo puede entrar), desde el editor SQL, cambiando el correo:
+
+```sql
+-- Reiniciar el 2FA
+insert into public.permisos_sensibles (accion, actor, objetivo) select 'reiniciar_2fa', id, id from auth.users where email = 'persona@ejemplo.com';
+delete from auth.mfa_factors where user_id = (select id from auth.users where email = 'persona@ejemplo.com');
+```
+
+**Desactivar el bloqueo:** `drop trigger exigir_permiso_clave on auth.users; drop trigger cuidar_factores_2fa on auth.mfa_factors;` Volver a aplicar `20261225h` lo repone.
+
+**Por comprobar en un Supabase de pruebas.** Las pruebas locales imitan Auth siguiendo su código público. Falta ver con Auth real: que los triggers corran con su usuario interno, que una verificación actualice `auth.mfa_amr_claims`, y que al reingresar acepte el mismo código (si no, el portal pide uno nuevo). Si Supabase activa el cifrado de claves en `auth.users`, el primer ingreso de cada persona reescribe su clave y el trigger lo rechazaría: revisar antes.
 
 ## Pruebas
 

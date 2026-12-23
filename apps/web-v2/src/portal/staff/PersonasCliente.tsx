@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { useConfirmacion } from "../disenio/Confirmacion";
+import { useConfirmacion, useConfirmacion2fa } from "../disenio/Confirmacion";
 import { quitarAcceso, reiniciarDosPasos, restablecerPersona, sumarPersona } from "../lib/accesos";
 import { fecha, sb } from "../lib/supabase";
 import type { Cliente } from "./tipos";
@@ -16,6 +16,7 @@ const texto = (e: unknown) => (e instanceof Error ? e.message : String(e));
  */
 export function PersonasCliente({ cliente, alCambiar }: { cliente: Cliente; alCambiar: (c: Partial<Cliente>) => void }) {
   const confirmar = useConfirmacion();
+  const confirmarCon2fa = useConfirmacion2fa();
   const [personas, setPersonas] = useState<Persona[] | null>(null);
   const [form, setForm] = useState({ email: "", nombre: "", cargo: "", pagos: false });
   const [abierto, setAbierto] = useState(false);
@@ -43,9 +44,10 @@ export function PersonasCliente({ cliente, alCambiar }: { cliente: Cliente; alCa
     void cargar();
   }
 
-  const agregar = (ev: React.FormEvent) => {
+  const agregar = async (ev: React.FormEvent) => {
     ev.preventDefault();
     const email = form.email.trim().toLowerCase();
+    if (!(await confirmarCon2fa(`Dar acceso a ${form.nombre.trim() || email}`, `Podrá entrar al portal de ${empresa}${form.pagos ? " y ver sus pagos" : ""}.`, "Dar acceso"))) return;
     void hacer(async () => {
       const r = await sumarPersona(email, { cliente_id: cliente.id, nombre: form.nombre.trim(), cargo: form.cargo.trim(), puede_ver_pagos: form.pagos });
       setForm({ email: "", nombre: "", cargo: "", pagos: false }); setAbierto(false);
@@ -69,12 +71,12 @@ export function PersonasCliente({ cliente, alCambiar }: { cliente: Cliente; alCa
   }
 
   async function restablecer(p: Persona) {
-    if (!(await confirmar(`Restablecer la clave de ${p.nombre || p.email}`, "La actual deja de servir. Se genera una temporal y elige la suya al entrar.", "Restablecer"))) return;
+    if (!(await confirmarCon2fa(`Restablecer la clave de ${p.nombre || p.email}`, "La actual deja de servir. Se genera una temporal y elige la suya al entrar.", "Restablecer"))) return;
     void hacer(async () => { const r = await restablecerPersona(p.email, cliente.id); if (r.clave) setEntrega({ email: p.email, clave: r.clave }); });
   }
 
   async function dosPasos(p: Persona) {
-    if (!(await confirmar(`Reiniciar el 2FA de ${p.nombre || p.email}`, "Úsalo si cambió o perdió el teléfono. Lo vuelve a activar la próxima vez que entre.", "Reiniciar"))) return;
+    if (!(await confirmarCon2fa(`Reiniciar el 2FA de ${p.nombre || p.email}`, "Úsalo si cambió o perdió el teléfono. Lo vuelve a activar la próxima vez que entre.", "Reiniciar"))) return;
     void hacer(async () => { await reiniciarDosPasos(p.email); return "2FA reiniciado: lo activará al entrar."; });
   }
 
@@ -102,7 +104,7 @@ export function PersonasCliente({ cliente, alCambiar }: { cliente: Cliente; alCa
         <header><h4>Personas</h4>{!cliente.archivado && <button className="btn chico" onClick={() => setAbierto((v) => !v)} aria-expanded={abierto}>{abierto ? "Cerrar" : "Agregar"}</button>}</header>
         {error && <p className="aviso-error">{error}</p>}
         {aviso && <p className="ok-msg">{aviso}</p>}
-        {entrega && <p className="extras-clave">Clave temporal de {entrega.email} (se muestra una sola vez): <code>{entrega.clave}</code> · entra en condorai.cl/acceso, elige la suya y activa su 2FA.</p>}
+        {entrega && <p className="extras-clave">Clave temporal de {entrega.email} (se muestra una sola vez): <code>{entrega.clave}</code> · entra en condorai.cl/acceso, activa su 2FA y elige la suya.</p>}
         {abierto && (
           <form className="per-form" onSubmit={agregar}>
             <input className="campo" type="email" required placeholder="Correo" aria-label="Correo" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />

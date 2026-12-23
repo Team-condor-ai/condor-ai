@@ -1,4 +1,4 @@
--- 25-dic-2026 · Dashboard de clientes, paso 3 de 6: personas ↔ empresas.
+-- 25-dic-2026 · Dashboard de clientes, paso 3: personas ↔ empresas.
 --
 -- `clientes` es la empresa. `cliente_usuarios` dice qué personas entran, a cuáles empresas y con qué permiso.
 --  · Varias personas por empresa y, por ahora, una persona en varias empresas.

@@ -1,4 +1,4 @@
--- 25-dic-2026 · Dashboard de clientes, paso 4 de 6: «Hablar con una persona del equipo» con hilos propios.
+-- 25-dic-2026 · Dashboard de clientes, paso 4: «Hablar con una persona del equipo» con hilos propios.
 --
 -- Cada conversación tiene su propio `id`; `cliente_id` dice de qué empresa es, no la identifica. Hoy hay una sola
 -- abierta por empresa, y eso lo decide UN índice (`chat_una_abierta_por_empresa`), nada más.

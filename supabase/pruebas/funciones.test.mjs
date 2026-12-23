@@ -16,7 +16,7 @@ globalThis.Deno = {
 };
 const cargar = async (f) => { await import(`../functions/${f}/index.ts`); return handler; };
 const fn = {};
-for (const f of ["crear-pago", "verificar-pago", "crear-acceso", "gestionar-suscripcion", "revelar-credencial", "cerebro-token", "crear-plan-suscripcion", "enviar-correos"]) fn[f] = await cargar(f);
+for (const f of ["crear-pago", "verificar-pago", "crear-acceso", "gestionar-suscripcion", "revelar-credencial", "cerebro-token", "crear-plan-suscripcion", "enviar-correos", "cambiar-clave"]) fn[f] = await cargar(f);
 
 const token = (u, aal) => "Bearer x." + Buffer.from(JSON.stringify({ sub: u, aal })).toString("base64url") + ".x";
 const leer = (h) => { try { return JSON.parse(Buffer.from(h.split(".")[1], "base64url").toString()); } catch { return {}; } };
@@ -54,13 +54,14 @@ globalThis.__crear = (_u, clave, o) => {
       admin: {
         listUsers: async () => ({ data: { users: bd.usuarios } }),
         createUser: async (u) => { const n = { id: "u" + bd.usuarios.length, ...u }; bd.usuarios.push(n); return { data: { user: n }, error: null }; },
-        updateUserById: async (id, c) => { Object.assign(bd.usuarios.find((u) => u.id === id), c); return { error: null }; },
+        updateUserById: async (id, c) => { assert.equal(c.app_metadata?.permiso_clave, "permiso"); Object.assign(bd.usuarios.find((u) => u.id === id), c); return { error: null }; },
         deleteUser: async (id) => { bd.usuarios = bd.usuarios.filter((u) => u.id !== id); return { error: null }; },
         mfa: { listFactors: async () => ({ data: { factors: [] } }), deleteFactor: async () => ({ error: null }) },
       },
     },
     from: (t) => { assert.equal(clave, "servicio", "las tablas se leen con service_role"); return consulta(t); },
     rpc: async (f, a) => {
+      if (f === "emitir_permiso") { assert.equal(clave, "servicio"); return { data: { permiso: "permiso" }, error: null }; } // la regla se prueba en claves.test.mjs
       assert.equal(clave, "anon", `${f} se pregunta con la sesión de la persona, no con service_role`);
       assert.equal(f, "cliente_ve_pagos");
       const m = bd.cliente_usuarios.find((x) => x.user_id === s.sub && x.cliente_id === a.c);

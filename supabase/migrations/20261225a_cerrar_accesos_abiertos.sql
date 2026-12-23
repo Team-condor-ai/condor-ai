@@ -1,4 +1,4 @@
--- 25-dic-2026 · Dashboard de clientes, paso 1 de 6: permisos de base.
+-- 25-dic-2026 · Dashboard de clientes, paso 1: permisos de base.
 -- Se puede aplicar sola: no cambia nada de lo que hoy hace el portal publicado.
 --
 -- Por qué: con más personas por empresa entrando al portal, «tener sesión» (rol `authenticated`) ya no puede
