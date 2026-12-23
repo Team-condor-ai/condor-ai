@@ -8,8 +8,8 @@ import { type Lead, nombreLead } from "../staff/leadsTipos";
 import type { Cliente } from "../staff/tipos";
 import { type Cotizacion, type Doc, type Evento, type Item, type Linea, MONEDAS, calcular, conMoneda, enlaceDe, etiqueta, introDe, monto, pendientes, tituloDe } from "./tipos";
 import { type ServicioConPrecio, LINEAS, cargarServicios, esLinea, icono, itemDe, itemVacio } from "./catalogo";
-import { EXPERIENCIAS, conSeccion, experienciaDe, valorDe } from "./propuesta";
-import { columnas, impuestoDe, mover } from "./datos";
+import { EXPERIENCIAS, ajustarCondiciones, conSeccion, experienciaDe, valorDe } from "./propuesta";
+import { GENERALES, columnas, impuestoDe, mover } from "./datos";
 import { CampoLista, CampoMonto } from "./CampoMonto";
 import { Enviar } from "./Enviar";
 import { HojaCliente } from "./PaginaCliente";
@@ -75,13 +75,13 @@ export function Editor() {
 
   const agregar = (s: ServicioConPrecio | null) => {
     const i = s ? itemDe(s, d.moneda) : itemVacio();
-    cambiar((v) => ({ items: [...v.items, i], portada: v.items.length ? (v.items.length === 1 && v.portada === v.items[0].clave ? "one" : v.portada) : esLinea(i.clave) ? i.clave : v.portada, condiciones: [...v.condiciones, ...(s?.condiciones ?? []).filter((x) => !v.condiciones.includes(x))] }));
+    cambiar((v) => ({ items: [...v.items, i], portada: v.items.length ? (v.items.length === 1 && v.portada === v.items[0].clave ? "one" : v.portada) : esLinea(i.clave) ? i.clave : v.portada, condiciones: ajustarCondiciones([...v.condiciones, ...(s?.condiciones ?? []).filter((x) => !v.condiciones.includes(x))], [...v.items, i], GENERALES) }));
     setAbierto(i.id);
   };
   const item = (k: string, x: Partial<Item>) => cambiar((v) => ({ items: v.items.map((i) => (i.id === k ? { ...i, ...x } : i)) }));
   const quitar = (i: Item) => cambiar((v) => {
     const items = v.items.filter((x) => x.id !== i.id), quedan = items.flatMap((x) => servicios.find((s) => s.clave === x.clave)?.condiciones ?? []), suyas = servicios.find((s) => s.clave === i.clave)?.condiciones ?? [];
-    return { items, condiciones: v.condiciones.filter((x) => !suyas.includes(x) || quedan.includes(x)), portada: items.length === 1 && esLinea(items[0].clave) ? items[0].clave : v.portada };
+    return { items, condiciones: ajustarCondiciones(v.condiciones.filter((x) => !suyas.includes(x) || quedan.includes(x)), items, GENERALES), portada: items.length === 1 && esLinea(items[0].clave) ? items[0].clave : v.portada };
   });
   const subir = (n: number) => cambiar((v) => { const x = [...v.items]; [x[n - 1], x[n]] = [x[n], x[n - 1]]; return { items: x }; });
 

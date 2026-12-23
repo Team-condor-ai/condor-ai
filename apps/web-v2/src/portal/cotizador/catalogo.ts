@@ -19,8 +19,9 @@ export const foto = (k: Linea) => `/condor/pdf/bn/${k}.jpg`;
 const TEXTOS: Omit<Servicio, "puntos">[] = [
   { clave: "one", nombre: "Cóndor One", titulo: "Página web, contenido, publicidad y atención", desc: "Página web, contenido, publicidad y atención de clientes en un solo servicio.",
     no: ["Inversión en anuncios", "Tarifas de WhatsApp y de otros terceros", "Software a medida"], condiciones: [] },
-  { clave: "sites", nombre: "Cóndor Sites", titulo: "Páginas web para empresas", desc: "Diseño, desarrollo, hosting y soporte de la página web de tu empresa.",
-    no: ["Rediseños completos después de publicar", "Secciones o funciones nuevas", "Integraciones con otros sistemas"], condiciones: ["Plazo | Primera versión de la página en 15 días hábiles desde que recibimos los contenidos y accesos."] },
+  { clave: "sites", nombre: "Cóndor Sites", titulo: "Páginas web para empresas", desc: "Diseño y desarrollo de la página web de tu empresa, con hosting de por vida, en un solo pago.",
+    no: ["Dominio: se contrata aparte y queda a nombre de tu empresa", "Mantenimiento y cambios después de publicar", "Secciones o funciones nuevas", "Integraciones con otros sistemas"],
+    condiciones: ["Pago de la página | Un solo pago, por adelantado. No hay mensualidad.", "Hosting | Incluido de por vida en el pago único.", "Dominio | No está incluido. Si ya tienes uno, conectamos la página a él.", "Mantenimiento | No está incluido. Los cambios después de publicar se cotizan aparte.", "Plazo | Primera versión de la página en 15 días hábiles desde que recibimos los contenidos y accesos."] },
   { clave: "content", nombre: "Cóndor Content", titulo: "Contenido para redes sociales", desc: "Planificación, producción y publicación del contenido de tus redes sociales.",
     no: ["Inversión en publicidad", "Administración de campañas", "Respuesta de mensajes y comentarios"], condiciones: ["Aprobación | Cada pieza se publica después de tu aprobación."] },
   { clave: "ads", nombre: "Cóndor Ads", titulo: "Publicidad en Meta y Google", desc: "Campañas en Meta Ads y Google Ads, con anuncios, páginas de destino e informe mensual.",

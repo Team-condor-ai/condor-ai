@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { Document, Font, Image, Link, Page, Path, StyleSheet, Svg, Text, View, pdf } from "@react-pdf/renderer";
 import { type Doc, type Item, type Suma, calcular, condicionesDe, conMoneda, enLista, fechaLarga, introDe, mesLargo, monto, nombreImpuesto, tituloDe } from "./tipos";
 import { COLOR, foto, icono } from "./catalogo";
-import { DENTRO_DE_ONE, NOMBRE_ONE, conSeccion, experienciaDe, hechosDe, lineaDe, partes, pctDe, planDe, valorDe } from "./propuesta";
+import { DENTRO_DE_ONE, NOMBRE_ONE, conSeccion, deBrochure, experienciaDe, hechosDe, lineaDe, partes, pctDe, planDe, valorDe } from "./propuesta";
 
 /**
  * La cotización en PDF (A4), con el sistema de los brochures: portada, resumen, entregas, plan de trabajo, experiencia,
@@ -155,8 +155,8 @@ function DentroDeOne() {
   return <>
     <Titulo t="El detalle de cada servicio" />
     {DENTRO_DE_ONE.map((k) => <View key={k} style={[e.bloque, { marginTop: 0, paddingBottom: 13, borderTopWidth: 0.7 }]} wrap={false}>
-      <View style={{ width: ROTULO, paddingRight: 10 }}><Image src={icono(k)} style={{ width: 24, height: 24, marginBottom: 6 }} /><Text style={{ fontWeight: 600, fontSize: 10 }}>{NOMBRE_ONE[k]}</Text><Text style={e.chico}>{lineaDe(k).titulo}</Text></View>
-      <View style={{ flex: 1, flexDirection: "row", flexWrap: "wrap" }}>{lineaDe(k).recibes.map(([a, b]) => <View key={a} style={{ width: "50%", paddingRight: 14, paddingBottom: 6 }}><Text style={{ color: GRIS, fontSize: 8.2, lineHeight: 1.42 }}><Text style={{ fontWeight: 600, color: TINTA }}>{a}. </Text>{b}</Text></View>)}</View>
+      <View style={{ width: ROTULO, paddingRight: 10 }}><Image src={icono(k)} style={{ width: 24, height: 24, marginBottom: 6 }} /><Text style={{ fontWeight: 600, fontSize: 10 }}>{NOMBRE_ONE[k]}</Text><Text style={e.chico}>{deBrochure(k).titulo}</Text></View>
+      <View style={{ flex: 1, flexDirection: "row", flexWrap: "wrap" }}>{deBrochure(k).recibes.map(([a, b]) => <View key={a} style={{ width: "50%", paddingRight: 14, paddingBottom: 6 }}><Text style={{ color: GRIS, fontSize: 8.2, lineHeight: 1.42 }}><Text style={{ fontWeight: 600, color: TINTA }}>{a}. </Text>{b}</Text></View>)}</View>
     </View>)}
   </>;
 }

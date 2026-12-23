@@ -2,7 +2,7 @@ import { useEffect, useState, type CSSProperties, type FormEvent } from "react";
 import { sb } from "../lib/supabase";
 import { COLOR, foto, icono } from "./catalogo";
 import { descargarPdf } from "./descargar";
-import { DENTRO_DE_ONE, NOMBRE_ONE, conSeccion, experienciaDe, hechosDe, lineaDe, partes, pctDe, planDe, valorDe } from "./propuesta";
+import { DENTRO_DE_ONE, NOMBRE_ONE, conSeccion, deBrochure, experienciaDe, hechosDe, lineaDe, partes, pctDe, planDe, valorDe } from "./propuesta";
 import { type Doc, type Estado, type Item, type Suma, calcular, condicionesDe, conMoneda, enLista, fechaLarga, introDe, mesLargo, monto, nombreImpuesto, tituloDe } from "./tipos";
 import "./cliente.css";
 
@@ -125,7 +125,7 @@ export function HojaCliente({ v, token, alResponder }: { v: Vista; token?: strin
           {!solo && <h3 className="cot-serv"><img src={icono(i.clave)} alt="" width={30} height={30} />{i.nombre}</h3>}
           {f.some((x) => x[1]) ? <table className="cot-tabla"><thead><tr><th>Entrega</th><th>En qué consiste</th><th>Cantidad o frecuencia</th></tr></thead><tbody>{f.map((x, n) => <tr key={n}><td>{x[0]}</td><td>{x[1]}</td><td>{x[2]}</td></tr>)}</tbody></table> : <ul className="cot-puntos">{i.puntos.map((p, n) => <li key={n}>{p}</li>)}</ul>}
           {i.no.length > 0 && <p className="cot-no"><b>No incluye:</b> {i.no.join(". ")}.</p>}</div>; })}
-          {conSeccion(d, "servicio") && d.items.some((i) => i.clave === "one") && <div className="cot-dentro">{DENTRO_DE_ONE.map((k) => <details key={k}><summary><img src={icono(k)} alt="" width={30} height={30} />{NOMBRE_ONE[k]}<span>{lineaDe(k).titulo}</span></summary><ul>{lineaDe(k).recibes.map(([a, b]) => <li key={a}><b>{a}</b>{b}</li>)}</ul></details>)}</div>}
+          {conSeccion(d, "servicio") && d.items.some((i) => i.clave === "one") && <div className="cot-dentro">{DENTRO_DE_ONE.map((k) => <details key={k}><summary><img src={icono(k)} alt="" width={30} height={30} />{NOMBRE_ONE[k]}<span>{deBrochure(k).titulo}</span></summary><ul>{deBrochure(k).recibes.map(([a, b]) => <li key={a}><b>{a}</b>{b}</li>)}</ul></details>)}</div>}
         </section>}
 
         {plan.length > 0 && <section><h2>Plan de trabajo</h2>{plan.map((i) => <Plan key={i.id} i={i} solo={solo} />)}</section>}

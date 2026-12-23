@@ -9,12 +9,14 @@ const PAIS: Record<string, string> = { CL: "CLP", CHILE: "CLP", CO: "COP", COLOM
 /** En Chile se cotiza neto más IVA (Max, 23-dic-2026); fuera de Chile se emite factura de exportación. */
 export const impuestoDe = (moneda: string, pct: number): Doc["impuesto"] => ({ modo: moneda === "CLP" || moneda === "UF" ? "mas" : "no", pct });
 
+export const GENERALES = ["Pago | Mensual, por adelantado.", ...CONDICIONES.map(([t, x]) => `${t} | ${x.replace(", salvo que la propuesta indique otra cosa", "")}`)];
+
 export function docNuevo(responsable: Doc["responsable"], lead?: Partial<Lead>): Doc {
   const moneda = PAIS[(lead?.pais ?? "CL").trim().toUpperCase()] ?? "CLP";
   return {
     empresa: lead?.negocio ?? "", contacto: lead?.nombre ?? "", cargo: "", email: lead?.email ?? "", whatsapp: lead?.whatsapp ?? "",
     moneda, impuesto: impuestoDe(moneda, 19), portada: "one", titulo: null, intro: null, items: [], conjunto: null, descuento: null, meses: [],
-    condiciones: ["Pago | Mensual, por adelantado.", ...CONDICIONES.map(([t, x]) => `${t} | ${x.replace(", salvo que la propuesta indique otra cosa", "")}`)],
+    condiciones: [...GENERALES],
     detalle: true, fecha: iso(new Date()), valida_hasta: enDias(15), responsable,
   };
 }

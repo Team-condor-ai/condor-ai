@@ -11,12 +11,40 @@ export const partes = (t: string, n: number) => { const p = t.split("|").map((x)
 const fila = (...x: string[]) => x.join(" | ").replace(/( \| )+$/, "");
 
 /** Semanas del plan, solo donde el plazo está publicado. "0" = antes de partir; "6+" = desde la semana 6 en adelante. */
-const SEMANAS: Record<string, string[]> = { one: ["1", "1", "2-5", "6", "6+"], sites: ["0", "0", "1-3", "4", "5", "5+"] };
+const SEMANAS: Record<string, string[]> = { one: ["1", "1", "2-5", "6", "6+"], sites: ["0", "0", "0", "1-3", "4", "5"] };
 /** En los brochures "Según propuesta" remite a este documento: acá tiene que quedar escrito. */
 const cantidad = (t: string) => (/^según propuesta$/i.test(t) ? "Por definir" : /^antes de cotizar$/i.test(t) ? "Al inicio" : t);
 
-export const entregasDe = (k: string) => (DOC[k]?.recibes ?? []).map(([a, b, c]) => fila(a, b, cantidad(c)));
-export const etapasDe = (k: string) => (DOC[k]?.etapas ?? []).filter(([a]) => a !== "Propuesta").map(([a, b, c, p], n) => fila(a, b, c, cantidad(p), SEMANAS[k]?.[n] ?? ""));
+/**
+ * Lo que en la cotización es distinto del brochure (Max, 23-dic-2026).
+ * Sites se vende solo como un pago único: página lista, hosting de por vida, sin dominio ni mantenimiento.
+ * Dentro de Cóndor One, Sites sigue con soporte y ajustes: ahí se usa el texto del brochure (`deBrochure`).
+ */
+const LINEAS_COT: typeof DOC = {
+  ...DOC,
+  one: { ...DOC.one, recibes: DOC.one.recibes.map((x) => (x[0] === "Cóndor Content" ? [x[0], x[1], "Una pieza al día"] : x)) },
+  sites: {
+    ...DOC.sites,
+    sub: "Diseño, desarrollo y hosting de por vida, en un solo pago.",
+    lead: "Diseñamos la página web de tu empresa y la publicamos en tu dominio. Se paga una vez y el hosting queda incluido de por vida.",
+    parr: [DOC.sites.parr[0], "Cuando la página está publicada, el proyecto queda terminado y no hay mensualidad. Tu empresa recibe una cuenta en Cóndor Clientes, con el proyecto, los pagos y un canal directo con nuestro equipo."],
+    recibes: [
+      ...DOC.sites.recibes.filter(([a]) => ["Estructura", "Diseño propio", "Desarrollo", "Contacto"].includes(a)),
+      ["Publicación", "Conectamos la página al dominio de tu empresa y probamos los formularios.", "Incluida"],
+      ["Hosting", "La página queda alojada con nosotros, sin pagos mensuales.", "De por vida"],
+      ["Cóndor Clientes", "Cuenta para tu empresa con el proyecto, los pagos y un chat con nuestro equipo.", "Una cuenta"],
+    ],
+    etapas: [
+      ["Pago y cuenta", "Creamos la cuenta de tu empresa en Cóndor Clientes.", "Aceptar la cotización y pagar.", "Al inicio"],
+      ...DOC.sites.etapas.filter(([a]) => a !== "Soporte"),
+    ],
+    traer: ["Tu dominio, o el nombre que quieres registrar", ...DOC.sites.traer.slice(1)],
+  },
+};
+export const deBrochure = (k: string) => DOC[k];
+
+export const entregasDe = (k: string) => (LINEAS_COT[k]?.recibes ?? []).map(([a, b, c]) => fila(a, b, cantidad(c)));
+export const etapasDe = (k: string) => (LINEAS_COT[k]?.etapas ?? []).filter(([a]) => a !== "Propuesta").map(([a, b, c, p], n) => fila(a, b, c, cantidad(p), SEMANAS[k]?.[n] ?? ""));
 
 export type Etapa = { nombre: string; condor: string; empresa: string; plazo: string; desde: number | null; hasta: number };
 export function planDe(i: Item): { etapas: Etapa[]; semanas: number; previo: boolean } {
@@ -31,7 +59,7 @@ export function planDe(i: Item): { etapas: Etapa[]; semanas: number; previo: boo
 export const conSeccion = (d: Doc, s: Seccion) => !(d.ocultas ?? []).includes(s);
 export type Seccion = "servicio" | "plan";
 
-export const lineaDe = (k: string) => DOC[k];
+export const lineaDe = (k: string) => LINEAS_COT[k];
 /** Cóndor One contiene cuatro servicios: se detalla cada uno. */
 export const DENTRO_DE_ONE = ["sites", "content", "ads", "track"] as const;
 export const NOMBRE_ONE: Record<string, string> = { sites: "Cóndor Sites", content: "Cóndor Content", ads: "Cóndor Ads", track: "Cóndor Track" };
@@ -59,6 +87,15 @@ export function hechosDe(d: Doc): [string, string][] {
   if (d.items.length === 1) { const e = planDe(d.items[0]).etapas.find((x) => /\d.*(días|semanas)/i.test(x.plazo)); if (e) h.push([e.nombre, e.plazo.replace(/ en total$/, "")]); }
   const p = d.condiciones.find((c) => /^permanencia\s*\|/i.test(c));
   if (p && /^sin permanencia/i.test(partes(p, 2)[1])) h.push(["Permanencia", "Sin mínimo"]);
+  if (d.items.length === 1 && d.items[0].clave === "sites" && d.items[0].puntos.some((x) => /^hosting\s*\|.*de por vida/i.test(x))) h.push(["Hosting", "De por vida"]);
   h.push(["Válida hasta", fechaLarga(d.valida_hasta)]);
   return h.slice(0, 4);
+}
+
+/* ── Condiciones ──────────────────────────────────────────────────────── */
+/** Las que solo tienen sentido con un servicio mensual: se quitan cuando la cotización lleva solo Sites y vuelven al sumar otro. */
+export function ajustarCondiciones(cond: string[], items: Item[], generales: string[]): string[] {
+  const mensuales = generales.filter((c) => /^(pago|permanencia|entrega al terminar|soporte)\s*\|/i.test(c));
+  if (items.length && items.every((i) => i.clave === "sites")) return cond.filter((c) => !mensuales.includes(c));
+  return items.some((i) => i.clave === "sites") ? [...mensuales.filter((c) => !cond.includes(c)), ...cond] : cond;
 }
