@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { Ico } from "./iconos";
 
@@ -21,18 +21,23 @@ function capa(): HTMLElement {
 type Base = { titulo: ReactNode; subtitulo?: ReactNode; onCerrar: () => void; pie?: ReactNode; children?: ReactNode; className?: string };
 
 function useVentana(onCerrar: () => void, caja: React.RefObject<HTMLElement | null>) {
+  // El foco se acomoda una sola vez, al abrir. `onCerrar` suele ser una función nueva en cada render: si el efecto
+  // dependiera de ella, cada tecla escrita en un campo de la ventana le quitaría el foco (22-dic-2026).
+  const cerrar = useRef(onCerrar);
+  useEffect(() => { cerrar.current = onCerrar; });
+  const [previo] = useState(() => document.activeElement as HTMLElement | null); // antes de que un autoFocus lo cambie
   useEffect(() => {
-    const previo = document.activeElement as HTMLElement | null;
-    const tecla = (e: KeyboardEvent) => { if (e.key === "Escape") { e.stopPropagation(); onCerrar(); } };
+    const tecla = (e: KeyboardEvent) => { if (e.key === "Escape") { e.stopPropagation(); cerrar.current(); } };
     window.addEventListener("keydown", tecla);
     const html = document.documentElement; const antes = html.style.overflow; html.style.overflow = "hidden";
     const t = window.setTimeout(() => {
+      if (caja.current?.contains(document.activeElement)) return; // un campo con autoFocus ya lo tiene
       // Solo se enfoca un campo si lo pidió (autoFocus); si no, la ventana misma, para no pintar un campo como «en edición».
       const f = caja.current?.querySelector<HTMLElement>("[autofocus], [data-autofocus]");
       (f ?? caja.current)?.focus();
     }, 30);
     return () => { window.removeEventListener("keydown", tecla); html.style.overflow = antes; window.clearTimeout(t); previo?.focus?.(); };
-  }, [onCerrar, caja]);
+  }, [caja, previo]);
 }
 
 export function Modal({ titulo, subtitulo, onCerrar, pie, children, className = "", tamano = "md" }: Base & { tamano?: "sm" | "md" | "lg" }) {
