@@ -50,7 +50,7 @@ function Cuenta({ s, d, titulo }: { s: Suma; d: Doc; titulo: string }) {
 
 function Plan({ i, solo }: { i: Item; solo: boolean }) {
   const p = planDe(i), cols = p.semanas + (p.previo ? 1 : 0), x = (s: number) => s + (p.previo ? 1 : 0);
-  return <div className="cot-plan" style={{ "--c": COLOR[i.clave] ?? COLOR.one } as CSSProperties}>
+  return <div className="cot-plan" >
     {!solo && <h3>{i.nombre}</h3>}
     {p.semanas > 0 && <><div className="cot-gantt" style={{ "--n": cols } as CSSProperties} aria-hidden="true"><b /><div>{Array.from({ length: cols }, (_, n) => <small key={n}>{p.previo && !n ? "Previo" : n + (p.previo ? 0 : 1)}</small>)}</div>
       {p.etapas.filter((e) => e.desde != null).map((e, n) => [<b key={"n" + n}>{e.nombre}</b>, <div key={"b" + n}><i className={e.desde === 0 ? "previo" : e.hasta === Infinity ? "sigue" : ""} style={{ gridColumn: `${x(e.desde!)} / ${x(Math.min(e.hasta, p.semanas)) + 1}` }} /></div>])}</div>
@@ -69,7 +69,7 @@ function Experiencia({ d }: { d: Doc }) {
 }
 
 export function HojaCliente({ v, token, alResponder }: { v: Vista; token?: string; alResponder?: () => Promise<void> | void }) {
-  const d = v.doc, t = calcular(d), c = COLOR[d.portada], pauta = d.meses.some((m) => m.pauta.trim()), base = d.meses[0]?.valor;
+  const d = v.doc, t = calcular(d), c = COLOR.one, pauta = d.meses.some((m) => m.pauta.trim()), base = d.meses[0]?.valor;
   const solo = d.items.length === 1, ficha = solo ? lineaDe(d.items[0].clave) : undefined, entregas = d.items.filter((i) => i.puntos.length || i.no.length), plan = conSeccion(d, "plan") ? d.items.filter((i) => i.etapas?.length) : [];
   const [panel, setPanel] = useState<"aceptar" | "cambios" | null>(null);
   const [nombre, setNombre] = useState(d.contacto), [cargo, setCargo] = useState(d.cargo), [mensaje, setMensaje] = useState("");
@@ -98,15 +98,14 @@ export function HojaCliente({ v, token, alResponder }: { v: Vista; token?: strin
   return (
     <div className="cot" style={{ "--c": c } as CSSProperties}>
       <header className="cot-portada">
+        <div className="cot-cab"><div className="cot-env"><img src="/condor/marca/condor-logo-horizontal-blanco.svg" alt="Cóndor" width={132} height={23} /><span>Cotización {v.numero}</span><p>Propuesta comercial</p></div></div>
         <img className="cot-foto" src={foto(d.portada)} alt="" />
-        <div className="cot-franja2" /><div className="cot-franja" />
-        <div className="cot-env cot-cab"><img src="/condor/marca/condor-logo-horizontal-blanco.svg" alt="Cóndor" width={132} height={23} /><span>Propuesta comercial</span><span>{d.empresa}</span><span>{v.numero}</span></div>
-        <div className="cot-env cot-tit">
+        <div className="cot-tit"><div className="cot-env">
           <div className="cot-iconos">{d.items.map((i) => <img key={i.id} src={icono(i.clave)} alt="" width={48} height={48} />)}</div>
           <h1>{d.empresa}</h1>
           <p>{d.items.map((i) => i.nombre).join(", ")}</p>
           <dl className="cot-meta">{[["Preparada para", d.contacto.trim() || d.empresa], ["Fecha", fechaLarga(d.fecha)], ["Válida hasta", fechaLarga(d.valida_hasta)], ["Responsable", d.responsable.nombre || "Cóndor"]].map(([a, b]) => <div key={a}><dt>{a}</dt><dd>{b}</dd></div>)}</dl>
-        </div>
+        </div></div>
       </header>
 
       <main className="cot-env cot-cuerpo">
@@ -120,10 +119,10 @@ export function HojaCliente({ v, token, alResponder }: { v: Vista; token?: strin
             : <ul className="cot-items">{d.items.map((i) => <li key={i.id}><img src={icono(i.clave)} alt="" width={44} height={44} /><div><h3>{i.nombre}{i.cantidad > 1 ? ` × ${i.cantidad}` : ""}</h3><p>{i.desc || i.titulo}</p></div></li>)}</ul>}
         </section>
 
-        {d.detalle && entregas.length > 0 && <section><h2>Qué recibes</h2>{entregas.map((i) => { const f = i.puntos.map((p) => partes(p, 3)); return <div className="cot-entrega" key={i.id} style={{ "--c": COLOR[i.clave] ?? COLOR.one } as CSSProperties}>
+        {d.detalle && entregas.length > 0 && <section><h2>Qué recibes</h2>{entregas.map((i) => { const f = i.puntos.map((p) => partes(p, 3)); return <div className="cot-entrega" key={i.id} >
           {!solo && <h3 className="cot-serv"><img src={icono(i.clave)} alt="" width={30} height={30} />{i.nombre}</h3>}
           {f.some((x) => x[1]) ? <table className="cot-tabla"><thead><tr><th>Entrega</th><th>En qué consiste</th><th>Cantidad o frecuencia</th></tr></thead><tbody>{f.map((x, n) => <tr key={n}><td>{x[0]}</td><td>{x[1]}</td><td>{x[2]}</td></tr>)}</tbody></table> : <ul className="cot-puntos">{i.puntos.map((p, n) => <li key={n}>{p}</li>)}</ul>}
-          {i.no.length > 0 && <p className="cot-no"><b>No incluye:</b> {i.no.join(". ")}.</p>}</div>; })}
+          {i.no.length > 0 && <><h3 className="cot-sub">No incluye</h3><ul className="cot-rec">{i.no.map((x) => <li key={x}>{x}</li>)}</ul></>}</div>; })}
           {conSeccion(d, "servicio") && d.items.some((i) => i.clave === "one") && <div className="cot-dentro">{DENTRO_DE_ONE.map((k) => <details key={k}><summary><img src={icono(k)} alt="" width={30} height={30} />{NOMBRE_ONE[k]}<span>{deBrochure(k).titulo}</span></summary><ul>{deBrochure(k).recibes.map(([a, b]) => <li key={a}><b>{a}</b>{b}</li>)}</ul></details>)}</div>}
         </section>}
 
@@ -156,8 +155,9 @@ export function HojaCliente({ v, token, alResponder }: { v: Vista; token?: strin
           <div className="cot-acciones"><button className="cot-btn" disabled={enviando}>{enviando ? "Enviando…" : panel === "aceptar" ? "Aceptar cotización" : "Enviar comentarios"}</button><button type="button" className="cot-btn claro" onClick={() => setPanel(null)}>Volver</button></div>
         </form>}
         {!panel && error && <p className="cot-error" role="alert">{error}</p>}
-        <footer className="cot-pie"><p>¿Tienes preguntas? <a href={wsp} target="_blank" rel="noreferrer">Escríbenos por WhatsApp</a>{d.responsable.nombre ? ` y te responde ${d.responsable.nombre}` : ""}.</p><small>CondorAI Capital Group SpA · RUT 78.506.854-8 · contacto@condorai.cl</small></footer>
+        <p className="cot-preg">¿Tienes preguntas? <a href={wsp} target="_blank" rel="noreferrer">Escríbenos por WhatsApp</a>{d.responsable.nombre ? ` y te responde ${d.responsable.nombre}` : ""}.</p>
       </main>
+      <footer className="cot-pie"><div className="cot-env"><b>condorai.cl</b><span>contacto@condorai.cl</span><span>+56 9 7973 1483</span><span>CondorAI Capital Group SpA, RUT 78.506.854-8</span></div></footer>
 
       {!panel && <div className="cot-barra"><div className="cot-env">
         <p>{t.mensual.total > 0 ? <><b>{valorDe(d, t.mensual)}</b> al mes</> : <b>{valorDe(d, t.unico)}</b>}</p>
