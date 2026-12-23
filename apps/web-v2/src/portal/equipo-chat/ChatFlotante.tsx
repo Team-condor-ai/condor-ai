@@ -79,7 +79,7 @@ function Panel({ id }: { id: string }) {
   };
   function anclar() {
     ponerFlotante(null);
-    navega(`/acceso/chat-equipo?c=${id}${tieneDocumento(canal!) ? "&vista=dividido" : ""}`);
+    navega(`/acceso/chat-equipo?c=${id}${tieneDocumento(canal!) && canal!.visibilidad === "equipo" ? "&vista=dividido" : ""}`);
   }
 
   return (

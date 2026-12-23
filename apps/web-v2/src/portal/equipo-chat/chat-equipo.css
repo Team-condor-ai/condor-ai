@@ -58,7 +58,7 @@
 .eq-previa-foto button, .eq-respondiendo button { display: grid; border: 0; background: none; color: inherit; cursor: pointer; }
 
 /* Visor ampliado */
-.eq-visor { position: fixed; inset: 0; z-index: 70; display: grid; place-items: center; padding: 32px; background: rgba(10,11,14,.82); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
+.eq-visor { position: fixed; inset: 0; z-index: 92; display: grid; place-items: center; padding: 32px; background: rgba(10,11,14,.82); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
 .eq-visor img { max-width: 100%; max-height: 100%; border-radius: 10px; box-shadow: 0 30px 80px -30px #000; }
 .eq-visor-x { position: absolute; top: 18px; right: 20px; width: 38px; height: 38px; display: grid; place-items: center; border: 0; border-radius: 50%; background: rgba(255,255,255,.14); color: #fff; cursor: pointer; }
 .eq-visor-x:hover { background: rgba(255,255,255,.26); }
@@ -164,6 +164,13 @@ button.eq-reaccion { cursor: pointer; } button.eq-reaccion:hover { border-color:
 .eq-vistas { display: inline-flex; gap: 2px; padding: 3px; border-radius: 11px; background: #F1F3F7; }
 .eq-vistas button { padding: 6px 11px; border: 0; border-radius: 8px; background: none; font: 500 12.5px/1.1 var(--cp-texto); color: var(--texto-2); cursor: pointer; }
 .eq-vistas button[aria-pressed="true"] { background: #fff; color: var(--texto); box-shadow: 0 1px 3px rgba(21,22,26,.14); }
+
+/* Nombre apretable (tareas y privados) y la ventana que abre */
+.eq-nombre { display: block; max-width: 100%; margin: -4px -8px; padding: 4px 8px; border: 0; border-radius: 10px; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; transition: background .15s; }
+.eq-nombre:hover, .eq-nombre:focus-visible { background: var(--hover); }
+.eq-nombre b, .eq-nombre small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dlg.eq-info .eq-doc { height: auto; min-height: 0; border: 0; border-radius: 0; box-shadow: none; background: none; overflow: visible; }
+.dlg.eq-info .eq-doc-cuerpo { overflow: visible; padding: 4px 0 0; }
 
 /* Vista dividida */
 .chat-bandeja.con-doc { grid-template-columns: minmax(0, 1fr); }
