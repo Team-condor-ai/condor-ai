@@ -98,14 +98,15 @@ export function HojaCliente({ v, token, alResponder }: { v: Vista; token?: strin
   return (
     <div className="cot" style={{ "--c": c } as CSSProperties}>
       <header className="cot-portada">
-        <div className="cot-cab"><div className="cot-env"><img src="/condor/marca/condor-logo-horizontal-blanco.svg" alt="Cóndor" width={132} height={23} /><span>Cotización {v.numero}</span><p>Propuesta comercial</p></div></div>
         <img className="cot-foto" src={foto(d.portada)} alt="" />
-        <div className="cot-tit"><div className="cot-env">
+        <div className="cot-franja2" /><div className="cot-franja" />
+        <div className="cot-env cot-cab"><img src="/condor/marca/condor-logo-horizontal-blanco.svg" alt="Cóndor" width={132} height={23} /><span>Propuesta comercial</span><span>{d.empresa}</span><span>{v.numero}</span></div>
+        <div className="cot-env cot-tit">
           <div className="cot-iconos">{d.items.map((i) => <img key={i.id} src={icono(i.clave)} alt="" width={48} height={48} />)}</div>
           <h1>{d.empresa}</h1>
           <p>{d.items.map((i) => i.nombre).join(", ")}</p>
           <dl className="cot-meta">{[["Preparada para", d.contacto.trim() || d.empresa], ["Fecha", fechaLarga(d.fecha)], ["Válida hasta", fechaLarga(d.valida_hasta)], ["Responsable", d.responsable.nombre || "Cóndor"]].map(([a, b]) => <div key={a}><dt>{a}</dt><dd>{b}</dd></div>)}</dl>
-        </div></div>
+        </div>
       </header>
 
       <main className="cot-env cot-cuerpo">

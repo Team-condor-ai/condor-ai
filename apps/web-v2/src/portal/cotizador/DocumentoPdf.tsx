@@ -6,7 +6,7 @@ import { DENTRO_DE_ONE, NOMBRE_ONE, conSeccion, deBrochure, experienciaDe, hecho
 
 /**
  * La cotización en PDF (A4). Todo sale de estas medidas, iguales en cada hoja:
- * barra azul de 128 arriba con el título, barra azul de 48 abajo con el contacto, contenido entre 156 y 770.
+ * portada con foto a sangre; en las demás, barra azul de 128 arriba con el título, barra azul de 48 abajo con el contacto, contenido entre 156 y 770.
  * El ancho útil se reparte en cuartos (tablas) o en 2, 3 o 4 recuadros iguales con 12 de separación.
  * Piezas: Tabla, Recuadros, Franja y Foto. Una sección nueva se arma con ellas, sin medidas propias.
  */
@@ -17,7 +17,7 @@ Font.registerHyphenationCallback((p) => [p]);
 
 const AZUL = COLOR.one, AZUL2 = "#2A69FF", CLARO = "#EAF0FF", TINTA = "#12141A", GRIS = "#545864", LINEA = "#D9DEEA";
 const HOJA = 595.2, ALTO = 841.5, MARGEN = 48, ANCHO = HOJA - MARGEN * 2, SEP = 12, CUARTO = ANCHO / 4;
-const ARRIBA = 128, ABAJO = 48, INICIO = 156, UTIL = 612;
+const ARRIBA = 128, ABAJO = 48, INICIO = 156, UTIL = 612, R = 10, R2 = 24; // R: esquinas de recuadros, tablas y fotos. R2: las dos barras.
 const parte = (n: number) => (ANCHO - SEP * (n - 1)) / n;
 const CONDOR = "M8.71 0.24L156.14 92.39A6 6 0 0 1 157.74 93.75C166 104 174 122 174 142C174 170 162 198 146.08 220.74A0.8 0.8 0 0 1 145.9 220.93L114.06 247.02A3.43 3.43 0 0 1 108.8 243.13L119.44 222.41A1.24 1.24 0 0 0 117.52 221.01C103 233 93 246 78 247L38.8 251.15A6.13 6.13 0 0 1 35.06 240.17L119.38 181.35A1.6 1.6 0 0 0 119.24 178.72L37.52 133.04A3.6 3.6 0 0 1 39.87 126.41L117.54 140.31A0.42 0.42 0 0 0 117.75 139.51L40.02 109.13A9 9 0 0 1 36.34 106.4L10.19 79.27A5.21 5.21 0 0 1 15.95 71.09L117.49 110.21A0.41 0.41 0 0 0 117.85 109.47L23.95 49.7A9 9 0 0 1 20.62 45.81L-0.62 8.58A6.57 6.57 0 0 1 8.71 0.24ZM149.64 217.56C165.67 198 177.67 170 177.67 142C177.67 135 176.67 129 174.67 124L195.69 117.07A2 2 0 0 1 196.32 116.97L241 117C247 117 251 118 254 120.5C256.5 122.5 257.5 124.5 259 126C268 130 273.5 137 274.55 146.82A1.4 1.4 0 0 1 272.71 148.21L262.35 144.07A1.5 1.5 0 0 0 261.65 144.01L249.57 145.84A2.5 2.5 0 0 0 248.48 146.29L150.29 218.23A0.47 0.47 0 0 1 149.64 217.56Z";
 
@@ -27,10 +27,10 @@ const e = StyleSheet.create({
   h: { fontFamily: "CotTitulo", fontSize: 13, lineHeight: 1.2, marginTop: 24, marginBottom: 10 },
   b: { fontWeight: 600 },
   gris: { color: GRIS },
-  cab: { flexDirection: "row", height: 24, alignItems: "center", backgroundColor: AZUL, color: "#fff", fontSize: 8.2, fontWeight: 600 },
+  cab: { flexDirection: "row", height: 24, alignItems: "center", backgroundColor: AZUL, color: "#fff", fontSize: 8.2, fontWeight: 600, borderRadius: 8 },
   fila: { flexDirection: "row", alignItems: "center", borderBottomWidth: 0.8, borderBottomColor: LINEA, paddingVertical: 6 },
   celda: { paddingLeft: 10, paddingRight: 8 },
-  caja: { backgroundColor: CLARO, padding: 12 },
+  caja: { backgroundColor: CLARO, padding: 13, borderRadius: R },
   chico: { fontSize: 7.8, color: GRIS, lineHeight: 1.4 },
 });
 
@@ -43,37 +43,47 @@ const Cifra = ({ x }: { x: string }) => <>{x.split(/(?<=\d)(?=\.)|(?<=\.)(?=\d)/
 const Ave = ({ ancho, x, y, color = AZUL2 }: { ancho: number; x: number; y: number; color?: string }) => <Svg viewBox="-1.25 -0.75 276 252" style={{ position: "absolute", left: x, top: y, width: ancho, height: ancho * 0.913 }}><Path d={CONDOR} fill={color} /></Svg>;
 
 /* ── Las dos barras ───────────────────────────────────────────────────── */
-function Barras({ titulo, numero, empresa, pie = AZUL }: { titulo: string; numero: string; empresa: string; pie?: string }) {
+function Barras({ titulo, numero, empresa }: { titulo: string; numero: string; empresa: string }) {
   return <>
-    <View fixed style={{ position: "absolute", top: 0, left: 0, width: HOJA, height: ARRIBA, backgroundColor: AZUL, overflow: "hidden" }}>
+    <View fixed style={{ position: "absolute", top: 0, left: 0, width: HOJA, height: ARRIBA, backgroundColor: AZUL, borderBottomLeftRadius: R2, borderBottomRightRadius: R2, overflow: "hidden" }}>
       <Ave ancho={236} x={352} y={-46} />
       <Image src="/condor/cotizacion/logo-blanco.png" style={{ position: "absolute", left: MARGEN, top: 27, width: 96 }} />
       <Text style={{ position: "absolute", right: MARGEN, top: 31, width: 240, textAlign: "right", color: "#fff", fontSize: 8.6, fontWeight: 600, lineHeight: 1.2 }}>Cotización {numero}</Text>
       <Text style={{ position: "absolute", left: MARGEN, top: 74, width: ANCHO, color: "#fff", fontFamily: "CotTitulo", fontSize: 30, lineHeight: 1.1, letterSpacing: -0.7 }}>{titulo}</Text>
     </View>
-    <View fixed style={{ position: "absolute", top: ALTO - ABAJO, left: 0, width: HOJA, height: ABAJO, backgroundColor: pie, paddingHorizontal: MARGEN, flexDirection: "row", alignItems: "center", color: "#fff", fontSize: 8.2, lineHeight: 1.2 }}>
+    <View fixed style={{ position: "absolute", top: ALTO - ABAJO, left: 0, width: HOJA, height: ABAJO, backgroundColor: AZUL, borderTopLeftRadius: R2, borderTopRightRadius: R2, paddingHorizontal: MARGEN, flexDirection: "row", alignItems: "center", color: "#fff", fontSize: 8.2, lineHeight: 1.2 }}>
       <Text style={{ width: CUARTO, fontWeight: 600 }}>condorai.cl</Text><Text style={{ width: CUARTO }}>contacto@condorai.cl</Text><Text style={{ width: CUARTO * 0.8 }}>+56 9 7973 1483</Text><Text style={{ width: CUARTO * 1.2, textAlign: "right", fontWeight: 600, maxLines: 1, textOverflow: "ellipsis" }}>{empresa}</Text>
     </View>
   </>;
 }
 const Hoja = ({ d, numero, t, children }: { d: Doc; numero: string; t: string; children: ReactNode }) => <Page size="A4" style={e.hoja}><Barras titulo={t} numero={numero} empresa={d.empresa.trim() || "Empresa"} />{children}</Page>;
 
+/** Portada: foto a sangre y corte en diagonal, como los brochures. */
 function Portada({ d, numero }: { d: Doc; numero: string }) {
-  const empresa = d.empresa.trim() || "Nombre de la empresa", corte = 540;
-  const datos: [string, string][] = [["Preparada para", d.contacto.trim() || empresa], ["Preparada por", d.responsable.nombre || "Cóndor"], ["Fecha", fechaLarga(d.fecha)], ["Válida hasta", fechaLarga(d.valida_hasta)]];
+  const empresa = d.empresa.trim() || "Nombre de la empresa";
+  const datos: [string, string][] = [["Preparada para", d.contacto.trim() || empresa], ["Fecha", fechaLarga(d.fecha)], ["Válida hasta", fechaLarga(d.valida_hasta)], ["Responsable", d.responsable.nombre || "Cóndor"]];
+  const raya = (y: number) => <View style={{ position: "absolute", top: y, left: MARGEN, width: ANCHO, height: 0.8, backgroundColor: "#fff" }} />;
+  const barra = { position: "absolute" as const, left: MARGEN, width: ANCHO, flexDirection: "row" as const, alignItems: "center" as const, fontSize: 8.2, lineHeight: 1.3 }, col = { width: CUARTO, paddingRight: 10 };
   return (
     <Page size="A4" style={{ fontFamily: "CotTexto", color: "#fff", backgroundColor: AZUL }}>
-      <Image src={foto(d.portada)} style={{ position: "absolute", top: ARRIBA, left: 0, width: HOJA, height: corte - ARRIBA, objectFit: "cover", objectPosition: "50% 22%" }} />
-      <View style={{ position: "absolute", top: corte, left: 0, width: HOJA, height: ALTO - corte, overflow: "hidden" }}><Ave ancho={372} x={270} y={-14} /></View>
-      <Barras titulo="Propuesta comercial" numero={numero} empresa="" pie="transparent" />
-      <View style={{ position: "absolute", left: MARGEN, top: corte + 28, width: ANCHO, flexDirection: "row", alignItems: "center" }}>
-        {d.items.slice(0, 8).map((i) => <Image key={i.id} src={icono(i.clave)} style={{ width: 28, height: 28, marginRight: 8 }} />)}
-        <Text style={{ fontSize: 13, fontWeight: 600, marginLeft: 2, flex: 1, lineHeight: 1.25 }}>{d.items.length > 3 ? `${d.items.length} servicios` : enLista(d.items.map((i) => i.nombre).filter(Boolean)) || " "}</Text>
+      <Image src={foto(d.portada)} style={{ position: "absolute", top: 0, left: 0, width: HOJA, height: 560, objectFit: "cover", objectPosition: "50% 30%" }} />
+      <Image src="/condor/cotizacion/sombra.png" style={{ position: "absolute", top: 0, left: 0, width: HOJA, height: 170 }} />
+      <Svg style={{ position: "absolute", top: 0, left: 0 }} width={HOJA} height={ALTO} viewBox={`0 0 ${HOJA} ${ALTO}`}>
+        <Path d="M190 512 L595.3 450 L595.3 650 L190 650 Z" fill="#6F97FF" fillOpacity={0.55} />
+        <Path d="M0 495 L595.3 538 L595.3 841.9 L0 841.9 Z" fill={AZUL} />
+      </Svg>
+      <View style={[barra, { top: 32, height: 18 }]}><View style={col}><Image src="/condor/cotizacion/logo-blanco.png" style={{ width: 90 }} /></View><Text style={col}>Propuesta comercial</Text><Text style={[col, { maxLines: 1, textOverflow: "ellipsis" }]}>{empresa}</Text><Text style={{ width: CUARTO, textAlign: "right" }}>{numero}</Text></View>
+      {raya(58)}
+      <View style={{ position: "absolute", left: MARGEN, width: ANCHO, bottom: 84 }}>
+        <View style={{ flexDirection: "row", alignItems: "center", marginBottom: 14 }}>
+          {d.items.slice(0, 8).map((i) => <Image key={i.id} src={icono(i.clave)} style={{ width: 28, height: 28, marginRight: 8 }} />)}
+          <Text style={{ fontSize: 13, fontWeight: 600, marginLeft: 2, flex: 1, lineHeight: 1.3 }}>{d.items.length > 3 ? `${d.items.length} servicios` : enLista(d.items.map((i) => i.nombre).filter(Boolean)) || " "}</Text>
+        </View>
+        <Text style={{ fontFamily: "CotTitulo", fontSize: tamano(empresa, ANCHO, 64, 26), lineHeight: 1.02, letterSpacing: -1.6 }}>{empresa}</Text>
+        <View style={{ flexDirection: "row", marginTop: 32 }}>{datos.map(([a, b]) => <View key={a} style={col}><Text style={{ fontSize: 8, lineHeight: 1.3, marginBottom: 1 }}>{a}</Text><Text style={{ fontSize: 9, fontWeight: 600, lineHeight: 1.35 }}>{b}</Text></View>)}</View>
       </View>
-      <View style={{ position: "absolute", left: MARGEN, bottom: ABAJO + 20, width: ANCHO }}>
-        <Text style={{ fontFamily: "CotTitulo", fontSize: tamano(empresa, ANCHO, 60, 26), lineHeight: 1.04, letterSpacing: -1.4, marginBottom: 26 }}>{empresa}</Text>
-        <View style={{ flexDirection: "row" }}>{datos.map(([a, b]) => <View key={a} style={{ width: CUARTO, paddingRight: 10 }}><Text style={{ fontSize: 8, lineHeight: 1.3 }}>{a}</Text><Text style={{ fontSize: 9, fontWeight: 600, lineHeight: 1.35 }}>{b}</Text></View>)}</View>
-      </View>
+      {raya(783)}
+      <View style={[barra, { top: 793 }]}><Text style={col}>condorai.cl</Text><Text style={col}>contacto@condorai.cl</Text><Text style={col}>+56 9 7973 1483</Text></View>
     </Page>
   );
 }
@@ -92,7 +102,7 @@ function Recuadros({ n, alto, children }: { n: number; alto: number; children: R
 }
 const Textos = ({ x }: { x: string[] }) => <Recuadros n={x.length % 3 === 0 ? 3 : 2} alto={50}>{x.map((t, n) => <Text key={n}>{t}</Text>)}</Recuadros>;
 /** Foto que toma el alto que sobra: así la hoja siempre termina en el mismo punto. */
-const Foto = ({ src, y = "24%" }: { src: string; y?: string }) => <View style={{ flexGrow: 1, minHeight: 90, marginTop: 24, position: "relative" }}><Image src={src} style={{ position: "absolute", top: 0, left: 0, width: "100%", height: "100%", objectFit: "cover", objectPosition: `50% ${y}` }} /></View>;
+const Foto = ({ src, y = "24%" }: { src: string; y?: string }) => <View style={{ flexGrow: 1, minHeight: 90, marginTop: 24, position: "relative", borderRadius: R + 4, overflow: "hidden" }}><Image src={src} style={{ position: "absolute", top: 0, left: 0, width: "100%", height: "100%", objectFit: "cover", objectPosition: `50% ${y}` }} /></View>;
 const Llena = ({ children }: { children: ReactNode }) => <View wrap={false} style={{ height: UTIL }}>{children}</View>;
 const Servicio = ({ i }: { i: Item }) => <View style={{ flexDirection: "row", alignItems: "center", marginBottom: 10 }} minPresenceAhead={110}><Image src={icono(i.clave)} style={{ width: 26, height: 26, marginRight: 10 }} /><Text style={{ fontFamily: "CotTitulo", fontSize: 14 }}>{i.nombre}</Text></View>;
 
@@ -104,7 +114,7 @@ function Resumen({ d }: { d: Doc }) {
     <Text style={e.lead}>{(uno ? l?.lead ?? uno.desc : introDe(d)) || " "}</Text>
     {uno && introDe(d) ? <Text style={[e.gris, { marginTop: 8 }]}>{introDe(d)}</Text> : null}
     <View style={{ flexDirection: "row", marginTop: 22 }} wrap={false}>
-      {hechos.map(([a, b], k) => { const v = imp && b.endsWith(imp); return <View key={a} style={{ width: parte(hechos.length), height: 74, marginLeft: k ? SEP : 0, padding: 12, backgroundColor: k ? CLARO : AZUL, color: k ? TINTA : "#fff" }}><Text style={{ fontSize: 8, lineHeight: 1.2, marginBottom: 5, color: k ? GRIS : "#fff" }}>{a}{v ? imp : ""}</Text><Text style={{ fontFamily: "CotTitulo", fontSize: 14, lineHeight: 1.2 }}><Cifra x={v ? b.slice(0, -imp.length) : b} /></Text></View>; })}
+      {hechos.map(([a, b], k) => { const v = imp && b.endsWith(imp); return <View key={a} style={{ width: parte(hechos.length), height: 74, marginLeft: k ? SEP : 0, padding: 12, borderRadius: R, backgroundColor: k ? CLARO : AZUL, color: k ? TINTA : "#fff" }}><Text style={{ fontSize: 8, lineHeight: 1.2, marginBottom: 5, color: k ? GRIS : "#fff" }}>{a}{v ? imp : ""}</Text><Text style={{ fontFamily: "CotTitulo", fontSize: 14, lineHeight: 1.2 }}><Cifra x={v ? b.slice(0, -imp.length) : b} /></Text></View>; })}
     </View>
   </>;
   if (uno) return <Llena>{cuerpo}
@@ -142,7 +152,7 @@ function Gantt({ i }: { i: Item }) {
       <Text style={[e.celda, e.b, { width: CUARTO }]}>{y.nombre}</Text>
       <View style={{ width: ANCHO - CUARTO, height: H, position: "relative" }}>
         {Array.from({ length: col }, (_, n) => <View key={n} style={{ position: "absolute", left: n * ancho, top: 0, width: 0.8, height: H, backgroundColor: LINEA }} />)}
-        <View style={{ position: "absolute", left: x(y.desde!), top: 4, height: H - 8.8, width: (Math.min(y.hasta, p.semanas) - y.desde! + 1) * ancho, backgroundColor: y.desde === 0 || y.hasta === Infinity ? "#A9C2FF" : AZUL }} />
+        <View style={{ position: "absolute", left: x(y.desde!), top: 4, height: H - 8.8, width: (Math.min(y.hasta, p.semanas) - y.desde! + 1) * ancho, borderRadius: 6, backgroundColor: y.desde === 0 || y.hasta === Infinity ? "#A9C2FF" : AZUL }} />
       </View>
     </View>)}
     <Text style={[e.chico, { marginTop: 6 }]}>Las semanas se cuentan desde que recibimos los contenidos y los accesos.</Text>
@@ -167,7 +177,7 @@ function Experiencia({ d }: { d: Doc }) {
     <Text style={{ fontWeight: 600, fontSize: 10.5, color: AZUL, marginBottom: 8 }}>{k.cliente}. {k.rubro.replace(" · ", ", ")}</Text>
     <Text style={e.lead}>{k.corto}</Text>
     <Foto src={k.foto} y="50%" />
-    <View style={{ flexDirection: "row", marginTop: SEP }}>{k.metricas.map(([n, t], j) => <View key={t} style={{ width: parte(k.metricas.length), height: 80, marginLeft: j ? SEP : 0, padding: 12, backgroundColor: AZUL, color: "#fff" }}><Text style={{ fontFamily: "CotTitulo", fontSize: 26, lineHeight: 1.1 }}>{n}</Text><Text style={{ fontSize: 8.6, lineHeight: 1.3, marginTop: 4 }}>{t}</Text></View>)}</View>
+    <View style={{ flexDirection: "row", marginTop: SEP }}>{k.metricas.map(([n, t], j) => <View key={t} style={{ width: parte(k.metricas.length), height: 80, marginLeft: j ? SEP : 0, padding: 13, borderRadius: R, backgroundColor: AZUL, color: "#fff" }}><Text style={{ fontFamily: "CotTitulo", fontSize: 26, lineHeight: 1.1 }}>{n}</Text><Text style={{ fontSize: 8.6, lineHeight: 1.3, marginTop: 4 }}>{t}</Text></View>)}</View>
     <Text style={[e.gris, { marginTop: 18 }]}>{k.resumen}</Text>
     <Text style={[e.h, { marginTop: 18 }]}>Qué hicimos</Text>
     <Recuadros n={k.hicimos.length === 3 ? 3 : 2} alto={76}>{k.hicimos.map((h) => <View key={h.t}><Text style={[e.b, { marginBottom: 2 }]}>{h.t}</Text><Text style={[e.gris, { fontSize: 8.4, lineHeight: 1.4 }]}>{h.d}</Text></View>)}</Recuadros>
@@ -187,7 +197,7 @@ function Cuenta({ d, s, titulo }: { d: Doc; s: Suma; titulo: string }) {
   const r = { flexDirection: "row" as const, justifyContent: "space-between" as const, alignItems: "center" as const, paddingHorizontal: 10 };
   return <View style={{ width: CUARTO * 2, marginLeft: CUARTO * 2, marginTop: 6 }} wrap={false}>
     {f.map(([a, b]) => <View key={a} style={[r, { height: 20 }]}><Text style={e.gris}>{a}</Text><Text>{b}</Text></View>)}
-    <View style={[r, { height: 32, marginTop: 4, backgroundColor: CLARO }]}><Text style={e.b}>{titulo}{d.impuesto.modo === "incluido" ? `, ${imp} incluido` : mas ? `, con ${imp}` : ""}</Text><Text style={{ fontWeight: 600, fontSize: 12.5, color: AZUL }}>{conMoneda(s.total, d.moneda)}</Text></View>
+    <View style={[r, { height: 32, marginTop: 4, backgroundColor: CLARO, borderRadius: 8 }]}><Text style={e.b}>{titulo}{d.impuesto.modo === "incluido" ? `, ${imp} incluido` : mas ? `, con ${imp}` : ""}</Text><Text style={{ fontWeight: 600, fontSize: 12.5, color: AZUL }}>{conMoneda(s.total, d.moneda)}</Text></View>
   </View>;
 }
 
@@ -198,7 +208,7 @@ function Inversion({ d }: { d: Doc }) {
   const larga = d.meses.length > 0 && lineas.length > 3, cond = condicionesDe(d), no = [...new Set(d.items.flatMap((i) => i.no))], w = [2, 0.6, 0.3, 0.55, 0.55].map((x) => x * CUARTO);
   return <>
     <View style={{ flexDirection: "row" }} wrap={false}>
-      {(grande.length ? grande : [["Por definir", "Valor"]]).map(([v, s], k, x) => <View key={s} style={{ width: parte(x.length), height: 96, marginLeft: k ? SEP : 0, padding: 16, backgroundColor: AZUL, color: "#fff", justifyContent: "space-between" }}><Text style={{ fontSize: 9.6, fontWeight: 600, lineHeight: 1.2 }}>{s}</Text><Text style={{ fontFamily: "CotTitulo", fontSize: x.length > 1 ? 22 : 40, lineHeight: 1 }}><Cifra x={v} /></Text></View>)}
+      {(grande.length ? grande : [["Por definir", "Valor"]]).map(([v, s], k, x) => <View key={s} style={{ width: parte(x.length), height: 96, marginLeft: k ? SEP : 0, padding: 18, borderRadius: R + 4, backgroundColor: AZUL, color: "#fff", justifyContent: "space-between" }}><Text style={{ fontSize: 9.6, fontWeight: 600, lineHeight: 1.2 }}>{s}</Text><Text style={{ fontFamily: "CotTitulo", fontSize: x.length > 1 ? 22 : 40, lineHeight: 1 }}><Cifra x={v} /></Text></View>)}
     </View>
     <View style={{ marginTop: 20 }}>
       <Cabecera der={2} cols={[["Servicio", 2], ["Modalidad", 0.6], ["Cant.", 0.3], [mas ? "Valor neto" : "Valor", 0.55], [mas ? "Total neto" : "Total", 0.55]]} />
@@ -229,9 +239,9 @@ function Aceptacion({ d, numero, enlace }: { d: Doc; numero: string; enlace?: st
     <Text style={e.lead}>{d.empresa.trim() || "La empresa"} acepta la cotización {numero}{valor ? ` por ${valor.replaceAll(" + ", "\u00a0+\u00a0")}` : ""}.</Text>
     <Foto src={foto(d.portada === "arm" ? "one" : "arm")} y="26%" />
     <View style={{ marginTop: 24 }}><Recuadros n={2} alto={206}>{[<Firma key="a" t={d.empresa.trim() || "Empresa"} nombre={d.contacto.trim()} cargo={d.cargo.trim()} />, <Firma key="b" t="CondorAI Capital Group SpA" nombre={d.responsable.nombre} rut="78.506.854-8" />]}</Recuadros></View>
-    {enlace && <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", backgroundColor: AZUL, color: "#fff", height: 56, paddingHorizontal: 16, marginTop: SEP }}>
+    {enlace && <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", backgroundColor: AZUL, color: "#fff", height: 56, paddingHorizontal: 18, marginTop: SEP, borderRadius: R + 4 }}>
       <Text style={{ fontWeight: 600, fontSize: 10.5 }}>También puedes aceptarla en línea</Text>
-      <Link src={enlace} style={{ textDecoration: "none" }}><View style={{ backgroundColor: "#fff", width: CUARTO, height: 28, justifyContent: "center" }}><Text style={{ fontWeight: 600, color: AZUL, textAlign: "center" }}>Revisar y aceptar</Text></View></Link>
+      <Link src={enlace} style={{ textDecoration: "none" }}><View style={{ backgroundColor: "#fff", width: CUARTO, height: 30, borderRadius: 15, justifyContent: "center" }}><Text style={{ fontWeight: 600, color: AZUL, textAlign: "center" }}>Revisar y aceptar</Text></View></Link>
     </View>}
   </Llena>;
 }
