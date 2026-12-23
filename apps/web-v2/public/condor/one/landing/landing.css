@@ -620,3 +620,7 @@ h2{font-size:clamp(32px,4.4vw,62px)}
 .fq details p{padding:0 48px 24px 0;color:var(--g1);font-size:17px;line-height:1.6;margin:0}
 .fq summary:focus-visible{outline:2px solid var(--azul);outline-offset:4px;border-radius:6px}
 @media(max-width:960px){.faq{padding:80px 0 70px}.faq .fq-g{grid-template-columns:1fr;gap:30px}.fq summary{font-size:19px}.fq details p{padding-right:0}}
+
+.hero h1.h1-largo{font-size:clamp(34px,3.6vw,52px);letter-spacing:-.04em;line-height:1.02}
+.hero .bajada .gancho{color:var(--tinta);font-weight:600}
+@media(max-width:960px){.hero h1.h1-largo{font-size:clamp(30px,8.4vw,48px)}}
