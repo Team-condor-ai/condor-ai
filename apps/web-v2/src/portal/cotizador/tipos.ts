@@ -10,8 +10,11 @@ export type Item = Par & {
   nombre: string;
   titulo: string;
   desc: string;
+  /** Entregas, una por línea: "Entrega | En qué consiste | Cantidad o frecuencia". Sin barras también vale. */
   puntos: string[];
   no: string[];
+  /** Plan, una etapa por línea: "Etapa | Qué hace Cóndor | Qué hace la empresa | Plazo | Semanas (1, 2-5, 6+)". */
+  etapas?: string[];
   cantidad: number;
   /** Va dentro del valor de otro servicio: se muestra como Incluido y no suma. */
   incluido: boolean;
@@ -38,6 +41,9 @@ export type Doc = {
   meses: Mes[];
   condiciones: string[];
   detalle: boolean;
+  /** Secciones apagadas en el editor y experiencia elegida (sin elegir = la de la línea de la portada). */
+  ocultas?: string[];
+  experiencia?: string;
   fecha: string;
   valida_hasta: string;
   responsable: { nombre: string; email: string };
@@ -118,10 +124,10 @@ export function introDe(d: Doc) {
   if (d.items.length < 2 || d.items.length > 4) return ""; // con uno repetiría su descripción; con muchos, la lista
   return d.conjunto ? `Un solo valor por ${enLista(d.items.map((i) => i.nombre))}.` : `El valor y el alcance de ${enLista(d.items.map((i) => i.nombre))}.`;
 }
-/** Moneda e impuesto siempre van primero en las condiciones y se actualizan solos. */
-export const condicionesDe = (d: Doc) => [
-  `Valores en ${deMoneda(d.moneda).nombre} (${d.moneda})${d.impuesto.modo === "incluido" ? `, ${nombreImpuesto(d)} incluido` : ""}.`,
-  ...d.condiciones.map((c) => c.trim()).filter(Boolean),
+/** Condiciones como [tema, texto]. Moneda, impuesto y validez van primero y se actualizan solos. */
+export const condicionesDe = (d: Doc): [string, string][] => [
+  ["Valores", `En ${deMoneda(d.moneda).nombre} (${d.moneda})${d.impuesto.modo === "incluido" ? `, ${nombreImpuesto(d)} incluido` : d.impuesto.modo === "mas" ? `, más ${nombreImpuesto(d)}` : ""}. Válidos hasta el ${fechaLarga(d.valida_hasta)}.`],
+  ...d.condiciones.map((c) => c.trim()).filter(Boolean).map((c): [string, string] => { const n = c.indexOf("|"); return n < 0 ? ["", c] : [c.slice(0, n).trim(), c.slice(n + 1).trim()]; }),
 ];
 
 /* ── Fechas ───────────────────────────────────────────────────────────── */

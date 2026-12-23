@@ -8,6 +8,7 @@ import { type Lead, nombreLead } from "../staff/leadsTipos";
 import type { Cliente } from "../staff/tipos";
 import { type Cotizacion, type Doc, type Evento, type Item, type Linea, MONEDAS, calcular, conMoneda, enlaceDe, etiqueta, introDe, monto, pendientes, tituloDe } from "./tipos";
 import { type ServicioConPrecio, LINEAS, cargarServicios, esLinea, icono, itemDe, itemVacio } from "./catalogo";
+import { EXPERIENCIAS, conSeccion, experienciaDe, valorDe } from "./propuesta";
 import { columnas, impuestoDe, mover } from "./datos";
 import { CampoLista, CampoMonto } from "./CampoMonto";
 import { Enviar } from "./Enviar";
@@ -98,8 +99,9 @@ export function Editor() {
     setC((x) => x && { ...x, ...enlace });
     cambiar({ empresa: (l ? l.negocio : cl?.negocio) ?? "", contacto: (l ?? cl)?.nombre ?? "", cargo: "", email: (l ?? cl)?.email ?? "", whatsapp: (l ? l.whatsapp : cl?.telefono) ?? "" });
   }
+  const alternar = (s: string) => cambiar((v) => { const o = v.ocultas ?? []; return { ocultas: o.includes(s) ? o.filter((x) => x !== s) : [...o, s] }; });
   const mesMas = (m: string, n: number) => { const [a, b] = m.split("-").map(Number); const x = new Date(a, b - 1 + n, 1); return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, "0")}`; };
-  const agregarMes = () => cambiar((v) => { const u = v.meses[v.meses.length - 1]; return { meses: [...v.meses, u ? { mes: mesMas(u.mes, 1), valor: u.valor, pauta: "" } : { mes: v.fecha.slice(0, 7), valor: calcular(v).mensual.total || null, pauta: "" }] }; });
+  const agregarMes = () => cambiar((v) => { const u = v.meses[v.meses.length - 1]; return { meses: [...v.meses, u ? { mes: mesMas(u.mes, 1), valor: u.valor, pauta: "" } : { mes: v.fecha.slice(0, 7), valor: mensualDe(v) || null, pauta: "" }] }; });
 
   async function publicar() {
     if (falta.length) { setFaltas(true); return; }
@@ -152,7 +154,8 @@ export function Editor() {
               {!d.conjunto && <div className="cz-r3"><label>Mensual<CampoMonto etiqueta={`Mensual de ${i.nombre}`} moneda={d.moneda} valor={i.mensual} disabled={i.incluido} onCambio={(v) => item(i.id, { mensual: v })} /></label><label>Pago único<CampoMonto etiqueta={`Pago único de ${i.nombre}`} moneda={d.moneda} valor={i.unico} disabled={i.incluido} onCambio={(v) => item(i.id, { unico: v })} /></label>
                 <label>Cantidad<input type="number" min={1} max={9999} value={i.cantidad} onChange={(x) => item(i.id, { cantidad: Math.max(1, Math.floor(Number(x.target.value)) || 1) })} /></label><label className="cz-check"><input type="checkbox" checked={i.incluido} onChange={(x) => item(i.id, { incluido: x.target.checked })} />Incluido, sin costo aparte</label></div>}
               {abierto === i.id && <div className="cz-textos"><div className="cz-r2"><label>Nombre<input value={i.nombre} onChange={(x) => item(i.id, { nombre: x.target.value })} /></label><label>Qué es<input value={i.titulo} onChange={(x) => item(i.id, { titulo: x.target.value })} /></label></div>
-                <label>Descripción<textarea rows={2} value={i.desc} onChange={(x) => item(i.id, { desc: x.target.value })} /></label><CampoLista etiqueta="Qué incluye, uno por línea" filas={6} valor={i.puntos} onCambio={(puntos) => item(i.id, { puntos })} /><CampoLista etiqueta="No incluye, uno por línea" filas={2} valor={i.no} onCambio={(no) => item(i.id, { no })} /></div>}
+                <label>Descripción<textarea rows={2} value={i.desc} onChange={(x) => item(i.id, { desc: x.target.value })} /></label><CampoLista etiqueta="Entregas, una por línea: Entrega | En qué consiste | Cantidad o frecuencia" filas={8} valor={i.puntos} onCambio={(puntos) => item(i.id, { puntos })} /><CampoLista etiqueta="No incluye, uno por línea" filas={2} valor={i.no} onCambio={(no) => item(i.id, { no })} /><CampoLista etiqueta="Plan, una etapa por línea: Etapa | Cóndor | Tu empresa | Plazo | Semanas (1, 2-5, 6+)" filas={6} valor={i.etapas ?? []} onCambio={(etapas) => item(i.id, { etapas })} /></div>}
+              {[...i.puntos, ...(i.etapas ?? [])].some((x) => /por definir/i.test(x)) && <p className="cz-ayuda alerta">Hay cantidades o plazos por definir. Complétalos en Editar textos.</p>}
             </article>)}
           </section>
 
@@ -164,23 +167,26 @@ export function Editor() {
             {d.conjunto && <div className="cz-r2"><label>Mensual<CampoMonto etiqueta="Valor mensual conjunto" moneda={d.moneda} valor={d.conjunto.mensual} onCambio={(v) => cambiar((y) => ({ conjunto: { ...y.conjunto!, mensual: v } }))} /></label><label>Pago único<CampoMonto etiqueta="Pago único conjunto" moneda={d.moneda} valor={d.conjunto.unico} onCambio={(v) => cambiar((y) => ({ conjunto: { ...y.conjunto!, unico: v } }))} /></label></div>}
             <label className="cz-check"><input type="checkbox" checked={!!d.descuento} onChange={(x) => cambiar({ descuento: x.target.checked ? { pct: 10, sobre: "mensual" } : null })} />Descuento</label>
             {d.descuento && <div className="cz-r2"><label>Porcentaje<input type="number" min={0} max={100} value={d.descuento.pct} onChange={(x) => cambiar({ descuento: { ...d.descuento!, pct: Math.min(100, Math.max(0, Number(x.target.value))) } })} /></label><label>Se aplica a<select value={d.descuento.sobre} onChange={(x) => cambiar({ descuento: { ...d.descuento!, sobre: x.target.value as "mensual" } })}><option value="mensual">Valor mensual</option><option value="unico">Pago único</option><option value="ambos">Ambos</option></select></label></div>}
-            <p className="cz-suma">{t.mensual.total > 0 && <span><b>{conMoneda(t.mensual.total, d.moneda)}</b> al mes</span>}{t.unico.total > 0 && <span><b>{conMoneda(t.unico.total, d.moneda)}</b> pago único</span>}{!t.mensual.total && !t.unico.total && <span>Sin valor todavía</span>}</p>
+            <p className="cz-suma">{t.mensual.total > 0 && <span><b>{valorDe(d, t.mensual)}</b> al mes{d.impuesto.modo === "mas" && `, total ${conMoneda(t.mensual.total, d.moneda)}`}</span>}{t.unico.total > 0 && <span><b>{valorDe(d, t.unico)}</b> pago único{d.impuesto.modo === "mas" && `, total ${conMoneda(t.unico.total, d.moneda)}`}</span>}{!t.mensual.total && !t.unico.total && <span>Sin valor todavía</span>}</p>
           </section>
 
           <section><h2>Mes a mes</h2><p className="cz-ayuda">Úsalo si el valor cambia en una fecha o si quieres mostrar la inversión en anuncios.</p>
             {d.meses.map((m, n) => { const mes = (x: Partial<typeof m>) => cambiar((v) => ({ meses: v.meses.map((y, k) => (k === n ? { ...y, ...x } : y)) })); return <div className="cz-mes" key={n}><input type="month" aria-label="Mes" value={m.mes} onChange={(x) => x.target.value && mes({ mes: x.target.value })} /><CampoMonto etiqueta="Valor del mes" moneda={d.moneda} valor={m.valor} onCambio={(valor) => mes({ valor })} /><input aria-label="Inversión en anuncios" placeholder="Anuncios: USD 1.200" value={m.pauta} onChange={(x) => mes({ pauta: x.target.value })} /><button type="button" className="cz-mini" onClick={() => cambiar((v) => ({ meses: v.meses.filter((_, k) => k !== n) }))}>Quitar</button></div>; })}
-            {d.meses.length > 0 && t.mensual.total > 0 && d.meses[0].valor !== t.mensual.total && <p className="cz-ayuda alerta">El primer mes no coincide con el valor mensual de {monto(t.mensual.total, d.moneda)}.</p>}
+            {d.meses.length > 0 && t.mensual.total > 0 && d.meses[0].valor !== mensualDe(d) && <p className="cz-ayuda alerta">El primer mes no coincide con el valor mensual de {monto(mensualDe(d), d.moneda)}.</p>}
             <button type="button" className="btn chico" onClick={agregarMes}>{Ico.mas({ t: 14 })} Agregar mes</button>
           </section>
 
-          <section><h2>Condiciones</h2><CampoLista etiqueta="Una por línea. La moneda se agrega sola." filas={6} valor={d.condiciones} onCambio={(condiciones) => cambiar({ condiciones })} /></section>
+          <section><h2>Condiciones</h2><CampoLista etiqueta="Una por línea: Tema | Texto. La moneda y la validez se agregan solas." filas={6} valor={d.condiciones} onCambio={(condiciones) => cambiar({ condiciones })} /></section>
 
           <section><h2>Presentación</h2>
             <div className="cz-portadas" role="group" aria-label="Portada">{LINEAS.map((k: Linea) => <button type="button" key={k} aria-pressed={d.portada === k} className={d.portada === k ? "on" : ""} onClick={() => cambiar({ portada: k })} title={`Portada ${k}`}><img src={`/condor/pdf/brochure-condor-${k}.jpg`} alt={`Portada ${k}`} loading="lazy" /></button>)}</div>
             <label>Título<input value={d.titulo ?? ""} placeholder={tituloDe({ ...d, titulo: null })} onChange={(x) => cambiar({ titulo: x.target.value || null })} /></label>
             <label>Introducción<textarea rows={2} value={d.intro ?? ""} placeholder={introDe({ ...d, intro: null })} onChange={(x) => cambiar({ intro: x.target.value || null })} /></label>
             <div className="cz-r2"><label>Fecha<input type="date" value={d.fecha} onChange={(x) => x.target.value && cambiar({ fecha: x.target.value })} /></label><label>Válida hasta<input type="date" value={d.valida_hasta} onChange={(x) => cambiar({ valida_hasta: x.target.value })} /></label></div>
-            <label className="cz-check"><input type="checkbox" checked={d.detalle} onChange={(x) => cambiar({ detalle: x.target.checked })} />Mostrar qué incluye cada servicio</label>
+            <label className="cz-check"><input type="checkbox" checked={d.detalle} onChange={(x) => cambiar({ detalle: x.target.checked })} />Mostrar las entregas</label>
+            {d.detalle && d.items.some((i) => i.clave === "one") && <label className="cz-check"><input type="checkbox" checked={conSeccion(d, "servicio")} onChange={() => alternar("servicio")} />Detallar los cuatro servicios de Cóndor One</label>}
+            <label className="cz-check"><input type="checkbox" checked={conSeccion(d, "plan")} onChange={() => alternar("plan")} />Mostrar el plan de trabajo</label>
+            <label>Experiencia<select value={d.experiencia ?? experienciaClave(d)} onChange={(x) => cambiar({ experiencia: x.target.value })}>{EXPERIENCIAS.map(([k, n]) => <option key={k} value={k}>{n}</option>)}</select></label>
           </section>
           {eventos.length > 0 && <section><h2>Historial</h2><ol className="cz-hist">{eventos.map((x) => <li key={x.id}><b>{TIPO[x.tipo] ?? x.tipo}</b>{x.texto && ` · ${x.texto}`}<small>{x.autor} · {new Date(x.creado_en).toLocaleString("es-CL", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</small></li>)}</ol></section>}
         </fieldset>
@@ -194,6 +200,10 @@ export function Editor() {
     {enviar && c.publicado && <Enviar c={c} onCerrar={() => { setEnviar(false); void cargarEventos(); }} onCambio={setC} />}
   </div>;
 }
+
+const experienciaClave = (d: Doc) => { const x = experienciaDe(d); return !x ? "ninguna" : "caso" in x ? x.caso.slug : "paginas"; };
+/** En el mes a mes va el valor como se conversa: neto si el impuesto se suma aparte. */
+const mensualDe = (d: Doc) => { const m = calcular(d).mensual; return d.impuesto.modo === "mas" ? m.neto : m.total; };
 
 /** jsonb devuelve las claves en otro orden: se ordenan para poder comparar. */
 function ordenar(x: unknown): unknown {

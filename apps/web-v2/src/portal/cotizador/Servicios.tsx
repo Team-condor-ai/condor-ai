@@ -50,9 +50,10 @@ export function Servicios() {
         <label>Nombre<input value={s.nombre} onChange={(e) => poner({ nombre: e.target.value })} /></label>
         <label>Qué es<input value={s.titulo} onChange={(e) => poner({ titulo: e.target.value })} /></label>
         <label>Descripción<textarea rows={2} value={s.desc} onChange={(e) => poner({ desc: e.target.value })} /></label>
-        <CampoLista etiqueta="Qué incluye, uno por línea" filas={7} valor={s.puntos} onCambio={(puntos) => poner({ puntos })} />
+        <CampoLista etiqueta="Entregas, una por línea: Entrega | En qué consiste | Cantidad o frecuencia" filas={8} valor={s.puntos} onCambio={(puntos) => poner({ puntos })} />
         <CampoLista etiqueta="No incluye, uno por línea" filas={3} valor={s.no} onCambio={(no) => poner({ no })} />
-        <CampoLista etiqueta="Condiciones que agrega, una por línea" filas={3} valor={s.condiciones} onCambio={(condiciones) => poner({ condiciones })} />
+        <CampoLista etiqueta="Plan, una etapa por línea: Etapa | Cóndor | Tu empresa | Plazo | Semanas (1, 2-5, 6+)" filas={6} valor={s.etapas ?? []} onCambio={(etapas) => poner({ etapas })} />
+        <CampoLista etiqueta="Condiciones que agrega, una por línea: Tema | Texto" filas={3} valor={s.condiciones} onCambio={(condiciones) => poner({ condiciones })} />
       </div>
     </Cajon>}
   </>;

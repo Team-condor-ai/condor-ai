@@ -1,3 +1,4 @@
+import { CONDICIONES } from "../../../scripts/condor/herramientas/docs-datos.mjs";
 import { useEffect, useState } from "react";
 import { sb } from "../lib/supabase";
 import { type Cotizacion, type Doc, calcular, enDias, iso } from "./tipos";
@@ -5,15 +6,15 @@ import type { Lead } from "../staff/leadsTipos";
 
 const PAIS: Record<string, string> = { CL: "CLP", CHILE: "CLP", CO: "COP", COLOMBIA: "COP", PE: "PEN", "PERÚ": "PEN", PERU: "PEN", MX: "MXN", "MÉXICO": "MXN", MEXICO: "MXN", AR: "ARS", ARGENTINA: "ARS" };
 
-/** En Chile el valor publicado siempre incluyó IVA; fuera de Chile se emite factura de exportación. */
-export const impuestoDe = (moneda: string, pct: number): Doc["impuesto"] => ({ modo: moneda === "CLP" || moneda === "UF" ? "incluido" : "no", pct });
+/** En Chile se cotiza neto más IVA (Max, 23-dic-2026); fuera de Chile se emite factura de exportación. */
+export const impuestoDe = (moneda: string, pct: number): Doc["impuesto"] => ({ modo: moneda === "CLP" || moneda === "UF" ? "mas" : "no", pct });
 
 export function docNuevo(responsable: Doc["responsable"], lead?: Partial<Lead>): Doc {
   const moneda = PAIS[(lead?.pais ?? "CL").trim().toUpperCase()] ?? "CLP";
   return {
     empresa: lead?.negocio ?? "", contacto: lead?.nombre ?? "", cargo: "", email: lead?.email ?? "", whatsapp: lead?.whatsapp ?? "",
     moneda, impuesto: impuestoDe(moneda, 19), portada: "one", titulo: null, intro: null, items: [], conjunto: null, descuento: null, meses: [],
-    condiciones: ["Pago mensual por adelantado.", "Sin permanencia mínima. El servicio sigue hasta el fin del periodo pagado."],
+    condiciones: ["Pago | Mensual, por adelantado.", ...CONDICIONES.map(([t, x]) => `${t} | ${x.replace(", salvo que la propuesta indique otra cosa", "")}`)],
     detalle: true, fecha: iso(new Date()), valida_hasta: enDias(15), responsable,
   };
 }
