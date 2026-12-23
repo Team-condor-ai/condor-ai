@@ -231,14 +231,15 @@ function Inversion({ d }: { d: Doc }) {
 /* ── Aceptación ───────────────────────────────────────────────────────── */
 const Firma = ({ t, nombre, cargo, rut }: { t: string; nombre?: string; cargo?: string; rut?: string }) => <View>
   <Text style={{ fontFamily: "CotTitulo", fontSize: 12, lineHeight: 1.25, height: 32 }}>{t}</Text>
-  {([["Firma", ""], ["Nombre", nombre], ["Cargo", cargo], ["RUT", rut], ["Fecha", ""]]).map(([a, b]) => <View key={a} style={{ flexDirection: "row", alignItems: "flex-end", height: a === "Firma" ? 52 : 25, borderBottomWidth: 0.8, borderBottomColor: "#AEBBD9", paddingBottom: 4 }}><Text style={{ width: 48, color: GRIS, fontSize: 8.2 }}>{a}</Text><Text style={{ flex: 1 }}>{b || " "}</Text></View>)}
+  {([["Firma", ""], ["Nombre", nombre], ["Cargo", cargo], ["RUT", rut], ["Fecha", ""]]).map(([a, b]) => <View key={a} style={{ flexDirection: "row", alignItems: "flex-end", height: a === "Firma" ? 82 : 25, borderBottomWidth: 0.8, borderBottomColor: "#AEBBD9", paddingBottom: 4 }}><Text style={{ width: 48, color: GRIS, fontSize: 8.2 }}>{a}</Text><Text style={{ flex: 1 }}>{b || " "}</Text></View>)}
 </View>;
 function Aceptacion({ d, numero, enlace }: { d: Doc; numero: string; enlace?: string }) {
   const t = calcular(d), valor = [t.mensual.total > 0 && `${valorDe(d, t.mensual)} al mes`, t.unico.total > 0 && `${valorDe(d, t.unico)} en un pago único`].filter(Boolean).join(" y ");
   return <Llena>
     <Text style={e.lead}>{d.empresa.trim() || "La empresa"} acepta la cotización {numero}{valor ? ` por ${valor.replaceAll(" + ", "\u00a0+\u00a0")}` : ""}.</Text>
-    <Foto src={foto(d.portada === "arm" ? "one" : "arm")} y="26%" />
-    <View style={{ marginTop: 24 }}><Recuadros n={2} alto={206}>{[<Firma key="a" t={d.empresa.trim() || "Empresa"} nombre={d.contacto.trim()} cargo={d.cargo.trim()} />, <Firma key="b" t="CondorAI Capital Group SpA" nombre={d.responsable.nombre} rut="78.506.854-8" />]}</Recuadros></View>
+    <View style={{ marginTop: 22 }}><Tabla alto={30} cols={[["Lo que se acepta", 1], ["Detalle", 3]]} filas={[[d.items.length > 1 ? "Servicios" : "Servicio", enLista(d.items.map((i) => `${i.nombre || "Servicio"}${i.cantidad > 1 ? ` × ${i.cantidad}` : ""}`))], ...hechosDe(d)]} /></View>
+    <View style={{ flexGrow: 1 }} />
+    <View style={{ marginTop: 20 }}><Recuadros n={2} alto={236}>{[<Firma key="a" t={d.empresa.trim() || "Empresa"} nombre={d.contacto.trim()} cargo={d.cargo.trim()} />, <Firma key="b" t="CondorAI Capital Group SpA" nombre={d.responsable.nombre} rut="78.506.854-8" />]}</Recuadros></View>
     {enlace && <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", backgroundColor: AZUL, color: "#fff", height: 56, paddingHorizontal: 18, marginTop: SEP, borderRadius: R + 4 }}>
       <Text style={{ fontWeight: 600, fontSize: 10.5 }}>También puedes aceptarla en línea</Text>
       <Link src={enlace} style={{ textDecoration: "none" }}><View style={{ backgroundColor: "#fff", width: CUARTO, height: 30, borderRadius: 15, justifyContent: "center" }}><Text style={{ fontWeight: 600, color: AZUL, textAlign: "center" }}>Revisar y aceptar</Text></View></Link>
