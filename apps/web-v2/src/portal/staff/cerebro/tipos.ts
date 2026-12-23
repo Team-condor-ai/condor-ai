@@ -28,16 +28,6 @@ export const CARPETAS: { id: string; texto: string }[] = [
 ];
 export const nombreCarpeta = (id: string) => CARPETAS.find((c) => c.id === id)?.texto ?? id;
 
-/** Lo que nunca debe quedar en una nota. El servidor lo vuelve a revisar: esto solo avisa antes. */
-const SECRETOS: [RegExp, string][] = [
-  [/pit-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i, "un token privado de GoHighLevel"],
-  [/\bsk-[A-Za-z0-9_-]{20,}/, "una clave tipo sk-…"],
-  [/\bsb_secret_[A-Za-z0-9_-]{10,}/, "una clave secreta de Supabase"],
-  [/\beyJ[A-Za-z0-9_-]{15,}\.eyJ[A-Za-z0-9_-]{15,}\.[A-Za-z0-9_-]{10,}/, "un JWT"],
-  [/\bgh[pousr]_[A-Za-z0-9]{30,}/, "un token de GitHub"],
-  [/-----BEGIN [A-Z ]*PRIVATE KEY-----/, "una llave privada"],
-  [/\b(?:contraseña|password|passwd)\s*[:=]\s*["']?(?=[^\s"'<>`]*\d)(?=[^\s"'<>`]*[A-Za-z])[^\s"'<>`/…]{8,}/i, "una contraseña en claro"],
-];
 
 export type Borrador = { ruta: string; descripcion: string; tipo: Tipo; fuente: string; estado: "vigente" | "historial"; etiquetas: string; cuerpo: string };
 
@@ -55,11 +45,17 @@ export function revisar(b: Borrador, esNueva: boolean): string[] {
   if (b.descripcion.trim().length < 15) e.push("La descripción debe decir qué dice y cuándo usarla (mín. 15 letras).");
   if (b.descripcion.includes("\n")) e.push("La descripción es una sola línea.");
   if (b.cuerpo.trim().length < 40) e.push("El contenido está vacío o es muy corto.");
-  if (!b.fuente.trim()) e.push("Di de dónde sale el dato (reunión, prueba, commit, enlace).");
+  if (esNueva && sinFuente(b.fuente)) e.push("Di de dónde sale el dato (reunión, prueba, commit, enlace).");
+  else if (!b.fuente.trim()) e.push("Di de dónde sale el dato (reunión, prueba, commit, enlace).");
+  if (esNueva && CARPETAS_SERVIDOR.includes(carpeta) && !tipoCompatible(carpeta, b.tipo)) e.push(`En esta carpeta el tipo debe ser ${TIPOS_POR_CARPETA[carpeta].join(" o ")}.`);
+  if (new TextEncoder().encode(b.cuerpo).length > MAX_BYTES_NOTA) e.push(`La nota pesa más de ${MAX_BYTES_NOTA / 1000} KB: divídela en varias notas enlazadas.`);
   for (const [re, que] of SECRETOS)
     if (re.test(`${b.cuerpo}\n${b.descripcion}\n${b.fuente}`)) e.push(`Parece contener ${que}. Las claves van en Biblioteca → Passwords, nunca en una nota.`);
+  if (b.estado === "historial" && !/\[\[[^\]]+\]\]/.test(b.cuerpo.slice(0, 700))) e.push("Una nota en historial lleva al inicio «Reemplazada por [[nota vigente]]».");
   return e;
 }
+
+import { CARPETAS as CARPETAS_SERVIDOR, SECRETOS, TIPOS_POR_CARPETA, MAX_BYTES_NOTA, sinFuente, tipoCompatible } from "./reglasCompartidas";
 
 /** Regiones del mapa: una por carpeta del cerebro. Posición (x, y) dentro de dos hemisferios y color propio. */
 export type Region = { corto: string; color: string; x: number; y: number };

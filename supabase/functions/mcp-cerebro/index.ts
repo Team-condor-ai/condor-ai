@@ -25,23 +25,10 @@ const json = (d: unknown, status = 200) =>
   new Response(JSON.stringify(d), { status, headers: { "Content-Type": "application/json", ...cors } });
 
 // Carpetas del vault que viven en la base (08-skills es documentación ajena; _personal nunca sube).
-const CARPETAS = ["00-condor", "01-metodo-y-aprendizajes", "02-errores", "03-reglas-de-trabajo", "04-cerebros",
-  "05-medula", "06-estudio-video", "08-skills", "09-clientes"];
+import { CARPETAS, SECRETOS, SECRETOS_BASE, MAX_BYTES_NOTA, AVISO_BYTES_NOTA, APILA_ACTUALIZACION, sinFuente, tipoCompatible, TIPOS_POR_CARPETA } from "../_shared/reglas-cerebro.ts";
 const TIPOS = ["feedback", "project", "reference", "user"];
 const ESTADOS = ["vigente", "historial"];
 
-// Lo que NUNCA debe quedar en una nota: se bloquea al guardar.
-const SECRETOS: [RegExp, string][] = [
-  [/pit-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i, "token privado de GoHighLevel (pit-…)"],
-  [/\bsk-[A-Za-z0-9_-]{20,}/, "clave tipo sk-…"],
-  [/\bsb_secret_[A-Za-z0-9_-]{10,}/, "clave secreta de Supabase"],
-  [/\beyJ[A-Za-z0-9_-]{15,}\.eyJ[A-Za-z0-9_-]{15,}\.[A-Za-z0-9_-]{10,}/, "JWT (clave o sesión)"],
-  [/\bgh[pousr]_[A-Za-z0-9]{30,}/, "token de GitHub"],
-  [/\bAKIA[0-9A-Z]{16}\b/, "clave de AWS"],
-  [/\bxox[abp]-[A-Za-z0-9-]{10,}/, "token de Slack"],
-  [/-----BEGIN [A-Z ]*PRIVATE KEY-----/, "llave privada"],
-  [/\b(?:contraseña|password|passwd)\s*[:=]\s*["']?(?=[^\s"'<>`]*\d)(?=[^\s"'<>`]*[A-Za-z])[^\s"'<>`/…]{8,}/i, "contraseña escrita en claro"],
-];
 // Datos personales: se avisa (el cliente va tapado como <correo> / <tel>).
 const PERSONALES: [RegExp, string][] = [
   [/[\w.+-]+@(?!condorai\.cl|teamcondorcl\.com)[\w-]+\.[\w.-]+/, "correo (se tapa como <correo>)"],
@@ -58,7 +45,7 @@ type Nota = {
 };
 
 /** Reglas de la guía «Cómo agregar una nota al cerebro». errores = bloquean; avisos = se informan. */
-function validar(n: Nota): { errores: string[]; avisos: string[] } {
+function validar(n: Nota, nueva = false): { errores: string[]; avisos: string[] } {
   const errores: string[] = [], avisos: string[] = [];
   const ruta = String(n.ruta ?? "");
   if (!ruta.endsWith(".md")) errores.push("La ruta debe terminar en .md");
@@ -76,13 +63,23 @@ function validar(n: Nota): { errores: string[]; avisos: string[] } {
   if (!TIPOS.includes(n.tipo)) errores.push(`type debe ser uno de: ${TIPOS.join(", ")}`);
   if (n.estado && !ESTADOS.includes(n.estado)) errores.push("estado debe ser vigente o historial");
   if (n.fecha && !/^\d{4}-\d{2}-\d{2}$/.test(n.fecha)) errores.push("date con formato AAAA-MM-DD");
-  if (!n.fuente || n.fuente.trim() === "" || n.fuente === "no registrada") avisos.push("Sin fuente: di de dónde sale el dato");
+  if (sinFuente(n.fuente)) {
+    if (nueva && !ruta.startsWith("08-skills/")) errores.push("fuente: toda nota nueva dice de dónde sale el dato (reunión con X, prueba propia, commit, enlace)");
+    else avisos.push("Sin fuente: di de dónde sale el dato");
+  }
+  if (nueva && CARPETAS.includes(carpeta) && !tipoCompatible(carpeta, n.tipo))
+    errores.push(`En ${carpeta} el type debe ser ${TIPOS_POR_CARPETA[carpeta].join(" o ")} (recibí «${n.tipo}»). Si es otra cosa, va en otra carpeta`);
   if (!n.cuerpo || n.cuerpo.trim().length < 40) errores.push("El cuerpo está vacío o es demasiado corto");
   const todo = `${n.cuerpo ?? ""}\n${n.descripcion ?? ""}\n${n.fuente ?? ""}`;
-  for (const [re, que] of SECRETOS) if (re.test(todo)) errores.push(`Contiene un secreto: ${que}. Las claves viven en el Portal → Biblioteca, nunca en una nota`);
+  for (const [re, que] of (ruta.startsWith("08-skills/") ? SECRETOS_BASE : SECRETOS)) if (re.test(todo)) errores.push(`Contiene un secreto: ${que}. Las claves viven en el Portal → Biblioteca, nunca en una nota`);
   for (const [re, que] of PERSONALES) if (re.test(todo)) avisos.push(`Parece haber un dato personal: ${que}`);
   if (RUT.test(todo)) avisos.push("Parece haber un RUT: es un dato personal, no va en el cerebro del equipo (tápalo o quítalo)");
   if (PARECE_PERSONAL.test(todo)) avisos.push("Esto parece algo PERSONAL de alguien (familia, salud, sueldo…): no es del equipo. Quítalo de aquí y guárdalo en tu memoria personal");
+  const bytes = new TextEncoder().encode(n.cuerpo ?? "").length;
+  if (bytes > MAX_BYTES_NOTA) errores.push(`La nota pesa ${Math.round(bytes / 1000)} KB (máx. ${MAX_BYTES_NOTA / 1000} KB): divídela en varias notas enlazadas`);
+  else if (bytes > AVISO_BYTES_NOTA) avisos.push(`La nota pesa ${Math.round(bytes / 1000)} KB: tapa a las demás y gasta contexto; conviene dividirla`);
+  if (n.estado === "historial" && !/\[\[[^\]]+\]\]/.test((n.cuerpo ?? "").slice(0, 700))) avisos.push("Nota en historial sin «Reemplazada por [[nota vigente]]» al inicio: sin ese enlace nadie sabe cuál rige hoy");
+  if (((n.cuerpo ?? "").match(new RegExp(APILA_ACTUALIZACION.source, "gi")) ?? []).length >= 2) avisos.push("La nota apila varias «Actualización AAAA-MM-DD»: reemplaza lo que cambió en vez de agregar capas (lo anterior queda en el historial de versiones)");
   const lineas = (n.cuerpo ?? "").split("\n").length;
   if (lineas > 150) avisos.push(`La nota tiene ${lineas} líneas: pasadas 150, conviene dividirla`);
   if (!/\[\[[^\]]+\]\]/.test(n.cuerpo ?? "")) avisos.push("Sin enlaces [[…]]: enlaza al menos una nota relacionada");
@@ -96,6 +93,16 @@ const autoria = (n: Record<string, unknown>) => {
   const base = n.origen === "importada" ? "importada del vault (autor original sin registrar)" : `subida por ${creador || "—"}`;
   return base + (editor && editor !== creador ? `, editada por ${editor}` : "");
 };
+
+/** Solo para notas nuevas: nombre único (los [[enlaces]] se resuelven por nombre) y aviso de notas parecidas (para ampliar en vez de duplicar). */
+async function chequeosDeNota(sb: any, n: Nota, v: { errores: string[]; avisos: string[] }) {
+  const stem = n.ruta.split("/").pop()?.replace(/\.md$/, "") ?? "";
+  const { data: mismas } = await sb.from("cerebro_notas").select("ruta").eq("nombre", stem).neq("ruta", n.ruta).limit(3);
+  if (mismas?.length) v.errores.push(`Ya hay una nota con ese nombre: ${mismas.map((m: { ruta: string }) => m.ruta).join(", ")}. Los enlaces [[…]] se resuelven por nombre: cámbialo, o amplía la que existe`);
+  const { data: parecidas } = await sb.rpc("cerebro_buscar", { consulta: stem.replace(/["']/g, " "), tipo_f: null, prefijo: null, lim: 3 });
+  const ps = ((parecidas ?? []) as { ruta: string; estado: string }[]).filter((p) => p.ruta !== n.ruta && p.estado !== "historial");
+  if (ps.length) v.avisos.push(`Hay notas con un título parecido: ${ps.map((p) => p.ruta).join(" · ")}. Si dicen lo mismo, amplía una en vez de crear otra`);
+}
 
 const q = (s: string) => JSON.stringify(s);
 const conEncabezado = (n: Record<string, unknown>) =>
@@ -210,7 +217,7 @@ async function rutaSkills(sb: any, quien: string, req: Request, nombre?: string)
     bytes += b.length;
     if (TEXTO_EXT.test(ruta)) {
       const texto = new TextDecoder().decode(b);
-      const sec = SECRETOS.find(([re]) => re.test(texto));
+      const sec = SECRETOS_BASE.find(([re]) => re.test(texto));
       if (sec) { errores.push(`${ruta}: contiene un secreto (${sec[1]}). Las claves van en variables de entorno o en el Portal → Biblioteca`); continue; }
       if (/\.md$/i.test(ruta)) notas.push(notaDeSkill(nombre, ruta, texto));
     }
@@ -318,6 +325,7 @@ async function herramienta(sb: any, quien: string, nombre: string, a: any) {
     if (a.agregar) cuerpo = cuerpo.replace(/\s+$/, "") + (crlf ? "\r\n\r\n" : "\n\n") + aj(a.agregar).replace(/^\s+/, "") + (crlf ? "\r\n" : "\n");
     const nueva: Nota = { ruta, nombre: n.nombre, descripcion: a.descripcion ? String(a.descripcion).trim() : n.descripcion, tipo: n.tipo, fecha: n.fecha, fuente: n.fuente, estado: a.estado ?? n.estado, etiquetas: n.etiquetas ?? [], cuerpo };
     const v = validar(nueva);
+    if (a.agregar && APILA_ACTUALIZACION.test(String(a.agregar)) && !v.avisos.some((x) => x.includes("apila"))) v.avisos.push("Agregaste una «Actualización AAAA-MM-DD» al final: mejor reemplaza lo que cambió (reemplazos) para que la nota diga el estado de hoy; lo anterior queda en el historial");
     if (v.errores.length) return txt("No se guardó:\n- " + v.errores.join("\n- "), true);
     const { data: upd, error } = await sb.from("cerebro_notas").update({ cuerpo, descripcion: nueva.descripcion, estado: nueva.estado, fecha: new Date().toISOString().slice(0, 10), actualizado_por: quien }).eq("ruta", ruta).eq("version", a.version_esperada).select("version");
     if (error) return txt("Error al editar: " + error.message, true);
@@ -328,8 +336,9 @@ async function herramienta(sb: any, quien: string, nombre: string, a: any) {
     const stem = String(a.ruta ?? "").split("/").pop()?.replace(/\.md$/, "") ?? "";
     const n: Nota = { ruta: a.ruta, nombre: stem, descripcion: String(a.descripcion ?? "").trim(), tipo: a.tipo, fecha: a.fecha ?? hoy,
       fuente: a.fuente, estado: a.estado ?? "vigente", etiquetas: a.etiquetas ?? [], cuerpo: String(a.cuerpo ?? "").replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n+/, "") };
-    const v = validar(n);
     const { data: ya } = await sb.from("cerebro_notas").select("version,actualizado_por,actualizado_en").eq("ruta", n.ruta).maybeSingle();
+    const v = validar(n, !ya);
+    if (!ya && v.errores.length === 0) await chequeosDeNota(sb, n, v);
     if (n.tipo === "user" && !ya) v.errores.push("type «user» describe a UNA persona (sus gustos, su forma de trabajar): eso va en tu memoria personal, no en el cerebro del equipo. Si es una regla que vale para todos, guárdala como «feedback» escrita como regla de Cóndor, no como gusto de alguien");
     if (v.errores.length) return txt("No se guardó:\n- " + v.errores.join("\n- "), true);
     const fila = { ...n, actualizado_por: quien };
