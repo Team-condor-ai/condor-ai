@@ -18,7 +18,8 @@ import { SITIO, WSP, CORREO } from "./condor/datos.mjs";
 import { EMPRESA, ACTUALIZADO } from "./condor/one.mjs";
 import { redireccion } from "./condor/plantilla.mjs";
 import { inicio, equipo, contacto, agendar } from "./condor/inicio.mjs";
-import { one, indice, solucion, RUTAS_SOLUCIONES } from "./condor/soluciones.mjs";
+import { indice, solucion, RUTAS_SOLUCIONES } from "./condor/soluciones.mjs";
+import { landingOne } from "./condor/landing-one.mjs";
 import { LINEAS, ruta } from "./condor/barra.mjs";
 import { ARTICULOS, CASOS, recursos, fichas, casos, caso, articulos, articulo, rss } from "./condor/recursos.mjs";
 import { cancelacion, privacidad, terminos } from "./condor/legal.mjs";
@@ -33,7 +34,7 @@ const escribir = (ruta, contenido) => {
 /* ── Páginas vigentes ── */
 const paginas = [
   ["rediseno/inicio.html", inicio()],
-  ["soluciones/one/index.html", one()],
+  ["soluciones/one/index.html", landingOne()],
   ["soluciones/index.html", indice()],
   ...LINEAS.map((s) => [`soluciones/${s.clave}/index.html`, solucion(s.clave)]),
   ["equipo/index.html", equipo()],
