@@ -42,8 +42,9 @@ const POR_LINEA: Record<string, string> = { one: "neisstech", sites: "paginas", 
 export function experienciaDe(d: Doc): { caso: Caso } | { paginas: { img: string; t: string; d: string; web: string }[] } | null {
   const k = d.experiencia ?? POR_LINEA[d.portada] ?? "ninguna", suya = d.empresa.trim().toLowerCase();
   if (k === "paginas") return { paginas: (DOC.sites.dentro ?? []).filter((x) => x.t.toLowerCase() !== suya).map((x) => ({ img: x.img!, t: x.t, d: x.d, web: x.web ?? "" })) };
-  const caso = CASOS.find((c) => c.slug === k);
-  return caso && caso.cliente.toLowerCase() !== suya ? { caso } : null;
+  // Al cliente no se le muestra su propio caso: en ese lugar va el siguiente.
+  const caso = k === "ninguna" ? undefined : [CASOS.find((c) => c.slug === k), ...CASOS].find((c) => c && c.cliente.toLowerCase() !== suya);
+  return caso ? { caso } : null;
 }
 
 /* ── Valor ────────────────────────────────────────────────────────────── */
