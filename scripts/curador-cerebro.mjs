@@ -105,6 +105,7 @@ REGLAS DE ORO
 - Máximo ${MAX_PROPUESTAS} propuestas, las más valiosas primero. Si esta semana no hay nada que valga la pena, devuelve la lista vacía: es una respuesta correcta.
 - «no_incluir»: lo que viste y decidiste NO incluir, con el motivo en una frase (máximo 8): así el equipo ve el criterio.
 - «revisar»: notas existentes cuyo contenido parece haber quedado viejo o contradicho por lo que cambió esta semana (máximo 5), con la evidencia.
+  Incluye también notas que se contradicen entre sí o que una nota más nueva ya reemplaza (el motivo debe decir cuál es la vigente y que habría que marcar la otra como historial). Las notas con estado historial ya están archivadas: no las propongas.
 - No repitas lo que ya se propuso antes (te doy la lista). Respeta los descartes: si algo se descartó por un motivo, no lo vuelvas a proponer igual.
 Responde SOLO llamando a la herramienta «entregar».`;
 

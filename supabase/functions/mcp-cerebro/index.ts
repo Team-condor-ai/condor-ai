@@ -113,6 +113,8 @@ const INSTRUCCIONES = `Cerebro de Cóndor: la memoria compartida del equipo (reg
 - Para guardar: sigue «Cómo agregar una nota al cerebro» (00-condor). Una idea por nota; si ya existe, léela y amplíala (pasa version_esperada), no dupliques.
 - Nunca guardes claves, tokens ni datos personales de clientes (van en el Portal → Biblioteca). Si falta un dato, no lo inventes: pregunta o márcalo «no verificado».
 - Para cambiar una nota que ya existe usa cerebro_editar (reemplazos o agregar texto) en vez de reescribirla entera; antes de cambiar o reorganizar una nota, mira cerebro_backlinks para saber qué otras notas la usan.
+- MANTÉN LA NOTA VIGENTE, no una bitácora: al actualizar, REEMPLAZA lo que cambió (reemplazos) en vez de agregar capas con fecha debajo; lo viejo ya queda en el historial de versiones (cerebro_historial). Cada edición deja la fecha de la nota en hoy.
+- Si una nota quedó superada por otra, márcala con estado="historial" en cerebro_editar y pon al inicio «Reemplazada por [[nota vigente]]». La búsqueda manda las notas históricas al final.
 - Si cerebro_guardar o cerebro_editar responden conflicto, otra persona editó antes: vuelve a leer la nota y reaplica tu cambio.`;
 
 const HERRAMIENTAS = [
@@ -134,6 +136,7 @@ const HERRAMIENTAS = [
       ruta: { type: "string" }, version_esperada: { type: "integer" },
       reemplazos: { type: "array", description: "Se aplican en orden", items: { type: "object", properties: { buscar: { type: "string" }, por: { type: "string", description: "Texto nuevo (vacío = borrar el fragmento)" }, todas: { type: "boolean" } }, required: ["buscar", "por"] } },
       agregar: { type: "string", description: "Texto que se añade al final de la nota" }, agregar_al_inicio: { type: "string", description: "Texto que se añade al inicio del cuerpo" },
+      estado: { type: "string", enum: ESTADOS, description: "Cambia el estado de la nota: historial = superada por otra (la búsqueda la manda al final); vigente = rige hoy" },
       descripcion: { type: "string", description: "Opcional: nueva descripción" } },
       required: ["ruta", "version_esperada"] } },
   { name: "cerebro_backlinks", description: "Qué notas enlazan a esta (entrantes) y a cuáles enlaza ella (salientes), según los [[enlaces]]. Sirve para saber qué se afecta antes de cambiar una nota y para encontrar notas relacionadas.",
@@ -296,7 +299,7 @@ async function herramienta(sb: any, quien: string, nombre: string, a: any) {
     const ruta = String(a.ruta ?? "");
     if (a.version_esperada == null) return txt("Falta version_esperada (la versión que devolvió cerebro_leer).", true);
     const reemplazos: { buscar: string; por: string; todas?: boolean }[] = a.reemplazos ?? [];
-    if (!reemplazos.length && !a.agregar && !a.agregar_al_inicio && !a.descripcion) return txt("No pediste ningún cambio: pasa reemplazos, agregar, agregar_al_inicio o descripcion.", true);
+    if (!reemplazos.length && !a.agregar && !a.agregar_al_inicio && !a.descripcion && !a.estado) return txt("No pediste ningún cambio: pasa reemplazos, agregar, agregar_al_inicio, descripcion o estado.", true);
     const { data: n } = await sb.from("cerebro_notas").select("*").eq("ruta", ruta).maybeSingle();
     if (!n) return txt(`La nota ${ruta} no existe. Para crearla usa cerebro_guardar.`, true);
     if (n.version !== a.version_esperada) return txt(`CONFLICTO: ${n.actualizado_por ?? "otra persona"} editó esta nota (ahora versión ${n.version}, tú tenías la ${a.version_esperada}). Vuelve a leerla y reaplica tu cambio sobre esa versión.`, true);
@@ -313,13 +316,13 @@ async function herramienta(sb: any, quien: string, nombre: string, a: any) {
     }
     if (a.agregar_al_inicio) cuerpo = aj(a.agregar_al_inicio).replace(/\s+$/, "") + (crlf ? "\r\n\r\n" : "\n\n") + cuerpo;
     if (a.agregar) cuerpo = cuerpo.replace(/\s+$/, "") + (crlf ? "\r\n\r\n" : "\n\n") + aj(a.agregar).replace(/^\s+/, "") + (crlf ? "\r\n" : "\n");
-    const nueva: Nota = { ruta, nombre: n.nombre, descripcion: a.descripcion ? String(a.descripcion).trim() : n.descripcion, tipo: n.tipo, fecha: n.fecha, fuente: n.fuente, estado: n.estado, etiquetas: n.etiquetas ?? [], cuerpo };
+    const nueva: Nota = { ruta, nombre: n.nombre, descripcion: a.descripcion ? String(a.descripcion).trim() : n.descripcion, tipo: n.tipo, fecha: n.fecha, fuente: n.fuente, estado: a.estado ?? n.estado, etiquetas: n.etiquetas ?? [], cuerpo };
     const v = validar(nueva);
     if (v.errores.length) return txt("No se guardó:\n- " + v.errores.join("\n- "), true);
-    const { data: upd, error } = await sb.from("cerebro_notas").update({ cuerpo, descripcion: nueva.descripcion, actualizado_por: quien }).eq("ruta", ruta).eq("version", a.version_esperada).select("version");
+    const { data: upd, error } = await sb.from("cerebro_notas").update({ cuerpo, descripcion: nueva.descripcion, estado: nueva.estado, fecha: new Date().toISOString().slice(0, 10), actualizado_por: quien }).eq("ruta", ruta).eq("version", a.version_esperada).select("version");
     if (error) return txt("Error al editar: " + error.message, true);
     if (!upd?.length) return txt("CONFLICTO: alguien guardó justo antes. Vuelve a leer la nota y reaplica el cambio.", true);
-    return txt(`Nota editada: ${ruta} (versión ${upd[0].version}). Cambios: ${reemplazos.length} reemplazo(s)${a.agregar ? ", texto agregado al final" : ""}${a.agregar_al_inicio ? ", texto agregado al inicio" : ""}${a.descripcion ? ", descripción nueva" : ""}.` + (v.avisos.length ? "\nAvisos:\n- " + v.avisos.join("\n- ") : ""));
+    return txt(`Nota editada: ${ruta} (versión ${upd[0].version}). Cambios: ${reemplazos.length} reemplazo(s)${a.agregar ? ", texto agregado al final" : ""}${a.agregar_al_inicio ? ", texto agregado al inicio" : ""}${a.descripcion ? ", descripción nueva" : ""}${a.estado ? `, estado ${a.estado}` : ""}.` + (v.avisos.length ? "\nAvisos:\n- " + v.avisos.join("\n- ") : ""));
   }
   if (nombre === "cerebro_guardar") {
     const stem = String(a.ruta ?? "").split("/").pop()?.replace(/\.md$/, "") ?? "";
