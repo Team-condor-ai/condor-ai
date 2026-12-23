@@ -3,6 +3,7 @@
  *
  *   node instalar.mjs antes   <ref-de-pruebas>    migraciones a–e y g, y las funciones. Compatible con la web publicada.
  *   node instalar.mjs despues <ref-de-pruebas>    migraciones f y h. SOLO con la web nueva ya publicada.
+ *   Con `solo-produccion` en vez del ref se salta el proyecto de pruebas: solo si estos mismos archivos ya se probaron ahí.
  *
  * Antes de tocar producción guarda las definiciones actuales (políticas, funciones y permisos; no datos) y pide
  * escribir PRODUCCION. Cada migración es una transacción: si falla, se deshace completa y el proceso se detiene.
@@ -14,8 +15,9 @@ import { PRODUCCION, conectar, pedirToken, preguntar, salir } from "./comun.mjs"
 
 const RAIZ = fileURLToPath(new URL("..", import.meta.url));
 const [fase, pruebas] = process.argv.slice(2);
+const directo = pruebas === "solo-produccion";
 const FASES = { antes: "abcdeg", despues: "fh" };
-if (!FASES[fase] || !/^[a-z]{20}$/.test(pruebas ?? "") || pruebas === PRODUCCION) salir("Uso: node instalar.mjs antes|despues <ref-de-pruebas>");
+if (!FASES[fase] || (!directo && !/^[a-z]{20}$/.test(pruebas ?? "")) || pruebas === PRODUCCION) salir("Uso: node instalar.mjs antes|despues <ref-de-pruebas>|solo-produccion");
 const MIGRACIONES = fs.readdirSync(path.join(RAIZ, "migrations")).filter((f) => new RegExp(`^20261225[${FASES[fase]}]_`).test(f)).sort();
 const FUNCIONES = fase === "antes" ? ["cambiar-clave", "crear-acceso", "crear-pago", "verificar-pago", "gestionar-suscripcion", "crear-plan-suscripcion", "revelar-credencial", "cerebro-token", "enviar-correos"] : [];
 if (MIGRACIONES.length !== FASES[fase].length) salir("Faltan migraciones en esta copia del repositorio.");
@@ -35,7 +37,7 @@ const FOTO = `select jsonb_build_object(
 
 async function instalar(ref, token) {
   const { api, sql } = conectar(ref, token);
-  const { name } = await api("GET", ""); const real = ref === PRODUCCION;
+  const { name } = await api("GET", "").catch((e) => salir(`Este token no puede abrir el proyecto ${ref === PRODUCCION ? "de PRODUCCIÓN" : "de PRUEBAS"}. No se cambió nada ahí.\n  ${e.message}`)); const real = ref === PRODUCCION;
   if (!real && !/prueba/i.test(name)) salir(`«${name}» no parece un proyecto de pruebas.`);
   console.log(`\n── ${real ? "PRODUCCIÓN" : "Pruebas"}: ${name}`);
   const actuales = await api("GET", "/functions");
@@ -54,6 +56,10 @@ async function instalar(ref, token) {
     const carpeta = path.join(RAIZ, "..", "..", "respaldo-produccion"); fs.mkdirSync(carpeta, { recursive: true });
     const f = path.join(carpeta, `${fase}-${new Date().toISOString().replace(/[:.]/g, "-")}.json`);
     fs.writeFileSync(f, JSON.stringify({ definiciones: (await sql(FOTO))[0].foto, funciones: actuales }, null, 1));
+    for (const slug of FUNCIONES.filter((s) => actuales.some((x) => x.slug === s))) {
+      const r = await fetch(`https://api.supabase.com/v1/projects/${ref}/functions/${slug}/body`, { headers: { Authorization: `Bearer ${token}` } });
+      if (r.ok) fs.writeFileSync(path.join(carpeta, `${slug}.${path.basename(f, ".json")}.eszip`), Buffer.from(await r.arrayBuffer())); else console.log(`  (no se pudo copiar la versión actual de ${slug}: ${r.status})`);
+    }
     console.log(`Definiciones actuales guardadas en ${path.resolve(f)}`);
     if (await preguntar(`Se aplicarán ${MIGRACIONES.length} migraciones y ${FUNCIONES.length} funciones. Escribe PRODUCCION para seguir: `) !== "PRODUCCION") salir("Cancelado: producción no se tocó.");
   }
@@ -73,5 +79,5 @@ async function instalar(ref, token) {
 }
 
 const token = await pedirToken();
-try { await instalar(pruebas, token); await instalar(PRODUCCION, token); console.log(`\n✔ Fase «${fase}» lista en pruebas y en producción.`); }
+try { if (!directo) await instalar(pruebas, token); await instalar(PRODUCCION, token); console.log(`\n✔ Fase «${fase}» lista en ${directo ? "" : "pruebas y en "}producción.`); }
 catch (e) { salir(`${e.message}\n  Se detuvo ahí. Lo anterior a este error sí quedó aplicado; se puede repetir sin daño.`); }
