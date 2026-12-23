@@ -21,7 +21,7 @@ const FALLAN_SIEMPRE = new Set([
   "20260824_barbara_prompts_y_credenciales.sql", "20260825_barbara_crear_canal.sql", "20261024j_quitar_clientes_menos_demo.sql",
 ]);
 
-const leer = (f) => fs.readFileSync(DIR + f, "utf8")
+export const leer = (f) => fs.readFileSync(DIR + f, "utf8")
   .replace(/^\s*(begin|commit);\s*$/gim, "")
   .replace(/create extension if not exists (pg_cron|pg_net)[^;]*;/gi, "");
 
@@ -30,6 +30,9 @@ export async function aplicar(db, archivo) {
   try { await db.exec(leer(archivo)); await db.exec("commit"); }
   catch (e) { await db.exec("rollback"); throw new Error(`${archivo}: ${e.message}`); }
 }
+
+/** Orden en que corrieron las migraciones anteriores: lo reutiliza `supabase-real.mjs`. */
+export const orden = [];
 
 export async function baseComoProduccion() {
   const db = await PGlite.create({ extensions: { vector, pgcrypto, pg_trgm, unaccent } });
@@ -42,7 +45,7 @@ export async function baseComoProduccion() {
   const error = {};
   for (let vuelta = 0; vuelta < 4 && pendientes.length; vuelta++) {
     const quedan = [];
-    for (const f of pendientes) { try { await aplicar(db, f); } catch (e) { quedan.push(f); error[f] = e.message; } }
+    for (const f of pendientes) { try { await aplicar(db, f); orden.push(f); } catch (e) { quedan.push(f); error[f] = e.message; } }
     if (quedan.length === pendientes.length) break;
     pendientes = quedan;
   }

@@ -3,8 +3,8 @@
  *
  * Corren de verdad: las migraciones (Postgres local) y las Edge Functions `cambiar-clave` y `crear-acceso`.
  * Supabase Auth es una imitación que sigue su código público (github.com/supabase/auth, api/user.go, admin.go y mfa.go):
- * mismas reglas de aal2, mismo orden de escrituras y una sola transacción por llamada. Lo que solo se puede comprobar
- * con un Supabase real está anotado en docs/DASHBOARD_CLIENTES.md.
+ * mismas reglas de aal2, mismo orden de escrituras y una sola transacción por llamada. Los mismos casos contra Auth real:
+ * supabase-real.mjs.
  */
 import { test, describe, before, beforeEach } from "node:test";
 import assert from "node:assert/strict";

@@ -77,12 +77,15 @@ delete from auth.mfa_factors where user_id = (select id from auth.users where em
 
 **Desactivar el bloqueo:** `drop trigger exigir_permiso_clave on auth.users; drop trigger cuidar_factores_2fa on auth.mfa_factors;` Volver a aplicar `20261225h` lo repone.
 
-**Por comprobar en un Supabase de pruebas.** Las pruebas locales imitan Auth siguiendo su código público. Falta ver con Auth real: que los triggers corran con su usuario interno, que una verificación actualice `auth.mfa_amr_claims`, y que al reingresar acepte el mismo código (si no, el portal pide uno nuevo). Si Supabase activa el cifrado de claves en `auth.users`, el primer ingreso de cada persona reescribe su clave y el trigger lo rechazaría: revisar antes.
+**Comprobado con Supabase real (22-dic-2026).** `supabase/pruebas/supabase-real.mjs` carga las migraciones y las dos funciones en un proyecto de pruebas y recorre 12 casos contra Auth: sin 2FA, sesión abierta sin confirmar, código válido, recuperación, reinicio de 2FA y exceso de intentos. Pasaron todos. Se niega a correr contra producción.
+
+**A futuro.** Si Supabase activa el cifrado de claves en `auth.users`, el primer ingreso de cada persona reescribe su clave y el trigger lo rechazaría: revisar antes.
 
 ## Pruebas
 
 ```
 cd supabase/pruebas && npm ci && npm test     # migraciones reales en una base local, con datos inventados
+cd supabase/pruebas && node supabase-real.mjs <ref>   # Auth real, solo en un proyecto de pruebas; pide el token sin mostrarlo
 cd apps/web-v2 && VITE_PORTAL_DEMO=1 npm run dev   # la interfaz con datos inventados
 ```
 
