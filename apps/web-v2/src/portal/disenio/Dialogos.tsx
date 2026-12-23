@@ -27,7 +27,14 @@ function useVentana(onCerrar: () => void, caja: React.RefObject<HTMLElement | nu
   useEffect(() => { cerrar.current = onCerrar; });
   const [previo] = useState(() => document.activeElement as HTMLElement | null); // antes de que un autoFocus lo cambie
   useEffect(() => {
-    const tecla = (e: KeyboardEvent) => { if (e.key === "Escape") { e.stopPropagation(); cerrar.current(); } };
+    const tecla = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      if (document.querySelector(".eq-visor")) return; // el visor de fotos va encima y se cierra primero
+      // Con una ventana sobre otra, Esc cierra solo la de arriba.
+      const velos = document.querySelectorAll("#portal-capas .dlg-velo");
+      if (velos.length && !velos[velos.length - 1].contains(caja.current)) return;
+      e.stopPropagation(); cerrar.current();
+    };
     window.addEventListener("keydown", tecla);
     const html = document.documentElement; const antes = html.style.overflow; html.style.overflow = "hidden";
     const t = window.setTimeout(() => {

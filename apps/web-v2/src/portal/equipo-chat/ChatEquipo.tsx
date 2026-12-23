@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { Ico } from "../disenio/iconos";
 import { useSesion } from "../auth/sesion";
+import { Modal } from "../disenio/Dialogos";
 import { useEquipo, type Persona } from "../staff/personas";
 import { CabeceraCanal, type Vista } from "./CabeceraCanal";
 import { CrearCanal, EliminarCanal, RenombrarCanal } from "./CanalDialogos";
@@ -69,6 +70,11 @@ export default function ChatEquipo() {
   const pedida = params.get("vista");
   let vista: Vista = actual && tieneDocumento(actual) && (pedida === "documento" || pedida === "dividido") ? pedida : "chat";
   if (angosta && vista === "dividido") vista = "documento";
+  // Tareas y privados: no hay selector de vista. El documento se abre en una ventana sobre el chat (`vista=dividido`)
+  // y solo ocupa la página cuando el chat está desprendido.
+  const conVentana = !!actual && tieneDocumento(actual) && actual.visibilidad === "privado";
+  const info = conVentana && (pedida === "dividido" || (angosta && pedida === "documento"));
+  if (info) vista = "chat";
 
   const abrir = useCallback((id: string | null, v: Vista = "chat") => {
     setParams((antes) => {
@@ -150,9 +156,12 @@ export default function ChatEquipo() {
     </li>
   );
 
+  const cerrarInfo = useCallback(() => abrir(actual?.id ?? null), [abrir, actual?.id]);
+
   /** Saltar a un mensaje desde el documento: si el chat no está a la vista, se abre al lado (o encima, en celular). */
   function irAMensaje(id: string) {
-    if (vista === "documento") { abrir(actual!.id, angosta ? "chat" : "dividido"); }
+    if (info) cerrarInfo();
+    else if (vista === "documento") { abrir(actual!.id, angosta ? "chat" : "dividido"); }
     setIrA(id);
   }
 
@@ -162,6 +171,7 @@ export default function ChatEquipo() {
   const conDocumento = vista !== "chat";
   const cabecera = actual && (
     <CabeceraCanal canal={actual} titulo={titulo(actual)} subtitulo={subtitulo(actual)} avatar={avatar} vista={vista} onVista={(v) => abrir(actual.id, v)}
+      onInfo={conVentana && vista === "chat" ? () => abrir(actual.id, "dividido") : undefined}
       onDesprender={() => { ponerFlotante(actual.id); if (tieneDocumento(actual)) abrir(actual.id, "documento"); }}
       onRenombrar={() => setDialogo("renombrar")} onArchivar={(si) => void archivar(actual, si)} onEliminar={() => setDialogo("eliminar")}
       volver={<button type="button" className={`btn chico${conDocumento ? "" : " solo-movil"}`} onClick={() => abrir(conDocumento && !angosta ? actual.id : null)}>← Canales</button>} />
@@ -230,6 +240,11 @@ export default function ChatEquipo() {
         )}
       </div>
 
+      {info && actual && yo && (
+        <Modal tamano="lg" className="eq-info" titulo={titulo(actual)} subtitulo={subtitulo(actual)} onCerrar={cerrarInfo}>
+          <Documento key={`info-${actual.id}`} canal={actual} yo={yo} equipo={equipo} cabecera={null} onIrAMensaje={irAMensaje} />
+        </Modal>
+      )}
       {dialogo === "crear" && yo && <CrearCanal equipo={equipo} yo={yo} onCerrar={cerrarDialogo} onCreado={async (id) => { setDialogo(null); await recargar(); abrir(id); }} />}
       {dialogo === "renombrar" && actual && <RenombrarCanal canal={actual} onCerrar={cerrarDialogo} onListo={() => { setDialogo(null); void recargar(); }} />}
       {dialogo === "eliminar" && actual && <EliminarCanal canal={actual} onCerrar={cerrarDialogo} onListo={(que) => {
