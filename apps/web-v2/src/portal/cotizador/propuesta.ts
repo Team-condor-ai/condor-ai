@@ -65,13 +65,12 @@ export const DENTRO_DE_ONE = ["sites", "content", "ads", "track"] as const;
 export const NOMBRE_ONE: Record<string, string> = { sites: "Cóndor Sites", content: "Cóndor Content", ads: "Cóndor Ads", track: "Cóndor Track" };
 
 /* ── Experiencia ──────────────────────────────────────────────────────── */
-export const EXPERIENCIAS: [string, string][] = [["paginas", "Páginas web que hemos hecho"], ...CASOS.map((c): [string, string] => [c.slug, `Caso ${c.cliente}`]), ["ninguna", "No mostrar"]];
-const POR_LINEA: Record<string, string> = { one: "neisstech", sites: "paginas", content: "neisstech", ads: "neisstech", track: "delta-force", arm: "neisstech", software: "howden" };
-export function experienciaDe(d: Doc): { caso: Caso } | { paginas: { img: string; t: string; d: string; web: string }[] } | null {
+export const EXPERIENCIAS: [string, string][] = [...CASOS.map((c): [string, string] => [c.slug, `Caso ${c.cliente}`]), ["ninguna", "No mostrar"]];
+const POR_LINEA: Record<string, string> = { one: "neisstech", sites: "ninguna", content: "neisstech", ads: "neisstech", track: "delta-force", arm: "neisstech", software: "howden" };
+export function experienciaDe(d: Doc): { caso: Caso } | null {
   const k = d.experiencia ?? POR_LINEA[d.portada] ?? "ninguna", suya = d.empresa.trim().toLowerCase();
-  if (k === "paginas") return { paginas: (DOC.sites.dentro ?? []).filter((x) => x.t.toLowerCase() !== suya).map((x) => ({ img: x.img!, t: x.t, d: x.d, web: x.web ?? "" })) };
   // Al cliente no se le muestra su propio caso: en ese lugar va el siguiente.
-  const caso = k === "ninguna" ? undefined : [CASOS.find((c) => c.slug === k), ...CASOS].find((c) => c && c.cliente.toLowerCase() !== suya);
+  const caso = k === "ninguna" || k === "paginas" ? undefined : [CASOS.find((c) => c.slug === k), ...CASOS].find((c) => c && c.cliente.toLowerCase() !== suya);
   return caso ? { caso } : null;
 }
 

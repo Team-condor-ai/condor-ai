@@ -201,7 +201,7 @@ export function Editor() {
   </div>;
 }
 
-const experienciaClave = (d: Doc) => { const x = experienciaDe(d); return !x ? "ninguna" : "caso" in x ? x.caso.slug : "paginas"; };
+const experienciaClave = (d: Doc) => { const x = experienciaDe(d); return x ? x.caso.slug : "ninguna"; };
 /** En el mes a mes va el valor como se conversa: neto si el impuesto se suma aparte. */
 const mensualDe = (d: Doc) => { const m = calcular(d).mensual; return d.impuesto.modo === "mas" ? m.neto : m.total; };
 

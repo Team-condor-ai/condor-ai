@@ -62,7 +62,6 @@ function Plan({ i, solo }: { i: Item; solo: boolean }) {
 function Experiencia({ d }: { d: Doc }) {
   const x = experienciaDe(d);
   if (!x) return null;
-  if ("paginas" in x) return <section><h2>Páginas que hemos hecho</h2><div className="cot-webs">{x.paginas.map((w) => <figure key={w.t}><img src={w.img} alt={`Sitio de ${w.t}`} loading="lazy" width={1440} height={900} /><figcaption><h3>{w.t}</h3><p>{w.d}</p></figcaption></figure>)}</div></section>;
   const k = x.caso;
   return <section><h2>{k.corto}</h2><p className="cot-intro">{k.cliente}. {k.rubro.replace(" · ", ", ")}</p><img className="cot-caso" src={k.foto} alt="" loading="lazy" />
     <div className="cot-cifras">{k.metricas.map(([n, t]) => <p key={t}><strong>{n}</strong>{t}</p>)}</div><p className="cot-resumen">{k.resumen}</p>
@@ -101,12 +100,12 @@ export function HojaCliente({ v, token, alResponder }: { v: Vista; token?: strin
       <header className="cot-portada">
         <img className="cot-foto" src={foto(d.portada)} alt="" />
         <div className="cot-franja2" /><div className="cot-franja" />
-        <div className="cot-env cot-cab"><img src="/condor/marca/condor-logo-horizontal-blanco.svg" alt="Cóndor" width={132} height={23} /><span>Propuesta comercial</span></div>
+        <div className="cot-env cot-cab"><img src="/condor/marca/condor-logo-horizontal-blanco.svg" alt="Cóndor" width={132} height={23} /><span>Propuesta comercial</span><span>{d.empresa}</span><span>{v.numero}</span></div>
         <div className="cot-env cot-tit">
           <div className="cot-iconos">{d.items.map((i) => <img key={i.id} src={icono(i.clave)} alt="" width={48} height={48} />)}</div>
           <h1>{d.empresa}</h1>
           <p>{d.items.map((i) => i.nombre).join(", ")}</p>
-          <div className="cot-meta"><span>{v.numero}</span><span>{fechaLarga(d.fecha)}</span><span>Válida hasta el {fechaLarga(d.valida_hasta)}</span></div>
+          <dl className="cot-meta">{[["Preparada para", d.contacto.trim() || d.empresa], ["Fecha", fechaLarga(d.fecha)], ["Válida hasta", fechaLarga(d.valida_hasta)], ["Responsable", d.responsable.nombre || "Cóndor"]].map(([a, b]) => <div key={a}><dt>{a}</dt><dd>{b}</dd></div>)}</dl>
         </div>
       </header>
 
@@ -115,7 +114,7 @@ export function HojaCliente({ v, token, alResponder }: { v: Vista; token?: strin
         {!aceptada && v.vencida && <p className="cot-nota"><b>Esta cotización venció el {fechaLarga(d.valida_hasta)}.</b> Escríbenos y la actualizamos.</p>}
         {!aceptada && gracias && <p className="cot-nota ok" role="status"><b>Recibimos tus comentarios.</b> Te enviaremos una versión actualizada.</p>}
 
-        <section><h2 className="g">{tituloDe(d)}</h2>{introDe(d) && <p className="cot-intro">{introDe(d)}</p>}
+        <section className="cot-abre"><h2 className="g">{tituloDe(d)}</h2>{introDe(d) && <p className="cot-intro">{introDe(d)}</p>}
           <dl className="cot-hechos">{hechosDe(d).map(([a, b]) => <div key={a}><dt>{a}</dt><dd>{b}</dd></div>)}</dl>
           {solo && ficha ? <div className="cot-lead"><p>{ficha.lead}</p>{ficha.parr.map((p) => <small key={p}>{p}</small>)}</div>
             : <ul className="cot-items">{d.items.map((i) => <li key={i.id}><img src={icono(i.clave)} alt="" width={44} height={44} /><div><h3>{i.nombre}{i.cantidad > 1 ? ` × ${i.cantidad}` : ""}</h3><p>{i.desc || i.titulo}</p></div></li>)}</ul>}
