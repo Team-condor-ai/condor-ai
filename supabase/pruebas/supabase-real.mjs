@@ -11,10 +11,9 @@ import fs from "node:fs";
 import crypto from "node:crypto";
 import { fileURLToPath } from "node:url";
 import { PASOS, baseComoProduccion, leer, orden } from "./base.mjs";
+import { PRODUCCION, conectar, pedirToken, salir } from "../instalar/comun.mjs";
 
-const PRODUCCION = "rqpmtczyzjlpecurlekb";
 const ref = process.argv[2], ensayo = ref === "--ensayo";
-const salir = (m) => { console.error("\n✖ " + m); process.exit(1); };
 if (!ensayo && !/^[a-z]{20}$/.test(ref ?? "")) salir("Falta el ref del proyecto de pruebas.");
 if (ref === PRODUCCION) salir("Ese es el proyecto de producción.");
 const espera = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -68,29 +67,7 @@ if (ensayo) {
 }
 
 /* ── Conexión ─────────────────────────────────────────────────────────────────────────────────── */
-function pedirToken() {
-  if (!process.stdin.isTTY) salir("Córrelo en una terminal: el token se escribe ahí.");
-  return new Promise((ok) => {
-    process.stdout.write("Pega tu token sbp_ (no se muestra) y presiona Enter: ");
-    let t = ""; process.stdin.setRawMode(true); process.stdin.resume(); process.stdin.setEncoding("utf8");
-    const oir = (d) => { for (const c of d.replace(/\x1b\[20[01]~/g, "")) {
-      if (c === "\u0003") process.exit(1);
-      if (c === "\r" || c === "\n") { process.stdin.setRawMode(false); process.stdin.pause(); process.stdin.off("data", oir); console.log(""); return ok(t.trim()); }
-      t = c === "\u007f" || c === "\b" ? t.slice(0, -1) : t + c;
-    } };
-    process.stdin.on("data", oir);
-  });
-}
-const TOKEN = await pedirToken();
-if (!TOKEN.startsWith("sbp_")) salir("El token personal empieza con sbp_.");
-async function gestion(metodo, ruta, cuerpo) {
-  const forma = cuerpo instanceof FormData;
-  const r = await fetch(`https://api.supabase.com/v1/projects/${ref}${ruta}`, { method: metodo, headers: { Authorization: `Bearer ${TOKEN}`, ...(cuerpo && !forma ? { "Content-Type": "application/json" } : {}) }, body: forma ? cuerpo : cuerpo && JSON.stringify(cuerpo) });
-  const t = await r.text(); let j; try { j = JSON.parse(t); } catch { j = t; }
-  if (!r.ok) throw new Error(`${metodo} ${ruta.split("?")[0]} → ${r.status} ${String(j?.message ?? t).slice(0, 300)}`);
-  return j;
-}
-const sql = (query) => gestion("POST", "/database/query", { query });
+const { api: gestion, sql } = conectar(ref, await pedirToken());
 const proyecto = await gestion("GET", "");
 if (!/prueba/i.test(proyecto.name)) salir(`«${proyecto.name}» no parece un proyecto de pruebas.`);
 console.log(`Proyecto: ${proyecto.name}`);

@@ -35,7 +35,9 @@ Antes:
    ```
 4. Confirmar que las tareas externas usan `service_role` y no la clave pública.
 
-Orden (cada archivo se puede repetir sin daño):
+`supabase/instalar/instalar.mjs` hace los pasos 1–7 (`antes`) y 9–10 (`despues`): primero en el proyecto de pruebas y después en producción. Guarda las definiciones actuales fuera del repositorio, pide confirmación escrita, se detiene al primer error y no corre `despues` si la web nueva no está publicada. No respalda datos.
+
+Orden (cada archivo se puede repetir sin daño, respetando el orden: repetir `c` obliga a repetir `f`):
 
 | Paso | Qué | Efecto en el portal ya publicado |
 |---|---|---|
@@ -51,6 +53,10 @@ Orden (cada archivo se puede repetir sin daño):
 | 10 | `20261225h` bloquear cambios de clave sin 2FA | Cierra el cambio directo por la API. **No antes del paso 8**: la web anterior no podría cambiar claves |
 
 Después: crear una empresa de prueba y recorrer encargado de pagos, persona sin pagos, pausa, chat, cambio de contraseña y restablecimiento desde el equipo.
+
+## Probar el portal con Supabase real
+
+`node supabase/instalar/cuenta-prueba.mjs <ref-de-pruebas>` crea una cuenta de cliente y una del equipo en el proyecto de pruebas, con claves al azar que muestra una sola vez, y deja `apps/web-v2/.env.pruebas.local` (fuera de git). Después, en `apps/web-v2`: `npx vite --mode pruebas --port 5174` y abrir `http://localhost:5174/acceso`.
 
 ## Confirmación con 2FA
 
