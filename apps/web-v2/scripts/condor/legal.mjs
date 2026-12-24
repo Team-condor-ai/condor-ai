@@ -17,6 +17,16 @@ export const terminos = () => marco({
   bajada: "Las reglas de nuestros servicios en un solo lugar: lo común a todos, el contrato de cada servicio y lo propio de cada país.",
   html: `
 <p class="ilustrativo">Versión ${VERSION}</p>
+<div class="caja" id="datos-legales">
+<p><strong>Datos legales de la empresa</strong></p>
+<ul>
+<li><strong>Razón social:</strong> ${EMPRESA.razonSocial}</li>
+<li><strong>RUT:</strong> ${EMPRESA.rut}</li>
+<li><strong>Domicilio:</strong> ${EMPRESA.domicilio}</li>
+<li><strong>Correo:</strong> <a href="mailto:${EMPRESA.correo}">${EMPRESA.correo}</a></li>
+</ul>
+<p>Estos términos y condiciones rigen la compra de los servicios de Cóndor.</p>
+</div>
 <div class="caja">
 <p><strong>En simple</strong> (lo que vale es el texto completo):</p>
 <ul>${resumen("sites").filter((_, i) => i !== 1).map(([t, x]) => `<li><strong>${t}.</strong> ${x}</li>`).join("")}</ul>
