@@ -26,3 +26,6 @@ dist-ssr
 *.sln
 *.sw?
 .vercel
+
+# Lo escribe scripts/partir-videos.mjs (npm run cf:check)
+cloudflare/videos.generado.json

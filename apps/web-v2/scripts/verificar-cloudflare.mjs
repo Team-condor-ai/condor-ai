@@ -34,6 +34,12 @@ if (lista.length > MAX_ARCHIVOS) {
   throw new Error(`dist tiene ${lista.length} archivos; el plan gratuito admite ${MAX_ARCHIVOS}`);
 }
 
+// El Worker solo entrega por tramos los .mp4; otro formato no se vería en Safari.
+const sinTramos = lista.filter((ruta) => /\.(webm|mov|m4v|ogv)$/i.test(ruta));
+if (sinTramos.length) {
+  throw new Error(`Videos en un formato que el Worker no entrega por tramos: ${sinTramos.map((r) => relative(dist, r)).join(", ")}`);
+}
+
 const portada = readFileSync(join(dist, "index.html"), "utf8");
 const shell = readFileSync(join(dist, "404.html"), "utf8");
 

@@ -10,7 +10,8 @@
     "not_found_handling": "404-page",
     "run_worker_first": [
       "/acceso",
-      "/acceso/*"
+      "/acceso/*",
+      "/*.mp4"
     ]
   },
   // Dirección temporal *.workers.dev y una vista previa por rama.
