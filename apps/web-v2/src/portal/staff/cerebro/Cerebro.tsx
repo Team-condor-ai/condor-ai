@@ -8,6 +8,7 @@ import { Mapa } from "./Mapa";
 import { OrigenNota } from "../../equipo-chat/OrigenNota";
 import { Recientes } from "./Recientes";
 import { Imagenes } from "./Imagenes";
+import { Cuerpo } from "./Cuerpo";
 import { Propuestas, type Propuesta } from "./Propuestas";
 import { pedirEstadoCerebro } from "./estadoCerebro";
 import { type Borrador, type NotaCompleta, type NotaFila, type Resultado, CARPETAS, COLS, TIPOS, autoria, revisar, textoAutoria } from "./tipos";
@@ -211,7 +212,7 @@ export function Cerebro() {
           </p>
           <OrigenNota ruta={abierta.ruta} />
           <p className="rotulo-mini">{abierta.tipo} · fuente: {abierta.fuente} · verificado {abierta.fecha}</p>
-          <pre className="cb-cuerpo">{abierta.cuerpo}</pre>
+          <Cuerpo texto={abierta.cuerpo} notas={notas} onAbrir={(r) => void abrir(r)} />
           <Imagenes ruta={abierta.ruta} />
         </Cajon>
       )}
