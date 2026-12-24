@@ -94,6 +94,66 @@ const autoria = (n: Record<string, unknown>) => {
   return base + (editor && editor !== creador ? `, editada por ${editor}` : "");
 };
 
+const BUCKET_ADJ = "cerebro-adjuntos";
+const MAX_IMG = 4 * 1024 * 1024;
+const NOMBRE_IMG = /^[A-Za-z0-9._ -]{1,80}\.(png|jpe?g|webp|gif)$/i;
+function mimeDe(b: Uint8Array): string | null {
+  if (b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4e && b[3] === 0x47) return "image/png";
+  if (b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff) return "image/jpeg";
+  if (b[0] === 0x47 && b[1] === 0x49 && b[2] === 0x46 && b[3] === 0x38) return "image/gif";
+  if (b[0] === 0x52 && b[1] === 0x49 && b[2] === 0x46 && b[3] === 0x46 && b[8] === 0x57 && b[9] === 0x45 && b[10] === 0x42 && b[11] === 0x50) return "image/webp";
+  return null;
+}
+const aBase64 = (b: Uint8Array) => { let s = ""; for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode(...b.subarray(i, i + 0x8000)); return btoa(s); };
+const hex = (b: ArrayBuffer) => [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, "0")).join("");
+
+async function adjuntar(sb: any, quien: string, a: any) {
+  const ruta = String(a.nota ?? ""), nombre = String(a.nombre ?? "").trim(), desc = String(a.descripcion ?? "").trim();
+  if (!NOMBRE_IMG.test(nombre)) return txt("nombre: letras, números, espacio, punto, guion; hasta 80 caracteres y termina en .png, .jpg, .webp o .gif", true);
+  if (desc.length < 20) return txt("descripcion: di qué se ve y transcribe el texto o los datos importantes (mín. 20 letras). Es lo que hace la imagen buscable.", true);
+  if (desc.length > 1500) return txt("descripcion: máximo 1.500 letras. Lo largo va en el cuerpo de la nota.", true);
+  const sec = SECRETOS.find(([re]) => re.test(desc));
+  if (sec) return txt(`La descripción contiene un secreto: ${sec[1]}. Las claves no van en el cerebro, ni escritas ni en una captura.`, true);
+  const { data: n } = await sb.from("cerebro_notas").select("ruta,cuerpo,version").eq("ruta", ruta).maybeSingle();
+  if (!n) return txt(`La nota ${ruta} no existe: crea primero la nota y luego adjunta la imagen.`, true);
+  const { count } = await sb.from("cerebro_adjuntos").select("id", { count: "exact", head: true }).eq("nota_ruta", ruta);
+  if ((count ?? 0) >= 30) return txt("Esa nota ya tiene 30 imágenes: usa otra nota.", true);
+  let bytes: Uint8Array;
+  try { bytes = Uint8Array.from(atob(String(a.datos_base64 ?? "").replace(/^data:[^,]*,/, "").replace(/\s+/g, "")), (c) => c.charCodeAt(0)); }
+  catch { return txt("datos_base64 no es base64 válido.", true); }
+  if (!bytes.length || bytes.length > MAX_IMG) return txt(`La imagen pesa ${(bytes.length / 1048576).toFixed(1)} MB: el máximo es 4 MB. Comprímela o redúcela.`, true);
+  const mime = mimeDe(bytes);
+  if (!mime) return txt("El archivo no es una imagen png, jpg, webp o gif (se revisa el contenido, no la extensión).", true);
+  const sha = hex(await crypto.subtle.digest("SHA-256", bytes));
+  const archivo = `${sha.slice(0, 2)}/${sha}`;
+  const { data: igual } = await sb.from("cerebro_adjuntos").select("nombre").eq("nota_ruta", ruta).eq("sha256", sha).maybeSingle();
+  if (igual) return txt(`Esa misma imagen ya está en la nota como «${igual.nombre}».`, true);
+  const { error: eup } = await sb.storage.from(BUCKET_ADJ).upload(archivo, bytes, { contentType: mime, upsert: true });
+  if (eup) return txt("No se pudo guardar el archivo: " + eup.message, true);
+  const { error: ein } = await sb.from("cerebro_adjuntos").insert({ nota_ruta: ruta, nombre, archivo, mime, bytes: bytes.length, sha256: sha, descripcion: desc, creado_por: quien });
+  if (ein) return txt(ein.code === "23505" ? `La nota ya tiene una imagen llamada «${nombre}»: usa otro nombre.` : "Error al registrar la imagen: " + ein.message, true);
+  // La descripción queda en el cuerpo de la nota: así la búsqueda la encuentra y quien lea la nota sabe qué muestra.
+  const crlf = n.cuerpo.includes("\r\n"), nl = crlf ? "\r\n" : "\n";
+  let cuerpo: string = n.cuerpo.replace(/\s+$/, "");
+  if (!/^##\s+Imágenes\s*$/m.test(cuerpo)) cuerpo += nl + nl + "## Imágenes";
+  cuerpo += nl + `- ![${nombre}](adjunto:${nombre}) — ${desc.replace(/\s+/g, " ")}` + nl;
+  const { data: upd } = await sb.from("cerebro_notas").update({ cuerpo, actualizado_por: quien, fecha: new Date().toISOString().slice(0, 10) }).eq("ruta", ruta).eq("version", n.version).select("version");
+  return txt(`Imagen guardada: «${nombre}» en ${ruta} (${(bytes.length / 1024).toFixed(0)} KB, ${mime}).` + (upd?.length ? ` Nota actualizada (versión ${upd[0].version}).` : " La nota cambió mientras tanto: la imagen quedó adjunta pero su línea no se agregó al cuerpo; léela y agrégala con cerebro_editar."));
+}
+
+async function verAdjuntos(sb: any, a: any) {
+  const ruta = String(a.nota ?? "");
+  const { data: filas } = await sb.from("cerebro_adjuntos").select("nombre,descripcion,mime,bytes,archivo,creado_por,creado_en").eq("nota_ruta", ruta).order("creado_en");
+  if (!filas?.length) return txt(`La nota ${ruta} no tiene imágenes.`);
+  if (!a.nombre) return txt(`${filas.length} imagen(es) en ${ruta}:\n` + filas.map((f: any) => `- ${f.nombre} (${Math.round(f.bytes / 1024)} KB) — ${f.descripcion}`).join("\n") + "\nPide una con cerebro_ver(nota, nombre) para mirarla.");
+  const f = filas.find((x: any) => x.nombre === a.nombre);
+  if (!f) return txt(`No hay una imagen «${a.nombre}» en esa nota. Disponibles: ${filas.map((x: any) => x.nombre).join(", ")}`, true);
+  const { data: blob, error } = await sb.storage.from(BUCKET_ADJ).download(f.archivo);
+  if (error || !blob) return txt("No se pudo leer el archivo: " + (error?.message ?? "vacío"), true);
+  const datos = aBase64(new Uint8Array(await blob.arrayBuffer()));
+  return { content: [{ type: "image", data: datos, mimeType: f.mime }, { type: "text", text: `${f.nombre} — ${f.descripcion}` }] };
+}
+
 /** Solo para notas nuevas: nombre único (los [[enlaces]] se resuelven por nombre) y aviso de notas parecidas (para ampliar en vez de duplicar). */
 async function chequeosDeNota(sb: any, n: Nota, v: { errores: string[]; avisos: string[] }) {
   const stem = n.ruta.split("/").pop()?.replace(/\.md$/, "") ?? "";
@@ -122,6 +182,7 @@ const INSTRUCCIONES = `Cerebro de Cóndor: la memoria compartida del equipo (reg
 - Para cambiar una nota que ya existe usa cerebro_editar (reemplazos o agregar texto) en vez de reescribirla entera; antes de cambiar o reorganizar una nota, mira cerebro_backlinks para saber qué otras notas la usan.
 - MANTÉN LA NOTA VIGENTE, no una bitácora: al actualizar, REEMPLAZA lo que cambió (reemplazos) en vez de agregar capas con fecha debajo; lo viejo ya queda en el historial de versiones (cerebro_historial). Cada edición deja la fecha de la nota en hoy.
 - Si una nota quedó superada por otra, márcala con estado="historial" en cerebro_editar y pon al inicio «Reemplazada por [[nota vigente]]». La búsqueda manda las notas históricas al final.
+- IMÁGENES: cerebro_adjuntar guarda una captura, diagrama o foto en una nota (con una descripción que transcribe lo importante: es lo que la búsqueda encuentra) y cerebro_ver la lista o te la muestra. Nunca subas imágenes con claves ni datos de personas del cliente: el servidor no puede revisar el contenido de una imagen.
 - Si cerebro_guardar o cerebro_editar responden conflicto, otra persona editó antes: vuelve a leer la nota y reaplica tu cambio.`;
 
 const HERRAMIENTAS = [
@@ -151,7 +212,13 @@ const HERRAMIENTAS = [
   { name: "cerebro_skills", description: "Lista las skills instalables del cerebro (nombre, qué hace, versión) y dice cómo instalarlas en este PC. Para LEER una skill sin instalarla usa cerebro_leer sobre 08-skills/<skill>/SKILL.md.",
     inputSchema: { type: "object", properties: {} } },
   { name: "cerebro_historial", description: "Versiones anteriores de una nota (quién y cuándo), para entender un cambio o recuperar texto.",
-    inputSchema: { type: "object", properties: { ruta: { type: "string" }, limite: { type: "integer", minimum: 1, maximum: 30 } }, required: ["ruta"] } },
+    inputSchema: { type: "object", properties: { ruta: { type: "string" }, limite: { type: "integer", minimum: 1, maximum: 30 } }, required: ["ruta"] } },,
+  { name: "cerebro_adjuntar", description: "Guarda una IMAGEN (png, jpg, webp o gif, hasta 4 MB) en una nota existente. Exige una descripción de al menos 20 letras: di qué se ve y TRANSCRIBE el texto o los datos importantes de la imagen; esa descripción se agrega a la nota y es lo que la búsqueda encuentra. Nunca subas capturas con claves, tokens ni datos de personas del cliente. No hay forma de borrar desde el MCP.",
+    inputSchema: { type: "object", required: ["nota", "nombre", "descripcion", "datos_base64"], properties: {
+      nota: { type: "string", description: "Ruta de la nota que la lleva (debe existir)" }, nombre: { type: "string", description: "Nombre del archivo, p. ej. panel-comerciales.png" },
+      descripcion: { type: "string" }, datos_base64: { type: "string", description: "Contenido de la imagen en base64, sin el prefijo data:" } } } },
+  { name: "cerebro_ver", description: "Ver las imágenes de una nota. Sin «nombre» lista las imágenes de la nota con su descripción; con «nombre» te devuelve la imagen para que la mires.",
+    inputSchema: { type: "object", required: ["nota"], properties: { nota: { type: "string" }, nombre: { type: "string" } } } }
 ];
 
 // ───────── Skills instalables ─────────
@@ -332,6 +399,8 @@ async function herramienta(sb: any, quien: string, nombre: string, a: any) {
     if (!upd?.length) return txt("CONFLICTO: alguien guardó justo antes. Vuelve a leer la nota y reaplica el cambio.", true);
     return txt(`Nota editada: ${ruta} (versión ${upd[0].version}). Cambios: ${reemplazos.length} reemplazo(s)${a.agregar ? ", texto agregado al final" : ""}${a.agregar_al_inicio ? ", texto agregado al inicio" : ""}${a.descripcion ? ", descripción nueva" : ""}${a.estado ? `, estado ${a.estado}` : ""}.` + (v.avisos.length ? "\nAvisos:\n- " + v.avisos.join("\n- ") : ""));
   }
+  if (nombre === "cerebro_adjuntar") return await adjuntar(sb, quien, a);
+  if (nombre === "cerebro_ver") return await verAdjuntos(sb, a);
   if (nombre === "cerebro_guardar") {
     const stem = String(a.ruta ?? "").split("/").pop()?.replace(/\.md$/, "") ?? "";
     const n: Nota = { ruta: a.ruta, nombre: stem, descripcion: String(a.descripcion ?? "").trim(), tipo: a.tipo, fecha: a.fecha ?? hoy,
@@ -407,7 +476,7 @@ Deno.serve(async (req) => {
   const { id, method, params } = cuerpo;
   if (id === undefined) return new Response(null, { status: 202, headers: cors }); // notificación
   if (method === "initialize")
-    return responder(id, { protocolVersion: params?.protocolVersion ?? "2025-03-26", capabilities: { tools: {} }, serverInfo: { name: "cerebro-condor", version: "1.4.0" }, instructions: INSTRUCCIONES });
+    return responder(id, { protocolVersion: params?.protocolVersion ?? "2025-03-26", capabilities: { tools: {} }, serverInfo: { name: "cerebro-condor", version: "1.5.0" }, instructions: INSTRUCCIONES });
   if (method === "ping") return responder(id, {});
   if (method === "tools/list") return responder(id, { tools: HERRAMIENTAS });
   if (method === "tools/call") {

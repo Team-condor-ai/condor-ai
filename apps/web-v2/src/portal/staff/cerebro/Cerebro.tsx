@@ -7,6 +7,7 @@ import { useConfirmacion } from "../../disenio/Confirmacion";
 import { Mapa } from "./Mapa";
 import { OrigenNota } from "../../equipo-chat/OrigenNota";
 import { Recientes } from "./Recientes";
+import { Imagenes } from "./Imagenes";
 import { Propuestas, type Propuesta } from "./Propuestas";
 import { pedirEstadoCerebro } from "./estadoCerebro";
 import { type Borrador, type NotaCompleta, type NotaFila, type Resultado, CARPETAS, COLS, TIPOS, autoria, revisar, textoAutoria } from "./tipos";
@@ -211,6 +212,7 @@ export function Cerebro() {
           <OrigenNota ruta={abierta.ruta} />
           <p className="rotulo-mini">{abierta.tipo} · fuente: {abierta.fuente} · verificado {abierta.fecha}</p>
           <pre className="cb-cuerpo">{abierta.cuerpo}</pre>
+          <Imagenes ruta={abierta.ruta} />
         </Cajon>
       )}
 
