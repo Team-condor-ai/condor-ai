@@ -1,5 +1,6 @@
 # Cabeceras de seguridad. HOY NO SE APLICAN: GitHub Pages ignora este archivo.
 # Se aplicarán cuando el sitio pase a Cloudflare (Workers Static Assets lo lee tal cual).
+# El portal (/acceso) lo responde el Worker: si cambias algo acá, cámbialo en cloudflare/cabeceras.mjs.
 # La CSP completa de cada página ya va como <meta> en el HTML (plantilla.mjs y vite.config.ts);
 # acá solo se suma lo que un <meta> no puede hacer. Si hay dos CSP, el navegador aplica las dos.
 /*

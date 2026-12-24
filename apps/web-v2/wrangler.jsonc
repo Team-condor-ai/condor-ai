@@ -13,7 +13,12 @@
       "/acceso/*"
     ]
   },
+  // Dirección temporal *.workers.dev y una vista previa por rama.
+  "workers_dev": true,
+  "preview_urls": true,
   "observability": {
-    "enabled": true
+    "enabled": true,
+    // Solo errores: el registro por visita guardaría las direcciones completas del portal.
+    "logs": { "invocation_logs": false }
   }
 }

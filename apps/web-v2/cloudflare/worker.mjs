@@ -1,3 +1,5 @@
+import { CABECERAS_SEGURIDAD } from "./cabeceras.mjs";
+
 /**
  * Cóndor mezcla un sitio público estático con el portal React en /acceso/*.
  *
@@ -17,9 +19,13 @@ export default {
       const shell = await env.ASSETS.fetch(new Request(url, request));
       const headers = new Headers(shell.headers);
       headers.set("Cache-Control", "no-cache");
+      for (const [nombre, valor] of Object.entries(CABECERAS_SEGURIDAD)) headers.set(nombre, valor);
+
+      // 304: el navegador ya tiene esta versión. Convertirlo en 200 le entregaría
+      // una página vacía. Cualquier otro fallo de Assets también se respeta.
+      const encontrado = shell.status === 200 || shell.status === 404;
       return new Response(shell.body, {
-        status: 200,
-        statusText: "OK",
+        status: encontrado ? 200 : shell.status,
         headers,
       });
     }
