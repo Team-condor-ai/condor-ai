@@ -11,7 +11,8 @@ Supabase sigue siendo un servicio separado y no se despliega con Wrangler.
 - `dist/404.html`: cáscara React usada por el portal.
 - `/acceso` y `/acceso/*`: el Worker entrega `404.html` con estado 200.
 - `*.mp4`: el Worker los entrega por tramos (`cloudflare/videos.mjs`). Assets siempre envía el
-  archivo completo y Safari no lo reproduce así. Cada petición de video cuenta en el límite
+  archivo completo y Safari no lo reproduce así. `cf:check` divide antes los videos en partes de
+  1 MB (`dist/tramos`), para que el Worker lea solo las necesarias y no pase el límite de CPU. Cada petición de video cuenta en el límite
   gratuito de 100.000 al día. Usar solo `.mp4`: `cf:check` rechaza otros formatos de video.
 - El resto de los HTML e imágenes se sirve directamente desde Assets.
 - Las rutas inexistentes conservan el 404 visual de React.
@@ -57,8 +58,11 @@ Antes de tocar el dominio, en la dirección `*.workers.dev`:
    ```
 
 5. **En un iPhone real**, reproducir los videos de `/soluciones/one/` y `/soluciones/content/`.
-   Revisar también en los registros del Worker que no haya errores por límite de CPU (10 ms en el
-   plan gratuito): la simulación local no lo mide.
+   Revisar también en las métricas del Worker que no haya errores por límite de CPU (10 ms en el
+   plan gratuito). Medido en local con `workerd` el 24-dic-2026, como máximo por petición (incluye
+   el envío por red), con los videos en uso (8,8 MB): inicio o tramo corto, 1,4–3 ms; video
+   completo, 2,5–3 ms; de la mitad al final, 6 ms; casi todo, 9–11 ms. Un video de 23 MB supera
+   los 10 ms en tramos largos: conviene que los de la web pesen menos de 9 MB.
 
 ## Cambio del dominio
 

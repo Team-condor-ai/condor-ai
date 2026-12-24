@@ -1,66 +1,98 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { leerRango, responderVideo } from "./videos.mjs";
+import { PARTE as MB, leerRango, responderVideo } from "./videos.mjs";
 
-const VIDEO = Uint8Array.from({ length: 1000 }, (_, i) => i % 251);
+// Pieza propia de Workers que Node no trae.
+globalThis.FixedLengthStream = class extends TransformStream {
+  constructor() {
+    super();
+  }
+};
 
-function pedir(cabeceras = {}, { conTamano = true, method = "GET", status = 200 } = {}) {
+const TOTAL = 3 * MB + 1000;
+const VIDEO = Uint8Array.from({ length: TOTAL }, (_, i) => i % 251);
+
+function pedir(cabeceras = {}, { method = "GET", status = 200, ruta = "/a.mp4" } = {}) {
   const env = {
     ASSETS: {
       async fetch(request) {
         assert.equal(request.headers.get("Range"), null, "Assets no debe recibir Range");
-        const headers = { "Content-Type": "video/mp4", ETag: '"v1"' };
-        if (conTamano) headers["Content-Length"] = "1000";
-        return new Response(status === 200 && method === "GET" ? VIDEO : null, { status, headers });
+        const parte = /^\/tramos\/a\.mp4\/(\d+)\.bin$/.exec(new URL(request.url).pathname);
+        if (parte) {
+          const i = Number(parte[1]);
+          assert.ok(i * MB < TOTAL, "no debe pedir partes inexistentes");
+          return new Response(VIDEO.slice(i * MB, (i + 1) * MB));
+        }
+        const cuerpo = new URL(request.url).pathname === "/chico.mp4" ? VIDEO.slice(0, 1000) : VIDEO;
+        // Sin Content-Length, como puede ocurrir en producción.
+        return new Response(status === 200 && request.method === "GET" ? cuerpo : null, {
+          status,
+          headers: { "Content-Type": "video/mp4", ETag: '"v1"' },
+        });
       },
     },
   };
-  return responderVideo(new Request("https://x.test/a.mp4", { method, headers: cabeceras }), env);
+  const request = new Request("https://x.test" + ruta, { method, headers: cabeceras });
+  return responderVideo(request, env, { "/a.mp4": TOTAL, "/chico.mp4": 1000 });
 }
 const bytes = async (r) => new Uint8Array(await r.arrayBuffer());
+const fin = TOTAL - 1;
 
-for (const conTamano of [true, false]) {
-  const caso = conTamano ? "con Content-Length" : "sin Content-Length";
-  for (const [rango, desde, hasta] of [
-    ["bytes=0-1", 0, 1],
-    ["bytes=0-", 0, 999],
-    ["bytes=0-999", 0, 999],
-    ["bytes=300-499", 300, 499],
-    ["bytes=900-5000", 900, 999],
-    ["bytes=-10", 990, 999],
-    ["bytes=-5000", 0, 999],
-  ]) {
-    test(`${rango} ${caso}`, async () => {
-      const r = await pedir({ Range: rango }, { conTamano });
-      assert.equal(r.status, 206);
-      assert.equal(r.headers.get("Content-Range"), `bytes ${desde}-${hasta}/1000`);
-      assert.equal(r.headers.get("Content-Length"), String(hasta - desde + 1));
-      assert.equal(r.headers.get("X-Content-Type-Options"), "nosniff");
-      assert.deepEqual(await bytes(r), VIDEO.slice(desde, hasta + 1));
-    });
-  }
-
-  test(`fuera del archivo ${caso}`, async () => {
-    const r = await pedir({ Range: "bytes=1000-" }, { conTamano });
-    assert.equal(r.status, 416);
-    assert.equal(r.headers.get("Content-Range"), "bytes */1000");
+for (const [rango, desde, hasta] of [
+  ["bytes=0-1", 0, 1],
+  ["bytes=0-", 0, fin],
+  [`bytes=0-${fin}`, 0, fin],
+  ["bytes=300-499", 300, 499],
+  [`bytes=0-${MB - 1}`, 0, MB - 1],
+  [`bytes=0-${MB}`, 0, MB],
+  [`bytes=${MB}-${2 * MB}`, MB, 2 * MB],
+  [`bytes=${MB + 7}-${3 * MB + 9}`, MB + 7, 3 * MB + 9],
+  ["bytes=5-", 5, fin],
+  [`bytes=${fin}-`, fin, fin],
+  [`bytes=${fin - 9}-${TOTAL * 2}`, fin - 9, fin],
+  ["bytes=-10", fin - 9, fin],
+  [`bytes=-${TOTAL * 2}`, 0, fin],
+]) {
+  test(rango, async () => {
+    const r = await pedir({ Range: rango });
+    assert.equal(r.status, 206);
+    assert.equal(r.headers.get("Content-Range"), `bytes ${desde}-${hasta}/${TOTAL}`);
+    assert.equal(r.headers.get("Content-Length"), String(hasta - desde + 1));
+    assert.equal(r.headers.get("X-Content-Type-Options"), "nosniff");
+    assert.ok(Buffer.from(await bytes(r)).equals(Buffer.from(VIDEO.subarray(desde, hasta + 1))));
   });
-
-  for (const rango of ["bytes=0-1,5-6", "bytes=9-3", "bytes=-", "otra=0-1"]) {
-    test(`se ignora ${rango} ${caso}`, async () => {
-      const r = await pedir({ Range: rango }, { conTamano });
-      assert.equal(r.status, 200);
-      assert.equal(r.headers.get("Content-Range"), null);
-      assert.equal((await bytes(r)).length, 1000);
-    });
-  }
 }
+
+test("fuera del archivo", async () => {
+  const r = await pedir({ Range: `bytes=${TOTAL}-` });
+  assert.equal(r.status, 416);
+  assert.equal(r.headers.get("Content-Range"), `bytes */${TOTAL}`);
+});
+
+for (const rango of ["bytes=0-1,5-6", "bytes=9-3", "bytes=-", "otra=0-1"]) {
+  test(`se ignora ${rango}`, async () => {
+    const r = await pedir({ Range: rango });
+    assert.equal(r.status, 200);
+    assert.equal(r.headers.get("Content-Range"), null);
+    assert.equal((await bytes(r)).length, TOTAL);
+  });
+}
+
+test("un video chico sale del original", async () => {
+  const r = await pedir({ Range: "bytes=10-19" }, { ruta: "/chico.mp4" });
+  assert.equal(r.headers.get("Content-Range"), "bytes 10-19/1000");
+  assert.deepEqual(await bytes(r), VIDEO.slice(10, 20));
+});
+
+test("un video que no está en la lista se entrega completo", async () => {
+  assert.equal((await pedir({ Range: "bytes=0-1" }, { ruta: "/otro.mp4" })).status, 200);
+});
 
 test("sin Range entrega todo y anuncia los tramos", async () => {
   const r = await pedir();
   assert.equal(r.status, 200);
   assert.equal(r.headers.get("Accept-Ranges"), "bytes");
-  assert.equal((await bytes(r)).length, 1000);
+  assert.equal((await bytes(r)).length, TOTAL);
 });
 
 test("If-Range: tramo si no cambió, completo si cambió", async () => {

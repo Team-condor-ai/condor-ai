@@ -7,7 +7,7 @@
     "dev": "vite",
     "build": "node scripts/gen-condor.mjs && tsc -b && vite build && node scripts/prerender.mjs",
     "test:cartola": "node --experimental-strip-types --test scripts/cartola.test.ts",
-    "cf:check": "node scripts/verificar-cloudflare.mjs",
+    "cf:check": "node scripts/partir-videos.mjs && node scripts/verificar-cloudflare.mjs",
     "cf:test": "node --test cloudflare/videos.test.mjs",
     "cf:video": "node scripts/probar-video-ios.mjs",
     "cf:deploy": "npm run build && npm run cf:check && wrangler deploy",

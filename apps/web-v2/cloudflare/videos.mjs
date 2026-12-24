@@ -9,6 +9,12 @@ import { CABECERAS_SEGURIDAD } from "./cabeceras.mjs";
  * https://developers.cloudflare.com/workers/static-assets/billing-and-limitations/#range-requests
  */
 
+// El plan gratuito da 10 ms de CPU por petición. Recorrer el video para llegar a un
+// tramo del medio los supera, así que `scripts/partir-videos.mjs` lo divide al compilar
+// y acá se leen solo las partes que tocan el tramo.
+export const PARTE = 1024 * 1024;
+export const rutaParte = (ruta, i) => `/tramos${ruta}/${i}.bin`;
+
 export const esVideo = (ruta) => ruta.toLowerCase().endsWith(".mp4");
 
 /**
@@ -33,56 +39,80 @@ export function leerRango(cabecera, total) {
   return { desde, hasta: Math.min(pedido, total - 1) };
 }
 
-export async function responderVideo(request, env) {
-  // Sin `Range`, para que Assets entregue siempre el archivo entero.
+async function traer(env, base, ruta) {
+  const parte = await env.ASSETS.fetch(new Request(new URL(ruta, base)));
+  if (parte.status !== 200) throw new Error(`Falta ${ruta}`);
+  return parte;
+}
+
+/** Cuerpo del tramo. Las partes enteras pasan directo, sin que el Worker las copie. */
+async function armar(env, url, { desde, hasta }, total) {
+  const primera = Math.floor(desde / PARTE);
+  const ultima = Math.floor(hasta / PARTE);
+  const ruta = (i) => (total <= PARTE ? url.pathname : rutaParte(url.pathname, i));
+  const cortar = async (i) => {
+    const datos = await (await traer(env, url, ruta(i))).arrayBuffer();
+    return new Uint8Array(datos).subarray(Math.max(0, desde - i * PARTE), hasta - i * PARTE + 1);
+  };
+  if (primera === ultima) return cortar(primera);
+
+  const { readable, writable } = new FixedLengthStream(hasta - desde + 1);
+  const enviar = async () => {
+    for (let i = primera; i <= ultima; i++) {
+      const entera = desde <= i * PARTE && hasta >= Math.min((i + 1) * PARTE, total) - 1;
+      if (entera) {
+        await (await traer(env, url, ruta(i))).body.pipeTo(writable, { preventClose: true });
+      } else {
+        const salida = writable.getWriter();
+        await salida.write(await cortar(i));
+        salida.releaseLock();
+      }
+    }
+    await writable.close();
+  };
+  // Sin await: se envía mientras el navegador recibe. Si falla o se desconecta, se corta.
+  enviar().catch((error) => writable.abort(error).catch(() => {}));
+  return readable;
+}
+
+/** `tamanos`: bytes de cada video, escritos por `scripts/partir-videos.mjs`. */
+export async function responderVideo(request, env, tamanos) {
+  const url = new URL(request.url);
+  const total = tamanos[url.pathname];
+  const rango = request.method === "GET" ? leerRango(request.headers.get("Range"), total) : null;
+
+  // Para un tramo basta con las cabeceras del original. Sin `Range`: Assets no lo entiende.
   const pedido = new Headers(request.headers);
   pedido.delete("Range");
-  const archivo = await env.ASSETS.fetch(
-    new Request(request.url, { method: request.method, headers: pedido }),
-  );
+  const original = (method) =>
+    env.ASSETS.fetch(new Request(request.url, { method, headers: pedido }));
+  const archivo = await original(rango && total ? "HEAD" : request.method);
 
   const headers = new Headers(archivo.headers);
   for (const [nombre, valor] of Object.entries(CABECERAS_SEGURIDAD)) headers.set(nombre, valor);
 
   // 304, 404 y redirecciones pasan tal cual.
-  if (archivo.status !== 200) return new Response(archivo.body, { status: archivo.status, headers });
+  if (archivo.status !== 200 || !total) {
+    return new Response(archivo.body, { status: archivo.status, headers });
+  }
   headers.set("Accept-Ranges", "bytes");
-  const entero = (cuerpo) => new Response(cuerpo, { status: 200, headers });
-
-  const rango = request.headers.get("Range");
-  if (request.method !== "GET" || !rango) return entero(archivo.body);
+  if (!rango) return new Response(archivo.body, { status: 200, headers });
 
   // `If-Range`: si el video cambió desde el tramo anterior, se envía completo.
   const version = request.headers.get("If-Range");
   if (version && version !== headers.get("ETag") && version !== headers.get("Last-Modified")) {
-    return entero(archivo.body);
+    return new Response((await original("GET")).body, { status: 200, headers });
   }
 
-  const responder = (cuerpo, { desde, hasta }, total) => {
-    headers.set("Content-Range", `bytes ${desde}-${hasta}/${total}`);
-    headers.set("Content-Length", String(hasta - desde + 1));
-    return new Response(cuerpo, { status: 206, headers });
-  };
-
-  // Tramo que abarca todo el archivo: pasa directo, sin cargarlo en memoria.
-  const informado = Number(archivo.headers.get("Content-Length"));
-  if (informado) {
-    const tramo = leerRango(rango, informado);
-    if (!tramo) return entero(archivo.body);
-    if (tramo !== "fuera" && tramo.desde === 0 && tramo.hasta === informado - 1) {
-      return responder(archivo.body, tramo, informado);
-    }
-  }
-
-  // El tamaño sale del contenido: Assets no siempre informa `Content-Length`.
-  // Cada archivo pesa menos de 25 MiB (lo asegura `cf:check`).
-  const datos = await archivo.arrayBuffer();
-  const tramo = leerRango(rango, datos.byteLength);
-  if (!tramo) return entero(datos);
-  if (tramo === "fuera") {
-    headers.set("Content-Range", `bytes */${datos.byteLength}`);
+  if (rango === "fuera") {
+    headers.set("Content-Range", `bytes */${total}`);
     headers.delete("Content-Length");
     return new Response(null, { status: 416, headers });
   }
-  return responder(datos.slice(tramo.desde, tramo.hasta + 1), tramo, datos.byteLength);
+
+  headers.set("Content-Range", `bytes ${rango.desde}-${rango.hasta}/${total}`);
+  headers.set("Content-Length", String(rango.hasta - rango.desde + 1));
+  const todo = rango.desde === 0 && rango.hasta === total - 1;
+  const cuerpo = todo ? (await original("GET")).body : await armar(env, url, rango, total);
+  return new Response(cuerpo, { status: 206, headers });
 }

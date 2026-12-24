@@ -1,5 +1,6 @@
 import { CABECERAS_SEGURIDAD } from "./cabeceras.mjs";
 import { esVideo, responderVideo } from "./videos.mjs";
+import TAMANOS from "./videos.generado.json";
 
 /**
  * Cóndor mezcla un sitio público estático con el portal React en /acceso/*.
@@ -32,7 +33,7 @@ export default {
       });
     }
 
-    if (esVideo(url.pathname)) return responderVideo(request, env);
+    if (esVideo(url.pathname)) return responderVideo(request, env, TAMANOS);
 
     return env.ASSETS.fetch(request);
   },
