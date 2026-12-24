@@ -10,7 +10,10 @@ Supabase sigue siendo un servicio separado y no se despliega con Wrangler.
 - `dist/index.html`: sitio corporativo estático.
 - `dist/404.html`: cáscara React usada por el portal.
 - `/acceso` y `/acceso/*`: el Worker entrega `404.html` con estado 200.
-- El resto de los HTML, imágenes y videos se sirve directamente desde Assets.
+- `*.mp4`: el Worker los entrega por tramos (`cloudflare/videos.mjs`). Assets siempre envía el
+  archivo completo y Safari no lo reproduce así. Cada petición de video cuenta en el límite
+  gratuito de 100.000 al día. Usar solo `.mp4`: `cf:check` rechaza otros formatos de video.
+- El resto de los HTML e imágenes se sirve directamente desde Assets.
 - Las rutas inexistentes conservan el 404 visual de React.
 - Cabeceras de seguridad: `public/_headers` para lo estático y `cloudflare/cabeceras.mjs`
   para el portal. `cf:check` falla si no coinciden.
@@ -47,14 +50,15 @@ Antes de tocar el dominio, en la dirección `*.workers.dev`:
 1. `/`, `/contacto/`, `/colombia/`, `/cotizacion` y una dirección inexistente.
 2. `/acceso`: ingreso, verificación en dos pasos, recargar en una ruta interna, chat y archivos.
 3. PDF de una cotización y formularios.
-4. **Videos en un iPhone.** Safari pide los videos por partes (respuesta `206`). La simulación
-   local de Wrangler responde `200`; hay que confirmar qué hace Cloudflare:
+4. Videos por tramos, con las mismas peticiones que hace Safari en iOS:
 
-   ```bash
-   curl -s -r 0-99 -o /dev/null -w '%{http_code}\n' https://<dirección>.workers.dev/assets/svc/videos.mp4
+   ```powershell
+   npm run cf:video -- https://<dirección>.workers.dev
    ```
 
-   Si no responde `206`, resolverlo antes del cambio de dominio.
+5. **En un iPhone real**, reproducir los videos de `/soluciones/one/` y `/soluciones/content/`.
+   Revisar también en los registros del Worker que no haya errores por límite de CPU (10 ms en el
+   plan gratuito): la simulación local no lo mide.
 
 ## Cambio del dominio
 

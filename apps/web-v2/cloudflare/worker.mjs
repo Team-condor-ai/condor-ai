@@ -1,4 +1,5 @@
 import { CABECERAS_SEGURIDAD } from "./cabeceras.mjs";
+import { esVideo, responderVideo } from "./videos.mjs";
 
 /**
  * Cóndor mezcla un sitio público estático con el portal React en /acceso/*.
@@ -6,7 +7,8 @@ import { CABECERAS_SEGURIDAD } from "./cabeceras.mjs";
  * `dist/index.html` es la portada estática y `dist/404.html` es la cáscara de
  * React. Por eso el modo SPA global de Cloudflare no sirve: enviaría la portada
  * a las rutas internas del portal. Este Worker interviene únicamente en
- * /acceso y devuelve la cáscara correcta con estado 200.
+ * /acceso, donde devuelve la cáscara correcta con estado 200, y en los videos,
+ * que entrega por tramos para que se reproduzcan en Safari (ver videos.mjs).
  */
 export default {
   async fetch(request, env) {
@@ -29,6 +31,8 @@ export default {
         headers,
       });
     }
+
+    if (esVideo(url.pathname)) return responderVideo(request, env);
 
     return env.ASSETS.fetch(request);
   },
