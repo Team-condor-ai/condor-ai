@@ -1,3 +1,4 @@
+import { Minuta } from "./Minuta";
 import { ResumenSemana, SeguimientoHoy } from "./PanelSemana";
 import { useMiNombre } from "./personas";
 import { useSesion } from "../auth/sesion";
@@ -35,6 +36,7 @@ export function Dashboard() {
   const [chats, setChats] = useState<ChatP[]>([]);
   const [actividad, setActividad] = useState<ActividadP[]>([]);
   const [cargando, setCargando] = useState(true);
+  const [minuta, setMinuta] = useState<ReunionP | null>(null);
 
   useEffect(() => {
     const desde = new Date(Date.now() - 4 * 86400000).toISOString();
@@ -72,6 +74,8 @@ export function Dashboard() {
   const enJuego = abiertos.reduce((a, l) => a + (l.valor_estimado ?? 0), 0);
   const proximas = reuniones.filter((r) => new Date(r.fecha_hora).getTime() >= Date.now() - 90 * 60000);
   const proximas7 = proximas.filter((r) => new Date(r.fecha_hora).getTime() < Date.now() + 7 * 86400000);
+  // Ya pasadas (últimos 4 días): siguen a mano para completar su minuta.
+  const anteriores = reuniones.filter((r) => !proximas.includes(r)).reverse();
   const porCobrarClp = cobros.filter((c) => c.moneda === "CLP").reduce((a, c) => a + c.monto, 0);
   const nombreCliente = (id: string) => { const c = clientes.find((x) => x.id === id); return c?.negocio || c?.nombre || "Cliente"; };
   // Fecha LOCAL (Chile): con toISOString un cobro que vence hoy salía «vencido» desde las 21:00.
@@ -133,10 +137,15 @@ export function Dashboard() {
             {proximas.length === 0 ? <p className="dash-vacio">No hay reuniones agendadas.</p> : (
               <ul className="dash-lista">
                 {proximas.slice(0, 6).map((r) => (
-                  <li key={r.id}><a href={r.meet_url || "/acceso/organizacion/calendario"} target={r.meet_url ? "_blank" : undefined} rel="noreferrer"><div><b>{r.titulo}</b><small>{cuando(r.fecha_hora)}{r.cliente ? ` · ${r.cliente}` : ""}</small></div>{r.meet_url && <span className="dash-sello azul">Entrar</span>}</a></li>
+                  <li key={r.id} className="dash-reunion"><a href={r.meet_url || "/acceso/organizacion/calendario"} target={r.meet_url ? "_blank" : undefined} rel="noreferrer"><div><b>{r.titulo}</b><small>{cuando(r.fecha_hora)}{r.cliente ? ` · ${r.cliente}` : ""}</small></div>{r.meet_url && <span className="dash-sello azul">Entrar</span>}</a><button type="button" className="btn chico" onClick={() => setMinuta(r)}>Minuta</button></li>
                 ))}
               </ul>
             )}
+            {anteriores.length > 0 && <ul className="dash-lista">
+              {anteriores.slice(0, 3).map((r) => (
+                <li key={r.id} className="dash-reunion"><div><b>{r.titulo}</b><small>Pasada · {cuando(r.fecha_hora)}</small></div><button type="button" className="btn chico" onClick={() => setMinuta(r)}>Minuta</button></li>
+              ))}
+            </ul>}
           </section>
 
           <section className="dash-card">
@@ -184,6 +193,7 @@ export function Dashboard() {
           )}
         </section>
       </div>
+      {minuta && <Minuta reunion={minuta} onCerrar={() => setMinuta(null)} />}
     </>
   );
 }

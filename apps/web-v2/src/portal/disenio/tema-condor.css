@@ -317,3 +317,13 @@ html:has(.portal-app), body:has(.portal-app), #root:has(.portal-app) { backgroun
 .portal-app .mini-busca { display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--borde); background: #fff; color: var(--texto-3); }
 .portal-app .mini-busca:focus-within { border-color: var(--azul); box-shadow: 0 0 0 4px color-mix(in srgb, var(--azul) 14%, transparent); }
 .portal-app .mini-busca input { border: 0 !important; box-shadow: none !important; background: none !important; padding: 0 !important; height: 100%; }
+
+/* Minuta de reunión (26-dic-2026) */
+.dash-lista li.dash-reunion { display: flex; align-items: center; gap: 12px; }
+.dash-lista li.dash-reunion > a, .dash-lista li.dash-reunion > div { flex: 1; min-width: 0; }
+.dash-lista li.dash-reunion > div { padding: 10px 0; }
+.portal-app .minuta-texto { margin: 0 0 12px; min-height: 160px; max-height: 45dvh; overflow-y: auto; white-space: pre-wrap; overflow-wrap: anywhere; font: 400 13.5px/1.6 var(--cp-texto); color: var(--texto); }
+.portal-app .minuta-nueva { display: flex; flex-wrap: wrap; gap: 8px; }
+.portal-app .minuta-nueva input { flex: 1; min-width: 180px; }
+.portal-app .minuta-nueva select { width: auto; }
+.portal-app .minuta-editor { width: 100%; resize: vertical; }
