@@ -64,6 +64,8 @@ const MENU_STAFF: Grupo[] = [
     entradas: [
       { a: "/acceso/leads", texto: "Leads", icono: "contacto" },
       { a: "/acceso/cotizaciones", texto: "Cotizaciones", icono: "documentos" },
+      // Herramienta aparte (repo condor-prospeccion-nueva): pide iniciar sesión con la misma cuenta del portal
+      { a: "https://condor-prospeccion-nueva.prospeccioncondor.workers.dev/", texto: "Prospección", icono: "buscar", externo: true },
     ] },
   { titulo: "Clientes", clave: "productos", icono: "clientes",
     entradas: [

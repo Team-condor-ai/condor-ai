@@ -10,6 +10,8 @@ export type Entrada = {
   imagen?: string;
   /** Número a la derecha (p. ej. mensajes sin leer). */
   insignia?: number;
+  /** `a` es otra web: se abre en una pestaña nueva y no entra al buscador. */
+  externo?: boolean;
 };
 
 /** Una categoría del menú: su nombre y las páginas que agrupa. */
@@ -76,7 +78,13 @@ export function Lateral({ grupos, nombre, detalle, foto, cuenta, onSalir, buscad
                 </button>
                 {!cerrado && (
                   <div className="nav-lista">
-                    {g.entradas.map((e) => (
+                    {g.entradas.map((e) => e.externo ? (
+                      <a key={e.a} href={e.a} target="_blank" rel="noreferrer" onClick={cerrar} className="nav-item">
+                        {Ico[e.icono]()}
+                        <span>{e.texto}</span>
+                        {Ico.abrirWeb({ t: 12 })}
+                      </a>
+                    ) : (
                       <NavLink key={e.a} to={e.a} onClick={cerrar} className={({ isActive }) => "nav-item" + (isActive ? " on" : "")}>
                         {e.imagen ? <img src={e.imagen} alt="" width={18} height={18} /> : Ico[e.icono]()}
                         <span>{e.texto}</span>
