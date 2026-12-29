@@ -30,6 +30,8 @@ type Tarea = {
   etiquetas: string[];
   orden: number;
   hecha_en: string | null;
+  /** Terminada en una semana anterior: fuera del tablero salvo que se pida verla. */
+  archivada_en?: string | null;
   creado_en: string;
 };
 const COLUMNAS: { id: EstadoTarea; titulo: string; ayuda: string }[] = [
@@ -75,6 +77,8 @@ export function Organizacion() {
   const [editandoReunion, setEditandoReunion] = useState<Reunion | "nueva" | null>(null);
   const [filtro, setFiltro] = useState<"todas" | "mias" | "vencidas">("todas");
 
+  const [verArchivadas, setVerArchivadas] = useState(false);
+
   async function cargar(silencioso = false) {
     if (!silencioso) setCargando(true);
     const [ta, cl, re] = await Promise.all([
@@ -101,16 +105,18 @@ export function Organizacion() {
     [clientes],
   );
   const hoy = new Date().toISOString().slice(0, 10);
+  const archivadas = tareas.filter((t) => t.archivada_en).length;
   const visibles = tareas.filter(
     (t) =>
-      filtro === "todas" ||
-      (filtro === "vencidas"
-        ? !!t.vence && t.vence < hoy && t.estado !== "hecha"
-        : (t.asignados?.length ?? 0) > 0),
+      (verArchivadas || !t.archivada_en) &&
+      (filtro === "todas" ||
+        (filtro === "vencidas"
+          ? !!t.vence && t.vence < hoy && t.estado !== "hecha"
+          : (t.asignados?.length ?? 0) > 0)),
   );
 
   async function mover(id: string, estado: EstadoTarea) {
-    setTareas((p) => p.map((t) => (t.id === id ? { ...t, estado } : t)));
+    setTareas((p) => p.map((t) => (t.id === id ? { ...t, estado, archivada_en: estado === "hecha" ? t.archivada_en : null } : t)));
     const { error } = await sb.from("tareas").update({ estado }).eq("id", id);
     if (error) {
       setError(error.message);
@@ -193,6 +199,16 @@ export function Organizacion() {
               >
                 Vencidas
               </button>
+              {archivadas > 0 && (
+                <button
+                  className={"chip" + (verArchivadas ? " on" : "")}
+                  aria-pressed={verArchivadas}
+                  title="Las terminadas en semanas anteriores"
+                  onClick={() => setVerArchivadas((v) => !v)}
+                >
+                  Archivadas ({archivadas})
+                </button>
+              )}
             </div>
             <div className="kanban">
               {COLUMNAS.map((col) => (
