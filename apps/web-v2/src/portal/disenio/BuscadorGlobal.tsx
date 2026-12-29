@@ -48,7 +48,7 @@ export function BuscadorGlobal({ grupos }: { grupos: Grupo[] }) {
     });
   }, [abierto]);
 
-  const paginas: Item[] = useMemo(() => grupos.flatMap((g) => g.entradas.map((e) => ({ clave: `p${e.a}`, grupo: "Ir a", titulo: e.texto, detalle: g.titulo, ir: e.a }))), [grupos]);
+  const paginas: Item[] = useMemo(() => grupos.flatMap((g) => g.entradas.filter((e) => !e.externo).map((e) => ({ clave: `p${e.a}`, grupo: "Ir a", titulo: e.texto, detalle: g.titulo, ir: e.a }))), [grupos]);
 
   const resultados = useMemo(() => {
     const t = norm(q.trim());
