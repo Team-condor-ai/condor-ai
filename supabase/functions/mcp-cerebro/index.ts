@@ -440,12 +440,13 @@ Deno.serve(async (req) => {
 
   const tok = (req.headers.get("x-clave") || (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "")).trim();
   if (!tok.startsWith("cc_")) return json({ error: "token faltante o inválido" }, 401);
-  const { data: t } = await sb.from("cerebro_tokens").select("email").eq("hash", await sha256(tok)).maybeSingle();
+  const huella = await sha256(tok);
+  const { data: t } = await sb.from("cerebro_tokens").select("email").eq("hash", huella).maybeSingle();
   if (!t) return json({ error: "token inválido o rotado" }, 401);
   const { data: admin } = await sb.from("admins").select("email, nombre").eq("email", t.email).maybeSingle();
   if (!admin) return json({ error: "esta persona ya no está en el equipo" }, 403);
   const quien = admin.nombre ? `${admin.nombre} <${admin.email}>` : admin.email;
-  sb.from("cerebro_tokens").update({ ultimo_uso: new Date().toISOString() }).eq("email", t.email).then(() => {});
+  sb.from("cerebro_tokens").update({ ultimo_uso: new Date().toISOString() }).eq("hash", huella).then(() => {});
 
   if (esSkills) return await rutaSkills(sb, quien, req, url.pathname.match(/\/skills\/([^/]+)$/)?.[1]);
 

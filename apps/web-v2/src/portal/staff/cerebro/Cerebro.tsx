@@ -10,7 +10,7 @@ import { Recientes } from "./Recientes";
 import { Imagenes } from "./Imagenes";
 import { Cuerpo } from "./Cuerpo";
 import { Propuestas, type Propuesta } from "./Propuestas";
-import { pedirEstadoCerebro } from "./estadoCerebro";
+import { type EstadoCerebro, pedirEstadoCerebro } from "./estadoCerebro";
 import { type Borrador, type NotaCompleta, type NotaFila, type Resultado, CARPETAS, COLS, TIPOS, autoria, revisar, textoAutoria } from "./tipos";
 
 const hace = (f: string) => new Date(f).toLocaleDateString("es-CL", { day: "numeric", month: "short", year: "numeric" });
@@ -307,7 +307,7 @@ const INSTRUCCION =
   "No uses el vault de Obsidian ni el repo de GitHub del cerebro (ni un MCP `obsidian-cerebro`) para consultar o guardar notas del equipo: son una copia que se queda vieja y lo que se guarda ahí no llega a los demás. Todo va por `cerebro-condor`.\n";
 
 /** Saca el token personal y arma el comando para conectar el Claude de cada quien. */
-type PersonaCerebro = { email: string; nombre: string; tiene: boolean; ultimo_uso: string | null };
+type PersonaCerebro = { email: string; nombre: string; tiene: boolean; pcs?: number; ultimo_uso: string | null };
 
 /** Quién del equipo usa el cerebro desde su Claude (sin tokens): conectados primero, el más reciente arriba. */
 function ListaEquipo({ equipo }: { equipo: PersonaCerebro[] }) {
@@ -320,7 +320,7 @@ function ListaEquipo({ equipo }: { equipo: PersonaCerebro[] }) {
         {orden.map((p) => (
           <li key={p.email} className={p.ultimo_uso ? "ok" : p.tiene ? "a-medias" : "falta"}>
             <span>{p.nombre}</span>
-            <em>{p.ultimo_uso ? `conectado · último uso ${hace(p.ultimo_uso)}` : p.tiene ? "tiene token, aún no lo usa" : "sin conectar"}</em>
+            <em>{p.ultimo_uso ? `conectado${(p.pcs ?? 0) > 1 ? ` · ${p.pcs} PC` : ""} · último uso ${hace(p.ultimo_uso)}` : p.tiene ? "tiene token, aún no lo usa" : "sin conectar"}</em>
           </li>
         ))}
       </ul>
@@ -329,15 +329,17 @@ function ListaEquipo({ equipo }: { equipo: PersonaCerebro[] }) {
 }
 
 function Conectar({ onCerrar }: { onCerrar: () => void }) {
-  const [estado, setEstado] = useState<{ tiene: boolean; creado_en: string | null; ultimo_uso: string | null } | null>(null);
+  const [estado, setEstado] = useState<EstadoCerebro | null>(null);
   const [token, setToken] = useState("");
+  const [nombrePc, setNombrePc] = useState("");
   const [error, setError] = useState("");
   const [copiado, setCopiado] = useState("");
   const confirmar = useConfirmacion();
 
-  const llamar = useCallback(async (metodo: "GET" | "POST") => {
+  const llamar = useCallback(async (metodo: "GET" | "POST" | "DELETE", consulta = "", cuerpo?: unknown) => {
     const { data: { session } } = await sb.auth.getSession();
-    const r = await fetch(`${FUNCIONES}/cerebro-token`, { method: metodo, headers: { Authorization: `Bearer ${session?.access_token ?? ""}`, apikey: SUPABASE_ANON } });
+    const r = await fetch(`${FUNCIONES}/cerebro-token${consulta}`, { method: metodo, body: cuerpo ? JSON.stringify(cuerpo) : undefined,
+      headers: { Authorization: `Bearer ${session?.access_token ?? ""}`, apikey: SUPABASE_ANON, "Content-Type": "application/json" } });
     const j = await r.json();
     if (!r.ok) throw new Error(j.error ?? "No se pudo");
     return j;
@@ -348,8 +350,15 @@ function Conectar({ onCerrar }: { onCerrar: () => void }) {
   useEffect(() => { pedirEstadoCerebro(true).then((j) => setEquipo((j as { equipo: NonNullable<typeof equipo> }).equipo)).catch(() => { /* el estado del equipo es un extra */ }); }, [token]);
 
   async function generar() {
-    if (estado?.tiene && !(await confirmar("Generar un token nuevo", "El token anterior deja de servir en el acto: tendrás que reconectar tu Claude con el nuevo.", "Generar"))) return;
-    try { const j = await llamar("POST"); setToken(j.token); setEstado({ tiene: true, creado_en: new Date().toISOString(), ultimo_uso: null }); }
+    try {
+      const j = await llamar("POST", "", { nombre: nombrePc });
+      setToken(j.token); setNombrePc(""); setError("");
+      setEstado(await llamar("GET"));
+    } catch (e) { setError(String((e as Error).message)); }
+  }
+  async function desconectar(id: string, nombre: string) {
+    if (!(await confirmar(`Desconectar «${nombre}»`, "El Claude de ese PC deja de entrar al cerebro en el acto. Tus otros PC siguen igual.", "Desconectar"))) return;
+    try { await llamar("DELETE", `?id=${id}`); setToken(""); setEstado(await llamar("GET")); }
     catch (e) { setError(String((e as Error).message)); }
   }
   const comando = `claude mcp add --scope user --transport http cerebro-condor ${FUNCIONES}/mcp-cerebro --header "Authorization: Bearer ${token || "TU_TOKEN"}"`;
@@ -364,7 +373,7 @@ function Conectar({ onCerrar }: { onCerrar: () => void }) {
       pie={<button type="button" className="btn solido" onClick={onCerrar}>Listo</button>}>
       {estado?.tiene && !token ? (
         <div className="cb-ya">
-          <p><strong>Ya tienes tu conexión</strong> (creada {hace(estado.creado_en!)}{estado.ultimo_uso ? `, último uso ${hace(estado.ultimo_uso)}` : ", aún sin usar"}). No tienes que hacer nada.</p>
+          <p><strong>Ya tienes tu conexión</strong>{estado.ultimo_uso ? ` (último uso ${hace(estado.ultimo_uso)})` : " (aún sin usar)"}. En este PC no tienes que hacer nada.</p>
           <p className="rotulo-mini">Si te falta la instrucción en tu CLAUDE.md o las skills del equipo, corre esto en tu terminal. Usa tu conexión actual: <strong>no cambia tu token</strong> y no toca lo que ya tienes.</p>
           <pre className="cb-cuerpo">{unico("ps", false)}</pre>
           <button type="button" className="btn" onClick={() => void copiar(unico("ps", false), "u")}>{copiado === "u" ? "Copiado" : "Copiar (PowerShell)"}</button>{" "}
@@ -376,7 +385,7 @@ function Conectar({ onCerrar }: { onCerrar: () => void }) {
           <pre className="cb-cuerpo">{unico("ps", true)}</pre>
           <button type="button" className="btn solido" onClick={() => void copiar(unico("ps", true), "u")}>{copiado === "u" ? "Copiado" : "Copiar (PowerShell)"}</button>{" "}
           <button type="button" className="btn" onClick={() => void copiar(unico("bash", true), "ub")}>{copiado === "ub" ? "Copiado" : "Copiar (bash / Mac)"}</button>
-          <p className="rotulo-mini" style={{ marginTop: 10 }}>El token va dentro del comando y <strong>no volverá a mostrarse</strong>. Es personal: no lo pegues en chats ni notas. Al terminar, abre una sesión nueva de Claude Code.</p>
+          <p className="rotulo-mini" style={{ marginTop: 10 }}>Córrelo en el PC que quieres conectar. El token va dentro del comando y <strong>no volverá a mostrarse</strong>. Es personal: no lo pegues en chats ni notas. Al terminar, abre una sesión nueva de Claude Code.</p>
         </>
       ) : (
         <>
@@ -388,11 +397,21 @@ function Conectar({ onCerrar }: { onCerrar: () => void }) {
       {error && <p className="error" role="alert">{error}</p>}
       {equipo && <ListaEquipo equipo={equipo} />}
       {estado?.tiene && (
-        <details className="cb-mano">
-          <summary>Reconectar con un token nuevo</summary>
-          <p className="rotulo-mini">Solo si perdiste el acceso o quieres conectar <strong>otro PC</strong>. Cada persona tiene un token: al generar uno nuevo, el Claude que está conectado ahora <strong>deja de funcionar</strong> hasta que le corras el comando nuevo.</p>
-          <button type="button" className="btn" onClick={generar}>Generar token nuevo</button>
-        </details>
+        <section className="cb-pcs" aria-label="Mis PC conectados">
+          <p className="rotulo-mini"><strong>Mis PC</strong> · cada uno tiene su propia conexión; sumar otro no desconecta los demás.</p>
+          <ul>
+            {(estado.equipos ?? []).map((e) => (
+              <li key={e.id}>
+                <span><strong>{e.nombre}</strong> <em>{e.ultimo_uso ? `último uso ${hace(e.ultimo_uso)}` : "sin usar aún"}</em></span>
+                <button type="button" className="btn" onClick={() => void desconectar(e.id, e.nombre)}>Desconectar</button>
+              </li>
+            ))}
+          </ul>
+          <div className="cb-pcs-nuevo">
+            <input type="text" value={nombrePc} maxLength={40} placeholder="Nombre del otro PC (ej. notebook)" aria-label="Nombre del otro PC" onChange={(e) => setNombrePc(e.target.value)} />
+            <button type="button" className="btn" onClick={generar}>Conectar otro PC</button>
+          </div>
+        </section>
       )}
       <details className="cb-mano">
         <summary>Hacerlo a mano (sin el comando)</summary>
